@@ -69,6 +69,26 @@ function button(label: string, className = '') {
   return el
 }
 
+// Opt in only after verifying the row key and the meaning of each data column.
+// The labels can include a group heading from a multi-row thead.
+function records(table: HTMLTableElement) {
+  const frame = table.parentElement!
+  const spec = frame.closest<HTMLElement>('[data-book-records]')?.dataset.bookRecords
+  if (!spec || !table.tHead || table.tFoot || table.tBodies.length !== 1) return
+  const labels = spec.split('|').map(label => label.trim())
+  const rows = [...table.tBodies[0].rows]
+  if (!rows.length || labels.length < 2 || labels.some(s => !s) ||
+      rows.some(row => row.cells.length !== labels.length + 1 ||
+        [...row.cells].some(cell => cell.rowSpan !== 1 || cell.colSpan !== 1 || cell.hasAttribute('data-field'))) ||
+      table.querySelector('table, input, button, select, textarea, [contenteditable]')) return
+  for (const row of rows) labels.forEach((label, i) => { row.cells[i+1].dataset.field = label })
+  frame.classList.add('book-table-records')
+  return () => {
+    frame.classList.remove('book-table-records')
+    for (const row of rows) for (const cell of row.cells) delete cell.dataset.field
+  }
+}
+
 function mount(table: HTMLTableElement) {
   const frame = table.parentElement!
   const en = /^en\b/i.test(frame.closest<HTMLElement>('[lang]')?.lang || '')
@@ -85,7 +105,8 @@ function mount(table: HTMLTableElement) {
   select.setAttribute('aria-label', en ? 'Columns' : '选择列组')
   tools.append(toggle, previous, select, next, expand)
   const originalTabIndex = frame.getAttribute('tabindex')
-  const grid = columns(table)
+  const disposeRecords = records(table)
+  const grid = disposeRecords ? undefined : columns(table)
   let grouped = grid?.auto
   let groups: number[][] = []
   let anchor = 0
@@ -222,6 +243,7 @@ function mount(table: HTMLTableElement) {
     close?.()
     grid?.show()
     reset()
+    disposeRecords?.()
   }
 }
 
@@ -256,6 +278,36 @@ onBeforeUnmount(() => {
 <template><span hidden aria-hidden="true" /></template>
 
 <style>
+.vp-doc .book-table-records { container: book-records / inline-size; }
+.vp-doc .book-table-records > table :is(td,th) code { white-space: normal; overflow-wrap: normal; word-break: normal; }
+@media screen {
+  @container book-records (max-width: 39rem) {
+    .vp-doc .book-table-records > table,
+    .vp-doc .book-table-records > table > tbody {
+      display: block; width: 100%; min-width: 0; max-width: none;
+    }
+    .vp-doc .book-table-records > table > thead {
+      position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden;
+    }
+    .vp-doc .book-table-records > table > tbody > tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, max(41%, 9em)), 1fr));
+      margin-bottom: 1rem; border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg);
+    }
+    .vp-doc .book-table-records > table > tbody > tr > :is(td,th) {
+      display: block; width: auto; min-width: 0; border: none; margin: 0;
+      padding: .6em; text-align: left; line-height: 1.55; word-break: normal; overflow-wrap: normal;
+    }
+    .vp-doc .book-table-records > table > tbody > tr > :first-child {
+      grid-column: 1 / -1; background: var(--vp-c-bg-soft); font-weight: 600;
+    }
+    .vp-doc .book-table-records > table > tbody > tr > [data-field]::before {
+      display: block; content: attr(data-field); font-size: .84em; color: var(--vp-c-text-2);
+      margin-bottom: .15em;
+    }
+    .vp-doc .book-table-records > table td code { font-size: .93em; }
+  }
+}
 .vp-doc .book-table-tools {
   position: sticky;
   inset: 0 auto auto 0;

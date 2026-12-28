@@ -251,7 +251,11 @@ However, `count`’s role for counting things in associative containers is secur
 
 Given everything we’ve considered in this Item, where do we stand? The following table says it all.
 
+<div data-book-records="Algorithm · Unsorted range|Algorithm · Sorted range|Member · set or map|Member · multiset or multimap">
+
 <table><thead><tr><th rowspan="2" scope="col">What You Want to Know</th><th colspan="2" scope="colgroup">Algorithm to Use</th><th colspan="2" scope="colgroup">Member Function to Use</th></tr><tr><th>On an Unsorted Range</th><th>On a Sorted Range</th><th>With a set or map</th><th>With a multiset or multimap</th></tr></thead><tbody><tr><th scope="row">Does the desired value exist?</th><td>find</td><td>binary_search</td><td>count</td><td>find</td></tr><tr><th scope="row">Does the desired value exist? If so, where is the first object with that value?</th><td>find</td><td>equal_range</td><td>find</td><td>find or lower_bound (see below)</td></tr><tr><th scope="row">Where is the first object with a value not preceding the desired value?</th><td>find_if</td><td>lower_bound</td><td>lower_bound</td><td>lower_bound</td></tr><tr><th scope="row">Where is the first object with a value succeeding the desired value?</th><td>find_if</td><td>upper_bound</td><td>upper_bound</td><td>upper_bound</td></tr><tr><th scope="row">How many objects have the desired value?</th><td>count</td><td>equal_range, then distance</td><td>count</td><td>count</td></tr><tr><th scope="row">Where are all the objects with the desired value?</th><td>find (iteratively)</td><td>equal_range</td><td>equal_range</td><td>equal_range</td></tr></tbody></table>
+
+</div>
 
 In the column summarizing how to work with sorted ranges, the frequency with which `equal_range` occurs may be surprising. That frequency arises from the importance of testing for equivalence when searching. With `lower_bound` and `upper_bound`, it’s too easy to fall back on equality tests, but with `equal_range`, testing only for equivalence is the natural thing to do. In the second row for sorted ranges, `equal_range` beats out `find` for an additional reason: `equal_range` runs in logarithmic time, while `find` takes linear time.
 

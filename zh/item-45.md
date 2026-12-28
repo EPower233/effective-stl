@@ -221,6 +221,8 @@ if (s.count(w)) {
 
 根据本条款以上所讨论的一切，我们有什么结论呢？下面的表格说明了一切。
 
+<div data-book-records="算法 · 未排序区间|算法 · 已排序区间|成员函数 · set 或 map|成员函数 · multiset 或 multimap">
+
 | 想知道什么 | 使用算法 · 对未排序的区间 | 使用算法 · 对排序的区间 | 使用成员函数 · 对 `set` 或 `map` | 使用成员函数 · 对 `multiset` 或 `multimap` |
 | --- | --- | --- | --- | --- |
 | 特定的值存在吗 | `find` | `binary_search` | `count` | `find` |
@@ -229,6 +231,8 @@ if (s.count(w)) {
 | 第一个在某个特定值之后的对象在哪里 | `find_if` | `upper_bound` | `upper_bound` | `upper_bound` |
 | 具有特定值的对象有多少个 | `count` | `equal_range`（然后 `distance`） | `count` | `count` |
 | 具有特定值的对象都在哪里 | `find`（反复调用） | `equal_range` | `equal_range` | `equal_range` |
+
+</div>
 
 在针对排序区间的一栏中，`equal_range`出现的次数异乎寻常的多。由于在查找过程中使用等价性测试非常重要，所以它的出现频率就很高。使用`lower_bound`和`upper_bound`，会太容易就回退到相等性测试了，而对于`equal_range`，仅仅支持等价性测试则是非常自然的事情。在第二行针对排序区间的表格单元中，之所以选择`equal_range`而不是`find`只有一个理由：`equal_range`按对数时间运行；而`find`按线性时间运行。
 
