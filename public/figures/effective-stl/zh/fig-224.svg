@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="175" viewBox="0 0 660 175" role="img">
+<title>remove 返回的新终点与未指定的尾部元素</title><style id="meyers-dark">
+@media (prefers-color-scheme: dark) {
+  path[fill="#1e3245"] { fill: #e4edf6; }
+  path[fill="#b33327"] { fill: #ff998e; }
+  path[stroke="#1e3245"] { stroke: #e4edf6; }
+  path[stroke="#b33327"] { stroke: #ff998e; }
+  rect[fill="#fff"] { fill: #1b1e24; }
+  rect[fill="white"] { fill: #1b1e24; }
+  rect[stroke="#1e3245"] { stroke: #e4edf6; }
+  text[fill="#1e3245"] { fill: #e4edf6; }
+  text[fill="#b33327"] { fill: #ff998e; }
+}
+</style>
+<rect width="660" height="175" rx="8" fill="#fff"/>
+<g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+<rect x="89" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="113.0" y="94.1" font-size="18" fill="#1e3245">1</text>
+<rect x="137" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="161.0" y="94.1" font-size="18" fill="#1e3245">2</text>
+<rect x="185" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="209.0" y="94.1" font-size="18" fill="#1e3245">3</text>
+<rect x="233" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="257.0" y="94.1" font-size="18" fill="#1e3245">5</text>
+<rect x="281" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="305.0" y="94.1" font-size="18" fill="#1e3245">7</text>
+<rect x="329" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="353.0" y="94.1" font-size="18" fill="#1e3245">8</text>
+<rect x="377" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="401.0" y="94.1" font-size="18" fill="#1e3245">9</text>
+<rect x="425" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="449.0" y="94.1" font-size="18" fill="#1e3245">?</text>
+<rect x="473" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="497.0" y="94.1" font-size="18" fill="#1e3245">?</text>
+<rect x="521" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="545.0" y="94.1" font-size="18" fill="#1e3245">?</text>
+<text text-anchor="middle" x="59" y="29.1" font-size="18" fill="#1e3245">v.begin()</text>
+<text text-anchor="middle" x="594" y="29.1" font-size="18" fill="#1e3245">v.end()</text>
+<path d="M102 23 Q113 26 113.0 56.0" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M113 63 l5.0 -11.0 l-10.0 0.0 Z" fill="#1e3245"/>
+<path d="M558 23 Q592 23 592.8 56.0" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M593 63 l4.7 -11.1 l-10.0 0.2 Z" fill="#1e3245"/>
+<text text-anchor="middle" x="361" y="151.1" font-size="18" fill="#b33327">newEnd</text>
+<path d="M404 145 Q449 145 449.0 120.0" stroke="#b33327" stroke-width="2" fill="none"/>
+<path d="M449 113 l-5.0 11.0 l10.0 0.0 Z" fill="#b33327"/>
+</g></svg>

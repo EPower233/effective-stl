@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="169" viewBox="0 0 720 169" role="img">
+<title>string 实现 C 的内存布局</title><style id="meyers-dark">
+@media (prefers-color-scheme: dark) {
+  path[fill="#1e3245"] { fill: #e4edf6; }
+  path[stroke="#1e3245"] { stroke: #e4edf6; }
+  rect[fill="#e4f1f9"] { fill: #25465b; }
+  rect[fill="#fff"] { fill: #1b1e24; }
+  rect[fill="white"] { fill: #1b1e24; }
+  rect[stroke="#1e3245"] { stroke: #e4edf6; }
+  text[fill="#1e3245"] { fill: #e4edf6; }
+}
+</style>
+<rect width="720" height="169" rx="8" fill="#fff"/>
+<g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+<rect x="17" y="80" width="109" height="39" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="71.5" y="105.6" font-size="18" fill="#1e3245">指针</text>
+<text text-anchor="middle" x="71" y="147.1" font-size="18" fill="#1e3245">string 对象</text>
+<rect x="160" y="18" width="99" height="38" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="209.5" y="43.1" font-size="18" fill="#1e3245">大小</text>
+<rect x="259" y="18" width="99" height="38" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="308.5" y="43.1" font-size="18" fill="#1e3245">容量</text>
+<rect x="358" y="18" width="99" height="38" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="407.5" y="43.1" font-size="18" fill="#1e3245">RefCnt</text>
+<rect x="457" y="18" width="34" height="38" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="474.0" y="43.1" font-size="18" fill="#1e3245">X</text>
+<rect x="491" y="18" width="213" height="38" stroke="#1e3245" stroke-width="1.7" fill="#e4f1f9"/>
+<text text-anchor="middle" x="525" y="43.1" font-size="18" fill="#1e3245">值</text>
+<rect x="609" y="16" width="44" height="42" fill="white"/>
+<path d="M609 18 l-9 19.0 18 -3 -9 22.0" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M653 18 l-9 19.0 18 -3 -9 22.0" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M612 18 h38" stroke="#1e3245" stroke-width="1.5" stroke-dasharray="6 4"/>
+<path d="M612 56 h38" stroke="#1e3245" stroke-width="1.5" stroke-dasharray="6 4"/>
+<path d="M126 99 Q451 99 486.1 63.0" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M491 58 l-11.3 4.4 l7.2 7.0 Z" fill="#1e3245"/>
+</g></svg>

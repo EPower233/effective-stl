@@ -1,0 +1,289 @@
+[
+  {
+    "text": "目录",
+    "link": "/zh/",
+    "items": [
+      {
+        "text": "中文版 Effective STL ——50条有效使用STL的经验",
+        "link": "/zh/title-page"
+      },
+      {
+        "text": "译序",
+        "link": "/zh/translator-preface"
+      },
+      {
+        "text": "前言",
+        "link": "/zh/preface"
+      },
+      {
+        "text": "致谢",
+        "link": "/zh/acknowledgments"
+      },
+      {
+        "text": "引言",
+        "link": "/zh/introduction"
+      },
+      {
+        "text": "第1章 容器",
+        "link": "/zh/chapter-01",
+        "items": [
+          {
+            "text": "第1条：慎重选择容器类型。",
+            "link": "/zh/item-01"
+          },
+          {
+            "text": "第2条：不要试图编写独立于容器类型的代码。",
+            "link": "/zh/item-02"
+          },
+          {
+            "text": "第3条：确保容器中的对象副本正确而高效。",
+            "link": "/zh/item-03"
+          },
+          {
+            "text": "第4条：调用empty而不是检查size()是否为0。",
+            "link": "/zh/item-04"
+          },
+          {
+            "text": "第5条：区间成员函数优先于与之对应的单元素成员函数。",
+            "link": "/zh/item-05"
+          },
+          {
+            "text": "第6条：当心C++编译器最烦人的分析机制。",
+            "link": "/zh/item-06"
+          },
+          {
+            "text": "第7条：如果容器中包含了通过new操作创建的指针，切记在容器对象析构前将指针delete掉。",
+            "link": "/zh/item-07"
+          },
+          {
+            "text": "第8条：切勿创建包含auto_ptr的容器对象。",
+            "link": "/zh/item-08"
+          },
+          {
+            "text": "第9条：慎重选择删除元素的方法。",
+            "link": "/zh/item-09"
+          },
+          {
+            "text": "第10条：了解分配子（allocator）的约定和限制。",
+            "link": "/zh/item-10"
+          },
+          {
+            "text": "第11条：理解自定义分配子的合理用法。",
+            "link": "/zh/item-11"
+          },
+          {
+            "text": "第12条：切勿对STL容器的线程安全性有不切实际的依赖。",
+            "link": "/zh/item-12"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "第2章 vector和string",
+        "link": "/zh/chapter-02",
+        "items": [
+          {
+            "text": "第13条：vector和string优先于动态分配的数组。",
+            "link": "/zh/item-13"
+          },
+          {
+            "text": "第14条：使用reserve来避免不必要的重新分配。",
+            "link": "/zh/item-14"
+          },
+          {
+            "text": "第15条：注意string实现的多样性。",
+            "link": "/zh/item-15"
+          },
+          {
+            "text": "第16条：了解如何把vector和string数据传给旧的API。",
+            "link": "/zh/item-16"
+          },
+          {
+            "text": "第17条：使用“swap技巧”除去多余的容量。",
+            "link": "/zh/item-17"
+          },
+          {
+            "text": "第18条：避免使用vector&lt;bool&gt;。",
+            "link": "/zh/item-18"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "第3章 关联容器",
+        "link": "/zh/chapter-03",
+        "items": [
+          {
+            "text": "第19条：理解相等（equality）和等价（equivalence）的区别。",
+            "link": "/zh/item-19"
+          },
+          {
+            "text": "第20条：为包含指针的关联容器指定比较类型。",
+            "link": "/zh/item-20"
+          },
+          {
+            "text": "第21条：总是让比较函数在等值情况下返回false。",
+            "link": "/zh/item-21"
+          },
+          {
+            "text": "第22条：切勿直接修改set或multiset中的键。",
+            "link": "/zh/item-22"
+          },
+          {
+            "text": "第23条：考虑用排序的vector替代关联容器。",
+            "link": "/zh/item-23"
+          },
+          {
+            "text": "第24条：当效率至关重要时，请在map::operator[]与map::insert之间谨慎做出选择。",
+            "link": "/zh/item-24"
+          },
+          {
+            "text": "第25条：熟悉非标准的散列容器。",
+            "link": "/zh/item-25"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "第4章 迭代器",
+        "link": "/zh/chapter-04",
+        "items": [
+          {
+            "text": "第26条：iterator优先于const_iterator、reverse_iterator以及const_reverse_iterator。",
+            "link": "/zh/item-26"
+          },
+          {
+            "text": "第27条：使用distance和advance将容器的const_iterator转换成iterator。",
+            "link": "/zh/item-27"
+          },
+          {
+            "text": "第28条：正确理解由reverse_iterator的base()成员函数所产生的iterator的用法。",
+            "link": "/zh/item-28"
+          },
+          {
+            "text": "第29条：对于逐个字符的输入请考虑使用istreambuf_iterator。",
+            "link": "/zh/item-29"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "第5章 算法",
+        "link": "/zh/chapter-05",
+        "items": [
+          {
+            "text": "第30条：确保目标区间足够大。",
+            "link": "/zh/item-30"
+          },
+          {
+            "text": "第31条：了解各种与排序有关的选择。",
+            "link": "/zh/item-31"
+          },
+          {
+            "text": "第32条：如果确实需要删除元素，则需要在remove这一类算法之后调用erase。",
+            "link": "/zh/item-32"
+          },
+          {
+            "text": "第33条：对包含指针的容器使用remove这一类算法时要特别小心。",
+            "link": "/zh/item-33"
+          },
+          {
+            "text": "第34条：了解哪些算法要求使用排序的区间作为参数。",
+            "link": "/zh/item-34"
+          },
+          {
+            "text": "第35条：通过mismatch或lexicographical_compare实现简单的忽略大小写的字符串比较。",
+            "link": "/zh/item-35"
+          },
+          {
+            "text": "第36条：理解copy_if算法的正确实现。",
+            "link": "/zh/item-36"
+          },
+          {
+            "text": "第37条：使用accumulate或者for_each进行区间统计。",
+            "link": "/zh/item-37"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "第6章 函数子、函数子类、函数及其他",
+        "link": "/zh/chapter-06",
+        "items": [
+          {
+            "text": "第38条：遵循按值传递的原则来设计函数子类。",
+            "link": "/zh/item-38"
+          },
+          {
+            "text": "第39条：确保判别式是“纯函数”。",
+            "link": "/zh/item-39"
+          },
+          {
+            "text": "第40条：若一个类是函数子，则应使它可配接。",
+            "link": "/zh/item-40"
+          },
+          {
+            "text": "第41条：理解ptr_fun、mem_fun和mem_fun_ref的来由。",
+            "link": "/zh/item-41"
+          },
+          {
+            "text": "第42条：确保less&lt;T&gt;与operator&lt;具有相同的语义。",
+            "link": "/zh/item-42"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "第7章 在程序中使用STL",
+        "link": "/zh/chapter-07",
+        "items": [
+          {
+            "text": "第43条：算法调用优先于手写的循环。",
+            "link": "/zh/item-43"
+          },
+          {
+            "text": "第44条：容器的成员函数优先于同名的算法。",
+            "link": "/zh/item-44"
+          },
+          {
+            "text": "第45条：正确区分count、find、binary_search、lower_bound、upper_bound和equal_range。",
+            "link": "/zh/item-45"
+          },
+          {
+            "text": "第46条：考虑使用函数对象而不是函数作为STL算法的参数。",
+            "link": "/zh/item-46"
+          },
+          {
+            "text": "第47条：避免产生“直写型”（write-only）的代码。",
+            "link": "/zh/item-47"
+          },
+          {
+            "text": "第48条：总是包含（#include）正确的头文件。",
+            "link": "/zh/item-48"
+          },
+          {
+            "text": "第49条：学会分析与STL相关的编译器诊断信息。",
+            "link": "/zh/item-49"
+          },
+          {
+            "text": "第50条：熟悉与STL相关的Web站点。",
+            "link": "/zh/item-50"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "参考文献",
+        "link": "/zh/references"
+      },
+      {
+        "text": "附录A 地域性与忽略大小写的字符串比较",
+        "link": "/zh/appendix-a"
+      },
+      {
+        "text": "附录B 对Microsoft的STL平台的说明",
+        "link": "/zh/appendix-b"
+      }
+    ]
+  }
+]

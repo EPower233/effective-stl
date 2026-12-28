@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="415" height="196" viewBox="0 0 415 196" role="img">
+<title>反向迭代器 ri 及其基迭代器 i</title><style id="meyers-dark">
+@media (prefers-color-scheme: dark) {
+  path[fill="#1e3245"] { fill: #e4edf6; }
+  path[fill="#b33327"] { fill: #ff998e; }
+  path[stroke="#1e3245"] { stroke: #e4edf6; }
+  path[stroke="#b33327"] { stroke: #ff998e; }
+  rect[fill="#fff"] { fill: #1b1e24; }
+  rect[fill="white"] { fill: #1b1e24; }
+  rect[stroke="#1e3245"] { stroke: #e4edf6; }
+  text[fill="#1e3245"] { fill: #e4edf6; }
+  text[fill="#b33327"] { fill: #ff998e; }
+}
+</style>
+<rect width="415" height="196" rx="8" fill="#fff"/>
+<g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+<rect x="87" y="75" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="111.0" y="104.1" font-size="18" fill="#1e3245">1</text>
+<rect x="135" y="75" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="159.0" y="104.1" font-size="18" fill="#1e3245">2</text>
+<rect x="183" y="75" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="207.0" y="104.1" font-size="18" fill="#1e3245">3</text>
+<rect x="231" y="75" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="255.0" y="104.1" font-size="18" fill="#1e3245">4</text>
+<rect x="279" y="75" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="303.0" y="104.1" font-size="18" fill="#1e3245">5</text>
+<text text-anchor="middle" x="207" y="28.1" font-size="18" fill="#b33327">ri</text>
+<path d="M207 39 L207.0 66.0" stroke="#b33327" stroke-width="2" fill="none"/>
+<path d="M207 73 l5.0 -11.0 l-10.0 0.0 Z" fill="#b33327"/>
+<text text-anchor="middle" x="255" y="180.1" font-size="18" fill="#b33327">i</text>
+<path d="M255 158 L255.0 130.0" stroke="#b33327" stroke-width="2" fill="none"/>
+<path d="M255 123 l-5.0 11.0 l10.0 0.0 Z" fill="#b33327"/>
+<text text-anchor="middle" x="63" y="28.1" font-size="18" fill="#1e3245">rend()</text>
+<path d="M63 39 L63.0 66.0" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M63 73 l5.0 -11.0 l-10.0 0.0 Z" fill="#1e3245"/>
+<text text-anchor="middle" x="303" y="28.1" font-size="18" fill="#1e3245">rbegin()</text>
+<path d="M303 39 L303.0 66.0" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M303 73 l5.0 -11.0 l-10.0 0.0 Z" fill="#1e3245"/>
+<text text-anchor="middle" x="111" y="180.1" font-size="18" fill="#1e3245">begin()</text>
+<path d="M111 158 L111.0 130.0" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M111 123 l-5.0 11.0 l10.0 0.0 Z" fill="#1e3245"/>
+<text text-anchor="middle" x="351" y="180.1" font-size="18" fill="#1e3245">end()</text>
+<path d="M351 158 L351.0 130.0" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M351 123 l-5.0 11.0 l10.0 0.0 Z" fill="#1e3245"/>
+</g></svg>

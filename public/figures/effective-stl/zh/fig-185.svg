@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="717" height="170" viewBox="0 0 717 170" role="img">
+<title>四类迭代器之间的转换关系</title><style id="meyers-dark">
+@media (prefers-color-scheme: dark) {
+  path[fill="#1e3245"] { fill: #e4edf6; }
+  path[fill="#b33327"] { fill: #ff998e; }
+  path[stroke="#1e3245"] { stroke: #e4edf6; }
+  path[stroke="#b33327"] { stroke: #ff998e; }
+  rect[fill="#fff"] { fill: #1b1e24; }
+  text[fill="#1e3245"] { fill: #e4edf6; }
+  text[fill="#b33327"] { fill: #ff998e; }
+}
+</style>
+<rect width="717" height="170" rx="8" fill="#fff"/>
+<g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+<text text-anchor="middle" x="56" y="87.1" font-size="18" fill="#1e3245">iterator</text>
+<text text-anchor="middle" x="284" y="36.1" font-size="18" fill="#1e3245">const_iterator</text>
+<text text-anchor="middle" x="284" y="125.1" font-size="18" fill="#1e3245">reverse_iterator</text>
+<text text-anchor="middle" x="592" y="125.1" font-size="18" fill="#1e3245">const_reverse_iterator</text>
+<path d="M101 69 L203.4 35.2" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M210 33 l-12.0 -1.3 l3.1 9.5 Z" fill="#1e3245"/>
+<path d="M101 81 Q178 69 200.5 107.9" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M204 114 l-1.2 -12.0 l-8.7 5.0 Z" fill="#1e3245"/>
+<path d="M204 127 Q118 145 103.1 98.7" stroke="#b33327" stroke-width="2" fill="none"/>
+<path d="M101 92 l-1.4 12.0 l9.5 -3.1 Z" fill="#b33327"/>
+<text text-anchor="middle" x="144" y="153.1" font-size="18" fill="#b33327">base()</text>
+<path d="M369 119 L481.0 119.0" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M488 119 l-11.0 -5.0 l-0.0 10.0 Z" fill="#1e3245"/>
+<path d="M543 98 L362.6 38.2" stroke="#b33327" stroke-width="2" fill="none"/>
+<path d="M356 36 l8.9 8.2 l3.1 -9.5 Z" fill="#b33327"/>
+<text text-anchor="middle" x="466" y="48.1" font-size="18" fill="#b33327">base()</text>
+</g></svg>

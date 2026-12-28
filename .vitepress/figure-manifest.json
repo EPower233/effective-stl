@@ -1,0 +1,609 @@
+{
+  "version": 1,
+  "policy": "explicit-raster",
+  "source_inventory_evidence": "以章清单、Markdown 图片引用、转换脚本及图件目录为核对依据。只覆盖本次转入章节的图片，未断言所有底本图版均已识别。EPUB 使用节序号并记录原始图名。",
+  "source_figures": [
+    {
+      "id": "fig-en-front-matter-cover",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 660,
+      "locator_unit": "physical-pdf-page",
+      "label": "Book cover",
+      "locator": "原版封面"
+    },
+    {
+      "id": "fig-en-introduction-p682-1",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 682,
+      "locator_unit": "physical-pdf-page",
+      "label": "next · prev · data · Node being · inserted · Additional · nodes will be · inserted here",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-05-p704-1",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 704,
+      "locator_unit": "physical-pdf-page",
+      "label": "next · prev · data · Node B · Node A · Node being · inserted · Additional · nodes will be · inserted here",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-15-p744-1",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 744,
+      "locator_unit": "physical-pdf-page",
+      "label": "Value · Allocator · Size · Capacity · RefCnt · string · object · Implementation A · Pointer",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-15-p744-2",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 744,
+      "locator_unit": "physical-pdf-page",
+      "label": "Pointer · Value · Size · Capacity · RefCnt · Other · string · object · Implementation B",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-15-p745-1",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 745,
+      "locator_unit": "physical-pdf-page",
+      "label": "Pointer · Value · Size · Capacity · RefCnt · X · string · object · Implementation C",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-15-p745-2",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 745,
+      "locator_unit": "physical-pdf-page",
+      "label": "Value · Capacity · Implementation D · Allocator · Size · string · object · Pointer · Unused · Buffer · Space · (capacity · ≤ · 15) · (capacity >",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-26-p791-1",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 791,
+      "locator_unit": "physical-pdf-page",
+      "label": "iterator · const_iterator · reverse_iterator · const_reverse_iterator · base()",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-28-p797-1",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 797,
+      "locator_unit": "physical-pdf-page",
+      "label": "1 · 2 · 3 · 4 · 5 · begin() · end() · rbegin() · rend() · ri · i",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-28-p798-1",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 798,
+      "locator_unit": "physical-pdf-page",
+      "label": "1 · 2 · 3 · 99 · 4 · 5",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-28-p798-2",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 798,
+      "locator_unit": "physical-pdf-page",
+      "label": "1 · 2 · 3 · 4 · 5 · ri · i",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-32-p814-1",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 814,
+      "locator_unit": "physical-pdf-page",
+      "label": "1 · 2 · 3 · 99 · 5 · 7 · 8 · 9 · v.begin() · v.end()",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-32-p814-2",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 814,
+      "locator_unit": "physical-pdf-page",
+      "label": "v.begin() · v.end() · newEnd · 1 · 2 · 3 · 5 · 7 · 8 · 9 · ?",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-32-p815-1",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 815,
+      "locator_unit": "physical-pdf-page",
+      "label": "v.begin() · v.end() · newEnd · 1 · 2 · 3 · 5 · 7 · 8 · 9 · 99",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-32-p816-1",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 816,
+      "locator_unit": "physical-pdf-page",
+      "label": "1 · 2 · 3 · 99 · 5 · 7 · 8 · 9",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-33-p818-1",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 818,
+      "locator_unit": "physical-pdf-page",
+      "label": "Widget A · Widget D · Widget E · Widget B · Widget C · uncertified · v.begin() · v.end()",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-33-p818-2",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 818,
+      "locator_unit": "physical-pdf-page",
+      "label": "v.begin() · v.end() · Widget A · Widget D · Widget E · Widget B · Widget C · remove_if · ’s · return value",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-33-p819-1",
+      "document": "Effective C++ Digital Collection · Effective STL English edition",
+      "page": 819,
+      "locator_unit": "physical-pdf-page",
+      "label": "Widget A · Widget D · Widget B · Widget C · Widget E · v.begin() · v.end()",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-zh-introduction-fig-006",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 5,
+      "locator_unit": "epub-section-ordinal",
+      "label": "向双向链表中插入节点",
+      "locator": "EPUB 的 OEBPS/Image00006.jpg，原图 880 × 319，位于 introduction。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-05-fig-030",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 11,
+      "locator_unit": "epub-section-ordinal",
+      "label": "插入节点时节点 B 与节点 A 的链接",
+      "locator": "EPUB 的 OEBPS/Image00030.jpg，原图 600 × 209，位于 item-05。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-15-fig-092",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 22,
+      "locator_unit": "epub-section-ordinal",
+      "label": "string 实现 A 的内存布局",
+      "locator": "EPUB 的 OEBPS/Image00092.jpg，原图 783 × 233，位于 item-15。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-15-fig-093",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 22,
+      "locator_unit": "epub-section-ordinal",
+      "label": "string 实现 B 的内存布局",
+      "locator": "EPUB 的 OEBPS/Image00093.jpg，原图 679 × 337，位于 item-15。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-15-fig-094",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 22,
+      "locator_unit": "epub-section-ordinal",
+      "label": "string 实现 C 的内存布局",
+      "locator": "EPUB 的 OEBPS/Image00094.jpg，原图 1011 × 165，位于 item-15。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-15-fig-095",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 22,
+      "locator_unit": "epub-section-ordinal",
+      "label": "string 实现 D 的短字符串与长字符串",
+      "locator": "EPUB 的 OEBPS/Image00095.jpg，原图 805 × 360，位于 item-15。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-26-fig-185",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 35,
+      "locator_unit": "epub-section-ordinal",
+      "label": "四类迭代器之间的转换关系",
+      "locator": "EPUB 的 OEBPS/Image00185.jpg，原图 664 × 101，位于 item-26。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-28-fig-197",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 37,
+      "locator_unit": "epub-section-ordinal",
+      "label": "反向迭代器 ri 及其基迭代器 i",
+      "locator": "EPUB 的 OEBPS/Image00197.jpg，原图 328 × 215，位于 item-28。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-28-fig-198",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 37,
+      "locator_unit": "epub-section-ordinal",
+      "label": "在元素 3 后插入 99 的结果",
+      "locator": "EPUB 的 OEBPS/Image00198.jpg，原图 345 × 63，位于 item-28。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-28-fig-199",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 37,
+      "locator_unit": "epub-section-ordinal",
+      "label": "删除元素前 ri 与 i 的位置",
+      "locator": "EPUB 的 OEBPS/Image00199.jpg，原图 244 × 209，位于 item-28。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-32-fig-222",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 42,
+      "locator_unit": "epub-section-ordinal",
+      "label": "调用 remove 前的 vector",
+      "locator": "EPUB 的 OEBPS/Image00222.jpg，原图 710 × 104，位于 item-32。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-32-fig-224",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 42,
+      "locator_unit": "epub-section-ordinal",
+      "label": "remove 返回的新终点与未指定的尾部元素",
+      "locator": "EPUB 的 OEBPS/Image00224.jpg，原图 701 × 155，位于 item-32。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-32-fig-225",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 42,
+      "locator_unit": "epub-section-ordinal",
+      "label": "一种常见实现中的尾部元素",
+      "locator": "EPUB 的 OEBPS/Image00225.jpg，原图 693 × 144，位于 item-32。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-32-fig-226",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 42,
+      "locator_unit": "epub-section-ordinal",
+      "label": "remove 中各元素的移动",
+      "locator": "EPUB 的 OEBPS/Image00226.jpg，原图 423 × 139，位于 item-32。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-33-fig-231",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 43,
+      "locator_unit": "epub-section-ordinal",
+      "label": "删除前指向 Widget 的指针",
+      "locator": "EPUB 的 OEBPS/Image00231.jpg，原图 572 × 276，位于 item-33。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-33-fig-232",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 43,
+      "locator_unit": "epub-section-ordinal",
+      "label": "remove_if 之后指向 Widget 的指针",
+      "locator": "EPUB 的 OEBPS/Image00232.jpg，原图 512 × 279，位于 item-33。page 是目录节序号，不是印刷页码。"
+    },
+    {
+      "id": "fig-zh-item-33-fig-233",
+      "document": "Effective STL 中文版 EPUB",
+      "page": 43,
+      "locator_unit": "epub-section-ordinal",
+      "label": "erase 之后失去指针的对象 B 和 C",
+      "locator": "EPUB 的 OEBPS/Image00233.jpg，原图 647 × 164，位于 item-33。page 是目录节序号，不是印刷页码。"
+    }
+  ],
+  "dispositions": [
+    {
+      "id": "fig-en-front-matter-cover",
+      "route": "/en/front-matter.html",
+      "fragment": "fig-en-front-matter-cover",
+      "kind": "raster",
+      "asset": "figures/effective-stl/en/cover.jpeg",
+      "evidence": "原版封面。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "9276c087db03e2806c6ddde1c7bc8d150605fd718f8b34b5b2e200561bdc27b1",
+      "reason": "原版封面保留装帧与原作细节。书名和作者另以文字呈现。"
+    },
+    {
+      "id": "fig-en-introduction-p682-1",
+      "route": "/en/introduction.html",
+      "fragment": "fig-en-introduction-p682-1",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p682-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "6c56b464af8b06ffe0d20091eaf1878f07e9f0c939bd56a94fef44c4c02d404e"
+    },
+    {
+      "id": "fig-en-item-05-p704-1",
+      "route": "/en/item-05.html",
+      "fragment": "fig-en-item-05-p704-1",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p704-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "0bc12483805b3ecdc86ef675ed9f102c50b906649905fcdcc9b4fd337c99574e"
+    },
+    {
+      "id": "fig-en-item-15-p744-1",
+      "route": "/en/item-15.html",
+      "fragment": "fig-en-item-15-p744-1",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p744-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "5a8f3d54ac0e32fbde56d36cdeea541d35c44cd21e2f2d71eb3c2aeb6351a6f7"
+    },
+    {
+      "id": "fig-en-item-15-p744-2",
+      "route": "/en/item-15.html",
+      "fragment": "fig-en-item-15-p744-2",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p744-2.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "62f9035426d2babc5ee8cce65659c45a54f0c4de5e377da65a227bc22c0490c3"
+    },
+    {
+      "id": "fig-en-item-15-p745-1",
+      "route": "/en/item-15.html",
+      "fragment": "fig-en-item-15-p745-1",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p745-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "9cb4d236839888f7b5a72c9930bd11c13ca77c80b710f297127902864efce9bb"
+    },
+    {
+      "id": "fig-en-item-15-p745-2",
+      "route": "/en/item-15.html",
+      "fragment": "fig-en-item-15-p745-2",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p745-2.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "7d7ea3f6bc9f7b14d899a1784d6997651e6468606fc374cbc9664e81cf1b6efc"
+    },
+    {
+      "id": "fig-en-item-26-p791-1",
+      "route": "/en/item-26.html",
+      "fragment": "fig-en-item-26-p791-1",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p791-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "7a1922e2ae498c89079d616be5b1199bfe83e631f9350c6d53e4c49349679205"
+    },
+    {
+      "id": "fig-en-item-28-p797-1",
+      "route": "/en/item-28.html",
+      "fragment": "fig-en-item-28-p797-1",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p797-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "2cd1384d75e3520b9bc9d826e0b6b91d20db7cc5f80dff220373a8976ebdcf45"
+    },
+    {
+      "id": "fig-en-item-28-p798-1",
+      "route": "/en/item-28.html",
+      "fragment": "fig-en-item-28-p798-1",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p798-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "29e15dc4a8563e1e71b83464b7fb65ea9558cc8f0936fa63d96d2825f531279d"
+    },
+    {
+      "id": "fig-en-item-28-p798-2",
+      "route": "/en/item-28.html",
+      "fragment": "fig-en-item-28-p798-2",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p798-2.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "94d08dd406c404b3392e78a1d3c61706d64a3b87ce67f91ce1ce62a799494e45"
+    },
+    {
+      "id": "fig-en-item-32-p814-1",
+      "route": "/en/item-32.html",
+      "fragment": "fig-en-item-32-p814-1",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p814-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "a0a2a57f02c9d75f1835e9c8f008d2b23cff8f17b26d284a102a2edef5dbda0c"
+    },
+    {
+      "id": "fig-en-item-32-p814-2",
+      "route": "/en/item-32.html",
+      "fragment": "fig-en-item-32-p814-2",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p814-2.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "00659e24c6a1c8224a653cb530c477d3051feec16f9f868a0cd775d3b243939d"
+    },
+    {
+      "id": "fig-en-item-32-p815-1",
+      "route": "/en/item-32.html",
+      "fragment": "fig-en-item-32-p815-1",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p815-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "4b2de73703f19d5662cdf971cecbafd43ec44b22ba715e0adf727c064deac009"
+    },
+    {
+      "id": "fig-en-item-32-p816-1",
+      "route": "/en/item-32.html",
+      "fragment": "fig-en-item-32-p816-1",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p816-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "b0797b780194d391a492f3b690e09d3b93209f3d674fcfcc4c8e2e9fa1b44915"
+    },
+    {
+      "id": "fig-en-item-33-p818-1",
+      "route": "/en/item-33.html",
+      "fragment": "fig-en-item-33-p818-1",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p818-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "eeede12442d6b723b8209c32965345d7d3348f8090f1437e80ee52c49d9183a3"
+    },
+    {
+      "id": "fig-en-item-33-p818-2",
+      "route": "/en/item-33.html",
+      "fragment": "fig-en-item-33-p818-2",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p818-2.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "ea047f4da0ff9c4f030ad56276e61834578ebaa1a20af82bb9a69e4788a50f53"
+    },
+    {
+      "id": "fig-en-item-33-p819-1",
+      "route": "/en/item-33.html",
+      "fragment": "fig-en-item-33-p819-1",
+      "kind": "svg",
+      "asset": "figures/effective-stl/en/p819-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "299992ac21fe58d2fe9a2016b4c3786d2fbf85ac1b09e97732d53990bacea8f1"
+    },
+    {
+      "id": "fig-zh-introduction-fig-006",
+      "route": "/zh/introduction.html",
+      "fragment": "fig-zh-introduction-fig-006",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-006.svg",
+      "evidence": "EPUB 的 OEBPS/Image00006.jpg，原图 880 × 319，位于 introduction。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "4c99fab3519d399dff81ec243b3b8bba8254c20a12010959da66630e7fcc2639"
+    },
+    {
+      "id": "fig-zh-item-05-fig-030",
+      "route": "/zh/item-05.html",
+      "fragment": "fig-zh-item-05-fig-030",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-030.svg",
+      "evidence": "EPUB 的 OEBPS/Image00030.jpg，原图 600 × 209，位于 item-05。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "2705c28f10be1edb3304d7710808e29ac9094b9f508c76c6e392efbfea2cfec2"
+    },
+    {
+      "id": "fig-zh-item-15-fig-092",
+      "route": "/zh/item-15.html",
+      "fragment": "fig-zh-item-15-fig-092",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-092.svg",
+      "evidence": "EPUB 的 OEBPS/Image00092.jpg，原图 783 × 233，位于 item-15。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "fd70f287ce63907719e0747f1aa1e2943a6f039325a02e03e0641d39505ee550"
+    },
+    {
+      "id": "fig-zh-item-15-fig-093",
+      "route": "/zh/item-15.html",
+      "fragment": "fig-zh-item-15-fig-093",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-093.svg",
+      "evidence": "EPUB 的 OEBPS/Image00093.jpg，原图 679 × 337，位于 item-15。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "b90ead912ec1dfc729d12f961cf79c9a8dc8d03bc77ed225157099cdcd81ce41"
+    },
+    {
+      "id": "fig-zh-item-15-fig-094",
+      "route": "/zh/item-15.html",
+      "fragment": "fig-zh-item-15-fig-094",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-094.svg",
+      "evidence": "EPUB 的 OEBPS/Image00094.jpg，原图 1011 × 165，位于 item-15。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "546857f9293c935589e59919bc9a3074ada4e546ccb77860d7ceb7317b80d1a9"
+    },
+    {
+      "id": "fig-zh-item-15-fig-095",
+      "route": "/zh/item-15.html",
+      "fragment": "fig-zh-item-15-fig-095",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-095.svg",
+      "evidence": "EPUB 的 OEBPS/Image00095.jpg，原图 805 × 360，位于 item-15。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "392e9839afd67cc3998726c5b1b4f9e2ce5f0eca25ba3fc0d430ff6faaece699"
+    },
+    {
+      "id": "fig-zh-item-26-fig-185",
+      "route": "/zh/item-26.html",
+      "fragment": "fig-zh-item-26-fig-185",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-185.svg",
+      "evidence": "EPUB 的 OEBPS/Image00185.jpg，原图 664 × 101，位于 item-26。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "79b6ecaec1a51619ca4887b6768fda26d1241bdc428520fa78f8d8933e1cb8f1"
+    },
+    {
+      "id": "fig-zh-item-28-fig-197",
+      "route": "/zh/item-28.html",
+      "fragment": "fig-zh-item-28-fig-197",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-197.svg",
+      "evidence": "EPUB 的 OEBPS/Image00197.jpg，原图 328 × 215，位于 item-28。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "0e9b38a34223e4b58d2a795acb0bd52d2a64a992174f41a3b36924c1c9e6f927"
+    },
+    {
+      "id": "fig-zh-item-28-fig-198",
+      "route": "/zh/item-28.html",
+      "fragment": "fig-zh-item-28-fig-198",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-198.svg",
+      "evidence": "EPUB 的 OEBPS/Image00198.jpg，原图 345 × 63，位于 item-28。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "1c9d69a257b0f36713fd2a5513711e51f8bf6d054ec772f9647fef0aeb21cb5d"
+    },
+    {
+      "id": "fig-zh-item-28-fig-199",
+      "route": "/zh/item-28.html",
+      "fragment": "fig-zh-item-28-fig-199",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-199.svg",
+      "evidence": "EPUB 的 OEBPS/Image00199.jpg，原图 244 × 209，位于 item-28。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "8903f8b3a900e07e3567bd319055e8f95b11cdc07d0ee0b6c1ec7194cff4e137"
+    },
+    {
+      "id": "fig-zh-item-32-fig-222",
+      "route": "/zh/item-32.html",
+      "fragment": "fig-zh-item-32-fig-222",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-222.svg",
+      "evidence": "EPUB 的 OEBPS/Image00222.jpg，原图 710 × 104，位于 item-32。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "71f8b46955919eecc38ec86e36d3ed0829c60b0f873f71f4d12d2a07a9505f7a"
+    },
+    {
+      "id": "fig-zh-item-32-fig-224",
+      "route": "/zh/item-32.html",
+      "fragment": "fig-zh-item-32-fig-224",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-224.svg",
+      "evidence": "EPUB 的 OEBPS/Image00224.jpg，原图 701 × 155，位于 item-32。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "d5070e232f863ff8314c216c04a18cba7ab9974d2157f9bca5556e31292bb7cb"
+    },
+    {
+      "id": "fig-zh-item-32-fig-225",
+      "route": "/zh/item-32.html",
+      "fragment": "fig-zh-item-32-fig-225",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-225.svg",
+      "evidence": "EPUB 的 OEBPS/Image00225.jpg，原图 693 × 144，位于 item-32。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "8895958d6b3a7b8f3cb3314a28057e9702df70a6da241898ece8acbec71591db"
+    },
+    {
+      "id": "fig-zh-item-32-fig-226",
+      "route": "/zh/item-32.html",
+      "fragment": "fig-zh-item-32-fig-226",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-226.svg",
+      "evidence": "EPUB 的 OEBPS/Image00226.jpg，原图 423 × 139，位于 item-32。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "cb3ab775b1e9d992369c99d0ddc6c03aa4cee501917639c3d2fdfc8db027b64b"
+    },
+    {
+      "id": "fig-zh-item-33-fig-231",
+      "route": "/zh/item-33.html",
+      "fragment": "fig-zh-item-33-fig-231",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-231.svg",
+      "evidence": "EPUB 的 OEBPS/Image00231.jpg，原图 572 × 276，位于 item-33。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "a65e8ecf930aadda344763efd9b18c3e451322afa9f90797cb4a49043d49ff21"
+    },
+    {
+      "id": "fig-zh-item-33-fig-232",
+      "route": "/zh/item-33.html",
+      "fragment": "fig-zh-item-33-fig-232",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-232.svg",
+      "evidence": "EPUB 的 OEBPS/Image00232.jpg，原图 512 × 279，位于 item-33。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "2040988d52cf47afbcf463f5737f4af5372ec8eafcb775cd5dda9c92b16c9868"
+    },
+    {
+      "id": "fig-zh-item-33-fig-233",
+      "route": "/zh/item-33.html",
+      "fragment": "fig-zh-item-33-fig-233",
+      "kind": "svg",
+      "asset": "figures/effective-stl/zh/fig-233.svg",
+      "evidence": "EPUB 的 OEBPS/Image00233.jpg，原图 647 × 164，位于 item-33。page 是目录节序号，不是印刷页码。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "9df4e8eb85957339d397869ba335ed1c52418d564d18b61b86937ad7704c047c"
+    }
+  ],
+  "source_notes": [
+    "中文版 EPUB 图件分类记录含 363 项文字或代码、7 项混合排版、17 项矢量图和 0 项暂留原图。这里的图片锚点清单不含已转写为文字、代码或表格的内容。",
+    "第 40 条原图 277 重复出现。首处据图 276 和英文版恢复比较器，后处保留指针版本。第 45 条图 330 转为原生表格。"
+  ]
+}

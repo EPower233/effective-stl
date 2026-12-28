@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="264" viewBox="0 0 600 264" role="img">
+<title>string 实现 B 的内存布局</title><style id="meyers-dark">
+@media (prefers-color-scheme: dark) {
+  path[fill="#1e3245"] { fill: #e4edf6; }
+  path[stroke="#1e3245"] { stroke: #e4edf6; }
+  rect[fill="#d9e0e6"] { fill: #475461; }
+  rect[fill="#e4f1f9"] { fill: #25465b; }
+  rect[fill="#fff"] { fill: #1b1e24; }
+  rect[fill="white"] { fill: #1b1e24; }
+  rect[stroke="#1e3245"] { stroke: #e4edf6; }
+  text[fill="#1e3245"] { fill: #e4edf6; }
+}
+</style>
+<rect width="600" height="264" rx="8" fill="#fff"/>
+<g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+<rect x="16" y="18" width="110" height="36" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="71.0" y="42.1" font-size="18" fill="#1e3245">指针</text>
+<text text-anchor="middle" x="71" y="83.1" font-size="18" fill="#1e3245">string 对象</text>
+<rect x="183" y="18" width="108" height="36" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="237.0" y="42.1" font-size="18" fill="#1e3245">大小</text>
+<rect x="183" y="54" width="108" height="36" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="237.0" y="78.1" font-size="18" fill="#1e3245">容量</text>
+<rect x="183" y="90" width="108" height="36" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="237.0" y="114.1" font-size="18" fill="#1e3245">RefCnt</text>
+<rect x="183" y="126" width="108" height="36" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="237.0" y="150.1" font-size="18" fill="#1e3245">指针</text>
+<rect x="183" y="162" width="108" height="80" stroke="#1e3245" stroke-width="1.7" fill="#d9e0e6"/>
+<text text-anchor="middle" x="237.0" y="208.1" font-size="18" fill="#1e3245">其他</text>
+<path d="M126 36 L174.0 36.0" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M181 36 l-11.0 -5.0 l-0.0 10.0 Z" fill="#1e3245"/>
+<rect x="354" y="126" width="225" height="36" stroke="#1e3245" stroke-width="1.7" fill="#e4f1f9"/>
+<text text-anchor="middle" x="388" y="150.1" font-size="18" fill="#1e3245">值</text>
+<rect x="484" y="124" width="44" height="40" fill="white"/>
+<path d="M484 126 l-9 18.0 18 -3 -9 21.0" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M528 126 l-9 18.0 18 -3 -9 21.0" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M487 126 h38" stroke="#1e3245" stroke-width="1.5" stroke-dasharray="6 4"/>
+<path d="M487 162 h38" stroke="#1e3245" stroke-width="1.5" stroke-dasharray="6 4"/>
+<path d="M291 144 L345.0 144.0" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M352 144 l-11.0 -5.0 l-0.0 10.0 Z" fill="#1e3245"/>
+</g></svg>

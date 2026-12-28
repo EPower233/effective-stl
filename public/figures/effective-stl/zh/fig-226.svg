@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="175" viewBox="0 0 660 175" role="img">
+<title>remove 中各元素的移动</title><style id="meyers-dark">
+@media (prefers-color-scheme: dark) {
+  path[fill="#1e3245"] { fill: #e4edf6; }
+  path[stroke="#1e3245"] { stroke: #e4edf6; }
+  rect[fill="#e4f1f9"] { fill: #25465b; }
+  rect[fill="#fff"] { fill: #1b1e24; }
+  rect[fill="white"] { fill: #1b1e24; }
+  rect[stroke="#1e3245"] { stroke: #e4edf6; }
+  text[fill="#1e3245"] { fill: #e4edf6; }
+}
+</style>
+<rect width="660" height="175" rx="8" fill="#fff"/>
+<g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+<rect x="89" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="113.0" y="94.1" font-size="18" fill="#1e3245">1</text>
+<rect x="137" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="161.0" y="94.1" font-size="18" fill="#1e3245">2</text>
+<rect x="185" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="209.0" y="94.1" font-size="18" fill="#1e3245">3</text>
+<rect x="233" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="#e4f1f9"/>
+<text text-anchor="middle" x="257.0" y="94.1" font-size="18" fill="#1e3245">99</text>
+<rect x="281" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="305.0" y="94.1" font-size="18" fill="#1e3245">5</text>
+<rect x="329" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="#e4f1f9"/>
+<text text-anchor="middle" x="353.0" y="94.1" font-size="18" fill="#1e3245">99</text>
+<rect x="377" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="401.0" y="94.1" font-size="18" fill="#1e3245">7</text>
+<rect x="425" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="449.0" y="94.1" font-size="18" fill="#1e3245">8</text>
+<rect x="473" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
+<text text-anchor="middle" x="497.0" y="94.1" font-size="18" fill="#1e3245">9</text>
+<rect x="521" y="65" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="#e4f1f9"/>
+<text text-anchor="middle" x="545.0" y="94.1" font-size="18" fill="#1e3245">99</text>
+<path d="M305 64 Q281 -33 258.7 57.2" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M257 64 l7.5 -9.5 l-9.7 -2.4 Z" fill="#1e3245"/>
+<path d="M401 112 Q353 209 308.1 118.3" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M305 112 l0.4 12.1 l9.0 -4.4 Z" fill="#1e3245"/>
+<path d="M449 64 Q401 -33 356.1 57.7" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M353 64 l9.4 -7.6 l-9.0 -4.4 Z" fill="#1e3245"/>
+<path d="M497 112 Q449 209 404.1 118.3" stroke="#1e3245" stroke-width="2" fill="none"/>
+<path d="M401 112 l0.4 12.1 l9.0 -4.4 Z" fill="#1e3245"/>
+</g></svg>
