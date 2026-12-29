@@ -63,7 +63,7 @@ Put those two ideas together, and you get this pseudocode, where “something”
 ```cpp
 v.erase(remove_if(find_if(v.rbegin(), v.rend(), something).base(),
                   v.end(),
-                  something)),
+                  something),
        v.end());
 ```
 

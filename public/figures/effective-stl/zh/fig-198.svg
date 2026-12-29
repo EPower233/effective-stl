@@ -2,13 +2,11 @@
 <title>在元素 3 后插入 99 的结果</title><style id="meyers-dark">
 @media (prefers-color-scheme: dark) {
   rect[fill="#e4f1f9"] { fill: #25465b; }
-  rect[fill="#fff"] { fill: #1b1e24; }
   rect[fill="white"] { fill: #1b1e24; }
   rect[stroke="#1e3245"] { stroke: #e4edf6; }
   text[fill="#1e3245"] { fill: #e4edf6; }
 }
 </style>
-<rect width="336" height="81" rx="8" fill="#fff"/>
 <g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
 <rect x="24" y="17" width="48" height="46" stroke="#1e3245" stroke-width="1.7" fill="white"/>
 <text text-anchor="middle" x="48.0" y="46.1" font-size="18" fill="#1e3245">1</text>

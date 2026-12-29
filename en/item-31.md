@@ -131,10 +131,11 @@ In addition, you can keep things sorted at all times by storing your data in a s
 
 “But what about performance?”, you wonder. Excellent question. Broadly speaking, algorithms that do more work take longer to do it, and algorithms that must sort stably take longer than algorithms that can ignore stability. We can order the algorithms we’ve discussed in this Item as follows, with algorithms that tend to use fewer resources (time and space) listed before those that require more:
 
-```cpp
-          1. partition               4. partial_sort
-          2. stable_partition         5. sort
-          3. nth_element           6. stable_sort
-```
+1. `partition`
+2. `stable_partition`
+3. `nth_element`
+4. `partial_sort`
+5. `sort`
+6. `stable_sort`
 
 My advice on choosing among the sorting algorithms is to make your selection based on what you need to accomplish, not on performance considerations. If you choose an algorithm that does only what you need to do (e.g., a `partition` instead of a full `sort`), you’re likely to end up with code that’s not only the clearest expression of what you want to do, it’s also the most efficient way to accomplish it using the STL.

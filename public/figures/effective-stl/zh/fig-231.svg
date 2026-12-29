@@ -4,14 +4,12 @@
   path[fill="#1e3245"] { fill: #e4edf6; }
   path[stroke="#1e3245"] { stroke: #e4edf6; }
   rect[fill="#e4f1f9"] { fill: #25465b; }
-  rect[fill="#fff"] { fill: #1b1e24; }
   rect[fill="white"] { fill: #1b1e24; }
   rect[stroke="#1e3245"] { stroke: #e4edf6; }
   text[fill="#1e3245"] { fill: #e4edf6; }
   text[fill="#b33327"] { fill: #ff998e; }
 }
 </style>
-<rect width="620" height="280" rx="8" fill="#fff"/>
 <g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
 <rect x="196" y="20" width="42" height="40" stroke="#1e3245" stroke-width="1.7" fill="#e4f1f9"/>
 <path d="M238 40 L369.0 30.5" stroke="#1e3245" stroke-width="2" fill="none"/>

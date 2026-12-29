@@ -8,23 +8,21 @@ A few algorithms can work with sorted or unsorted ranges, but they are most usef
 
 Some of you, I know, are into brute-force memorization, so here’s a list of the algorithms that require the data on which they operate to be sorted:
 
-```cpp
-           binary_search            lower_bound
-           upper_bound            equal_range
+`binary_search`　`lower_bound`
 
-           set_union               set_intersection
-           set_difference            set_symmetric_difference
+`upper_bound`　`equal_range`
 
-           merge                  inplace_merge
+`set_union`　`set_intersection`
 
-           includes
-```
+`set_difference`　`set_symmetric_difference`
+
+`merge`　`inplace_merge`
+
+`includes`
 
 In addition, the following algorithms are typically used with sorted ranges, though they don’t require them:
 
-```cpp
-           unique                  unique_copy
-```
+`unique`　`unique_copy`
 
 We’ll see shortly that the definition of “sorted” has an important constraint, but first, let me try to make sense of this collection of algorithms. It’s easier to remember which algorithms work with sorted ranges if you understand why such ranges are needed.
 

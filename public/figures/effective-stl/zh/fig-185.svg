@@ -5,12 +5,10 @@
   path[fill="#b33327"] { fill: #ff998e; }
   path[stroke="#1e3245"] { stroke: #e4edf6; }
   path[stroke="#b33327"] { stroke: #ff998e; }
-  rect[fill="#fff"] { fill: #1b1e24; }
   text[fill="#1e3245"] { fill: #e4edf6; }
   text[fill="#b33327"] { fill: #ff998e; }
 }
 </style>
-<rect width="717" height="170" rx="8" fill="#fff"/>
 <g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
 <text text-anchor="middle" x="56" y="87.1" font-size="18" fill="#1e3245">iterator</text>
 <text text-anchor="middle" x="284" y="36.1" font-size="18" fill="#1e3245">const_iterator</text>

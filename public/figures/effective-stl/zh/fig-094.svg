@@ -4,13 +4,11 @@
   path[fill="#1e3245"] { fill: #e4edf6; }
   path[stroke="#1e3245"] { stroke: #e4edf6; }
   rect[fill="#e4f1f9"] { fill: #25465b; }
-  rect[fill="#fff"] { fill: #1b1e24; }
   rect[fill="white"] { fill: #1b1e24; }
   rect[stroke="#1e3245"] { stroke: #e4edf6; }
   text[fill="#1e3245"] { fill: #e4edf6; }
 }
 </style>
-<rect width="720" height="169" rx="8" fill="#fff"/>
 <g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
 <rect x="17" y="80" width="109" height="39" stroke="#1e3245" stroke-width="1.7" fill="white"/>
 <text text-anchor="middle" x="71.5" y="105.6" font-size="18" fill="#1e3245">指针</text>

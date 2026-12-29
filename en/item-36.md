@@ -2,14 +2,17 @@
 
 One of the more interesting aspects of the STL is that although there are 11 algorithms with “copy” in their names,
 
-```cpp
-           copy                    copy_backward
-           replace_copy             reverse_copy
-           replace_copy_if          unique_copy
-           remove_copy            rotate_copy
-           remove_copy_if          partial_sort_copy
-           uninitialized_copy
-```
+`copy`　`copy_backward`
+
+`replace_copy`　`reverse_copy`
+
+`replace_copy_if`　`unique_copy`
+
+`remove_copy`　`rotate_copy`
+
+`remove_copy_if`　`partial_sort_copy`
+
+`uninitialized_copy`
 
 none of them is `copy_if`. That means you can `replace_copy_if`, you can `remove_copy_if`, you can both `copy_backward` and `reverse_copy`, but if you simply want to copy the elements of a range that satisfy a predicate, you’re on your own.
 
