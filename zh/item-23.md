@@ -65,30 +65,27 @@ sort(vw.begin(), vw.end());                     // 开始新的查找阶段…�
 下面的例子把所有这些片断融合到一起了：
 
 ```cpp
-typedef pair<string, int> Data;                 // 本例子中存储在map中的类型
-class DataCompare {                             // 比较函数的类
+typedef pair<string, int> Data;  // 本例子中存储在map中的类型
+class DataCompare {              // 比较函数的类
 public:
-    bool operator()(const Data& lhs,            // 用于排序的比较函数
-                    const Data& rhs) const
-    {
-        return keyLess(lhs.first, rhs.first);   // keyLess是小于
-    }
-    bool operator()(const Data& lhs,            // 用于查找的比较函数
-                    const Data::first_type& k) const
-    {                                           // （第1种形式）
-        return keyLess(lhs.first, k);
-    }
-    bool operator()(const Data::first_type& k,  // 用于查找的比较函数
-                    const Data& rhs) const
-    {                                           // （第2种形式）
-        return keyLess(k, rhs.first);
-    }
+  bool operator()(const Data& lhs,  // 用于排序的比较函数
+                  const Data& rhs) const {
+    return keyLess(lhs.first, rhs.first);  // keyLess是小于
+  }
+  bool operator()(const Data&             lhs,        // 用于查找的比较函数
+                  const Data::first_type& k) const {  // （第1种形式）
+    return keyLess(lhs.first, k);
+  }
+  bool operator()(const Data::first_type& k,            // 用于查找的比较函数
+                  const Data&             rhs) const {  // （第2种形式）
+    return keyLess(k, rhs.first);
+  }
+
 private:
-    bool keyLess(const Data::first_type& k1,    // “实际”的比较函数
-                 const Data::first_type& k2) const
-    {
-        return k1 < k2;
-    }
+  bool keyLess(const Data::first_type& k1,  // “实际”的比较函数
+               const Data::first_type& k2) const {
+    return k1 < k2;
+  }
 };
 ```
 

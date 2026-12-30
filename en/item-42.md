@@ -17,8 +17,7 @@ public:
 Also well known is that the natural way to sort `Widget`s is by weight. `operator<` for `Widget`s reflects this:
 
 ```cpp
-bool operator<(const Widget& lhs, const Widget& rhs)
-{
+bool operator<(const Widget& lhs, const Widget& rhs) {
   return lhs.weight() < rhs.weight();
 }
 ```
@@ -26,18 +25,17 @@ bool operator<(const Widget& lhs, const Widget& rhs)
 But suppose we’d like to create a `multiset<Widget>` where the `Widget`s are sorted by maximum speed. We know that the default comparison function for `multiset<Widget>` is `less<Widget>`, and we know that `less<Widget>`, by default, does its work by calling `operator<` for `Widget`s. That being the case, it seems clear that one way to get a `multiset<Widget>` sorted by maximum speed is to sever the tie between `less<Widget>` and `operator<` by specializing `less<Widget>` to look only at a `Widget`’s maximum speed:
 
 ```cpp
-template<>                                   // This is a specialization
-struct std::less<Widget>:                    // of std::less for Widget;
-  public                                     // it's also a very bad idea
-  std::binary_function<Widget,
-                       Widget,               // See Item 40 for info
-                       bool> {               // on this base class
+template <>  // This is a specialization
+struct std::less<Widget>
+    :          // of std::less for Widget;
+       public  // it's also a very bad idea
+       std::binary_function<Widget,
+                            Widget,  // See Item 40 for info
+                            bool> {  // on this base class
 
-  bool operator()(const Widget& lhs, const Widget& rhs) const
-  {
+  bool operator()(const Widget& lhs, const Widget& rhs) const {
     return lhs.maxSpeed() < rhs.maxSpeed();
   }
-
 };
 ```
 
@@ -48,20 +46,20 @@ As a general rule, trying to modify components in `std` is indeed forbidden (and
 ```cpp
 namespace std {
 
-  template<typename T>                          // this is a spec. of std::less
-  struct less< boost::shared_ptr<T> >:          // for boost::shared_ptr<T>
-    public                                      // (boost is a namespace)
-    binary_function<boost::shared_ptr<T>,
-                     boost::shared_ptr<T>,      // this is the customary
-                     bool> {                    // base class (see Item 40)
+template <typename T>  // this is a spec. of std::less
+struct less<boost::shared_ptr<T> >
+    :          // for boost::shared_ptr<T>
+       public  // (boost is a namespace)
+       binary_function<boost::shared_ptr<T>,
+                       boost::shared_ptr<T>,  // this is the customary
+                       bool> {                // base class (see Item 40)
 
-    bool operator()(const boost::shared_ptr<T>& a,
-                    const boost::shared_ptr<T>& b) const
-    {
-      return less<T*>()(a.get(),b.get());       // shared_ptr::get returns
-    }                                           // the built-in pointer that's
-                                                // in the shared_ptr object
-  };
+  bool operator()(const boost::shared_ptr<T>& a,
+                  const boost::shared_ptr<T>& b) const {
+    return less<T*>()(a.get(), b.get());  // shared_ptr::get returns
+  }  // the built-in pointer that's
+  // in the shared_ptr object
+};
 
 }
 ```
@@ -75,14 +73,10 @@ C++ programmers can be forgiven certain assumptions. They assume that copy const
 Especially when there’s no reason to. There’s not a place in the STL using `less` where you can’t specify a different comparison type instead. Returning to our original example of a `multiset<Widget>` ordered by maximum speed, all we need to do to get what we want is create a functor class called almost anything <em>except</em> `less` that performs the comparison we’re interested in. Why, here’s one now:
 
 ```cpp
-struct MaxSpeedCompare:
-  public binary_function<Widget, Widget, bool> {
-
-  bool operator()(const Widget& lhs, const Widget& rhs) const
-  {
+struct MaxSpeedCompare : public binary_function<Widget, Widget, bool> {
+  bool operator()(const Widget& lhs, const Widget& rhs) const {
     return lhs.maxSpeed() < rhs.maxSpeed();
   }
-
 };
 ```
 

@@ -7,10 +7,10 @@
 ```cpp
 map<int, string> m;
 ...
-m.begin()->first = 10;                            // 错！map的键不能修改
+m.begin()->first = 10;  // 错！map的键不能修改
 multimap<int, string> mm;
 ...
-mm.begin()->first = 20;                           // 错！multimap的键同样不能修改
+mm.begin()->first = 20;  // 错！multimap的键同样不能修改
 ```
 
 这是因为，对于一个`map<K,V>`或`multimap<K,V>`类型的对象，其中的元素类型是`pair<const K,V>`。因为键的类型是`const` K，所以它不能被修改。（喔，如果利用`const_cast`，你或许可以修改它，后面我们将会看到。不管你是否相信，有时你可能希望这样做。）
@@ -22,39 +22,37 @@ mm.begin()->first = 20;                           // 错！multimap的键同样�
 ```cpp
 class Employee {
 public:
-    ...
-    const string& name() const;                       // 获取雇员的名字
-    void setName(const string& name);                 // 设置雇员的名字
-    const string& title() const;                      // 获取雇员的头衔
-    void setTitle(const string& title);               // 设置雇员的头衔
-    int idNumber() const;                             // 获取雇员的ID号
-    ...
+  ...
+  const string& name() const;                   // 获取雇员的名字
+  void          setName(const string& name);    // 设置雇员的名字
+  const string& title() const;                  // 获取雇员的头衔
+  void          setTitle(const string& title);  // 设置雇员的头衔
+  int           idNumber() const;               // 获取雇员的ID号
+  ...
 };
 ```
 
 正如你所见，从Employee中我们可以得到各种信息。然而，让我们做一个合理的假设，即每一个雇员有一个唯一的ID号，这个ID号是由idNumber函数返回的。为了创建一个存放雇员信息的`set`容器，只用这个ID号来对集合进行排序是合理的，就像这样：
 
 ```cpp
-struct IDNumberLess:
-    public binary_function<Employee, Employee, bool> {                 // 见第 40 条
-    bool operator()(const Employee& lhs,
-                    const Employee& rhs) const
-    {
-        return lhs.idNumber() < rhs.idNumber();
-    }
+struct IDNumberLess
+    : public binary_function<Employee, Employee, bool> {  // 见第 40 条
+  bool operator()(const Employee& lhs, const Employee& rhs) const {
+    return lhs.idNumber() < rhs.idNumber();
+  }
 };
 typedef set<Employee, IDNumberLess> EmpIDSet;
-EmpIDSet se;                                // se是按照ID号进行排序的雇员集合
+EmpIDSet                            se;  // se是按照ID号进行排序的雇员集合
 ```
 
 实际上，雇员的ID号是这个`set`中的元素的键（key），其他的雇员数据只不过跟这个键绑在一起而已。既然如此，我们就没有理由不可以把个别雇员的头衔改为某个有特定含义的值，就像下面这样：
 
 ```cpp
-Employee selectedID;                              // 存储有特定ID号的Employee变量
+Employee selectedID;  // 存储有特定ID号的Employee变量
 ...
 EmpIDSet::iterator i = se.find(selectedID);
 if (i != se.end()) {
-    i->setTitle("Corporate Deity");               // 给雇员赋以新的头衔
+  i->setTitle("Corporate Deity");  // 给雇员赋以新的头衔
 }
 ```
 
@@ -73,13 +71,13 @@ if (i != se.end()) {
 这样的实现是合法的吗？可能是，也可能不是。C++标准在这一点上没有一个统一的说法，而按照墨菲法则[^3]，不同的实现者以不同的方式做了诠释。结果是，很可能会发现在有的STL实现中，我先前说的应该能编译的下面这段代码却不能被编译：
 
 ```cpp
-EmpIDSet se;                           // 如前，se是按照ID号排序的雇员集合
-Employee selectedID;                   // 如前，selectedID是存储有特定ID号
-                                       // 的Employee变量
+EmpIDSet se;          // 如前，se是按照ID号排序的雇员集合
+Employee selectedID;  // 如前，selectedID是存储有特定ID号
+                      // 的Employee变量
 ...
 EmpIDSet::iterator i = se.find(selectedID);
 if (i != se.end()) {
-    i->setTitle("Corporate Deity");    // 有些STL实现将认为这一行不合法
+  i->setTitle("Corporate Deity");  // 有些STL实现将认为这一行不合法
 }
 ```
 
@@ -95,16 +93,16 @@ if (i != se.end()) {
 ```cpp
 EmpIDSet::iterator i = se.find(selectedID);
 if (i != se.end()) {
-    i->setTitle("Corporate Deity");        // 有些STL实现将认为这一行不合法，
-}                                          // 因为*i为const
+  i->setTitle("Corporate Deity");  // 有些STL实现将认为这一行不合法，
+}  // 因为*i为const
 ```
 
 为了使它能够编译和正确执行，我们必须把\*i的常量性质（constness）转换掉。下面是正确的做法：
 
 ```cpp{2}
 if (i != se.end()) {
-    const_cast<Employee&>(*i).setTitle("Corporate Deity");
-}                                          // 转换掉*i的const性质
+  const_cast<Employee&>(*i).setTitle("Corporate Deity");
+}  // 转换掉*i的const性质
 ```
 
 它将取得i所指的对象，并告诉编译器把类型转换的结果当作一个指向（非`const`的）Employee的引用，然后对该引用调用setTitle。我暂时不解释为什么这样做是可以的，而是先来解释为什么另一种方式不能像人们所期望的那样工作。
@@ -113,24 +111,24 @@ if (i != se.end()) {
 
 ```cpp{2}
 if (i != se.end()) {
-    static_cast<Employee>(*i).setTitle("Corporate Deity");
-}                                          // 把*i转换成Employee
+  static_cast<Employee>(*i).setTitle("Corporate Deity");
+}  // 把*i转换成Employee
 ```
 
 它与下面的方式是等价的：
 
 ```cpp{2}
 if (i != se.end()) {
-    ((Employee)(*i)).setTitle("Corporate Deity");
-}                                          // 同上。只是使用了C方式的类型转换
+  ((Employee)(*i)).setTitle("Corporate Deity");
+}  // 同上。只是使用了C方式的类型转换
 ```
 
 这两种方式都能通过编译。因为它们是等价的，所以它们出错的原因也相同。在运行时，它们不会修改\*i！在这两种情况下，类型转换的结果是一个临时的匿名对象，它是\*i的一个副本，setTitle被作用在这个临时对象上，而不是\*i上！\*i没有改变，因为setTitle从来没有被作用于该对象，相反，它是在该对象的副本上被调用的。这两种语法形式都等价于：
 
 ```cpp{2,3}
 if (i != se.end()) {
-    Employee tempCopy(*i);                 // 把*i复制到tempCopy
-    tempCopy.setTitle("Corporate Deity");  // 修改tempCopy
+  Employee tempCopy(*i);                 // 把*i复制到tempCopy
+  tempCopy.setTitle("Corporate Deity");  // 修改tempCopy
 }
 ```
 
@@ -155,19 +153,18 @@ if (i != se.end()) {
 下面是同样的Employee例子，这次是用安全的、可移植的方式来编写的：
 
 ```cpp
-EmpIDSet se;                       // 如前，se 是按照ID号排序的雇员集合
-Employee selectedID;               // 如前，selectedID是存储有特定
-                                   // ID号的Employee变量
+EmpIDSet se;          // 如前，se 是按照ID号排序的雇员集合
+Employee selectedID;  // 如前，selectedID是存储有特定
+                      // ID号的Employee变量
 ...
-EmpIDSet::iterator i =
-    se.find(selectedID);           // 第1步：找到待修改的元素
+EmpIDSet::iterator i = se.find(selectedID);  // 第1步：找到待修改的元素
 if (i != se.end()) {
-    Employee e(*i);                // 第2步：复制该元素
-    e.setTitle("Corporate Deity"); // 第3步：修改副本
-    se.erase(i++);                 // 第4步：删除该元素；
-                                   // 递增迭代器以保持它的有效性（见第9条）
-    se.insert(i, e);               // 第5步：插入新元素；提示它的位置
-                                   // 和原来的相同
+  Employee e(*i);                 // 第2步：复制该元素
+  e.setTitle("Corporate Deity");  // 第3步：修改副本
+  se.erase(i++);                  // 第4步：删除该元素；
+                                  // 递增迭代器以保持它的有效性（见第9条）
+  se.insert(i, e);                // 第5步：插入新元素；提示它的位置
+                                  // 和原来的相同
 }
 ```
 

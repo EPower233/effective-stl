@@ -18,28 +18,26 @@
 为了深入探究为什么要有这样的要求，我们不妨先看看违反此约束的后果。考虑以下设计拙劣的判别式类，它简单地忽略传入的参数，并在第3次被调用的时候返回`true`，其余的调用均返回`false`：
 
 ```cpp
-class BadPredicate:                            // 关于基类的信息，
-    public unary_function<Widget, bool> {      // 请参阅第40条
+class BadPredicate :                                         // 关于基类的信息，
+                      public unary_function<Widget, bool> {  // 请参阅第40条
 public:
-    BadPredicate():timesCalled(0) { }          // 将timesCalled初始化为0
-    bool operator()(const Widget&)
-    {
-        return ++timesCalled == 3;
-    }
+  BadPredicate() : timesCalled(0) {}  // 将timesCalled初始化为0
+  bool operator()(const Widget&) { return ++timesCalled == 3; }
+
 private:
-    size_t timesCalled;
+  size_t timesCalled;
 };
 ```
 
 假设我们使用这个判别式来删除`vector<Widget>`中的第3个`Widget`：
 
 ```cpp{3,4,5}
-vector<Widget> vw;                            // 创建容器，并添加
-...                                           // 一些Widget
-vw.erase(remove_if(vw.begin(),                // 删除第3个元素，关于
-                   vw.end(),                  // 如何使用erase和
-                   BadPredicate()),           // remove_if，请参
-         vw.end());                           // 阅第32条
+vector<Widget> vw;                   // 创建容器，并添加
+...                                  // 一些Widget
+vw.erase(remove_if(vw.begin(),       // 删除第3个元素，关于
+                   vw.end(),         // 如何使用erase和
+                   BadPredicate()),  // remove_if，请参
+         vw.end());                  // 阅第32条
 ```
 
 这段代码看似合理，但是在许多STL实现中，它不仅删除了vw容器中的第3个元素，而且同时还删除了第6个！
@@ -82,11 +80,10 @@ public:
 在本条款开始的时候，我提到过，STL中凡是需要判别式函数的地方，就既可以接受一个真正的函数，也可以接受一个判别式类的对象。反之亦然，STL中凡是可以接受一个判别式类对象的地方，也就可以接受一个判别式函数（可能需要通过`ptr_fun`加以修饰——见[第41条](item-41.md)）。现在我们已经理解了判别式类中的`operator()`函数应该是纯函数，所以，这项限制也同样适用于判别式函数。下面展示的函数是前面设计拙劣的函数子类的一个翻版：
 
 ```cpp
-bool anotherBadPredicate(const Widget&, const Widget&)
-{
-    static int timesCalled = 0;               // 切记不可如此!!!!
-    return ++timesCalled == 3;                // 判别式应该是纯函数，
-}                                             // 而纯函数应该没有状态
+bool anotherBadPredicate(const Widget&, const Widget&) {
+  static int timesCalled = 0;  // 切记不可如此!!!!
+  return ++timesCalled == 3;   // 判别式应该是纯函数，
+}  // 而纯函数应该没有状态
 ```
 
 无论你怎么编写自己的判别式，它们都应该是“纯函数”。

@@ -15,19 +15,21 @@ In the case of allocators in the STL, it’s not any technical shortcomings of p
 While you’re admiring that quirk of standardization, I’ll introduce another. Allocators are objects, and that means they may have member functions, nested types and typedefs (such as `pointer` and `reference`), etc., but the Standard says that an implementation of the STL is permitted to assume that all allocator objects of the same type are equivalent and always compare equal. Offhand, that doesn’t sound so awful, and there’s certainly good motivation for it. Consider this code:
 
 ```cpp
-template<typename T>                             // a user-defined allocator
-class SpecialAllocator { ... };                  // template
+template <typename T>  // a user-defined allocator
+class SpecialAllocator {
+  ...
+};  // template
 
-typedef SpecialAllocator<Widget> SAW;            // SAW = "SpecialAllocator
-                                                 // for Widgets"
+typedef SpecialAllocator<Widget> SAW;  // SAW = "SpecialAllocator
+                                       // for Widgets"
 
 list<Widget, SAW> L1;
 list<Widget, SAW> L2;
 
 ...
 
-L1.splice(L1.begin(), L2);                       // move L2's nodes to the
-                                                 // front of L1
+L1.splice(L1.begin(), L2);  // move L2's nodes to the
+                            // front of L1
 ```
 
 Recall that when `list` elements are spliced from one `list` to another, nothing is copied. Instead, a few pointers are adjusted, and the list nodes that used to be in one `list` find themselves in another. This makes splicing operations both fast and exception-safe. In the example above, the nodes that were in `L2` prior to the splice are in `L1` after the splice.
@@ -50,8 +52,8 @@ I remarked earlier that allocators are like `operator new` in that they allocate
 void* operator new(size_t bytes);
 
 pointer allocator<T>::allocate(size_type numObjects);
-                                // recall that "pointer" is a typedef
-                                // that's virtually always T*
+// recall that "pointer" is a typedef
+// that's virtually always T*
 ```
 
 Both take a parameter specifying how much memory to allocate, but in the case of `operator new`, this parameter specifies a certain number of bytes, while in the case of `allocator<T>::allocate`, it specifies how many `T` objects are to fit in the memory. On a platform where `sizeof(int) == 4`, for example, you’d pass 4 to `operator new` if you wanted enough memory to hold an `int`, but you’d pass 1 to `allocator<int>::allocate`. (The type of this parameter is `size_t` in the case of `operator new`, while it’s `allocator<T>::size_type` in the case of `allocate`. In both cases, it’s an unsigned integral type, and typically `allocator<T>::size_type` is a typedef for `size_t`, anyway.) There’s nothing “wrong” about this discrepancy, but the inconsistent conventions between `operator new` and `allocator<T>::allocate` complicate the process of applying experience with custom versions of `operator new` to the development of custom allocators.
@@ -61,13 +63,13 @@ Both take a parameter specifying how much memory to allocate, but in the case of
 That brings us to the final curiosity of STL allocators, that most of the standard containers never make a single call to the allocators with which they are instantiated. Here are two examples:
 
 ```cpp
-list<int> L;                       // same as list<int, allocator<int> >;
-                                   // allocator<int> is never asked to
-                                   // allocate memory!
+list<int> L;  // same as list<int, allocator<int> >;
+              // allocator<int> is never asked to
+              // allocate memory!
 
-set<Widget, SAW> s;                // recall that SAW is a typedef for
-                                   // SpecialAllocator<Widget>; no
-                                   // SAW will ever allocate memory!
+set<Widget, SAW> s;  // recall that SAW is a typedef for
+                     // SpecialAllocator<Widget>; no
+                     // SAW will ever allocate memory!
 ```
 
 This oddity is true for `list` and all the standard associative containers (`set`, `multiset`, `map`, and `multimap`). That’s because these are <em>node-based</em> containers, i.e., containers based on data structures in which a new node is dynamically allocated each time a value is to be stored. In the case of `list`, the nodes are list nodes. In the case of the standard associative containers, the nodes are usually tree nodes, because the standard associative containers are typically implemented as balanced binary search trees.
@@ -75,21 +77,19 @@ This oddity is true for `list` and all the standard associative containers (`set
 Think for a moment about how a `list<T>` is likely to be implemented. The list itself will be made up of nodes, each of which holds a `T` object as well as pointers to the next and previous nodes in the list:
 
 ```cpp
-template<typename T,                                // possible list
-          typename Allocator = allocator<T> >       // implementation
+template <typename T,                          // possible list
+          typename Allocator = allocator<T> >  // implementation
 class list {
 private:
+  Allocator alloc;  // allocator for objects of type T
 
-  Allocator alloc;                                  // allocator for objects of type T
-
-  struct ListNode {                                 // nodes in the linked list
-    T data;
-    ListNode *prev;
-    ListNode *next;
+  struct ListNode {  // nodes in the linked list
+    T         data;
+    ListNode* prev;
+    ListNode* next;
   };
 
   ...
-
 };
 ```
 
@@ -100,11 +100,10 @@ What `list` needs is a way to get from the allocator type it has to the correspo
 Please don’t try to think about that last sentence. Instead, look at the code below, then proceed directly to the explanation that follows.
 
 ```cpp
-template<typename T>                // the standard allocator is declared
-class allocator {                   // like this, but this could be a user-
-public:                             // written allocator template, too
-
-  template<typename U>
+template <typename T>  // the standard allocator is declared
+class allocator {      // like this, but this could be a user-
+public:                // written allocator template, too
+  template <typename U>
   struct rebind {
     typedef allocator<U> other;
   };
@@ -116,7 +115,7 @@ public:                             // written allocator template, too
 In the code implementing `list<T>`, there is a need to determine the type of the allocator for `ListNode`s that corresponds to the allocator we have for `T`s. The type of the allocator we have for `T`s is the template parameter `Allocator`. That being the case, the type of the corresponding allocator for `ListNode`s is this:
 
 ```cpp
-                   Allocator::rebind<ListNode>::other
+Allocator::rebind<ListNode>::other
 ```
 
 Stay with me here. Every allocator template `A` (e.g., `std::allocator`, `SpecialAllocator`, etc.) is expected to have a nested struct template called `rebind`. `rebind` takes a single type parameter, `U`, and defines nothing but a typedef, `other`. `other` is simply a name for `A<U>`. As a result, `list<T>` can get from its allocator for `T` objects (called `Allocator`) to the corresponding allocator for `ListNode` objects by referring to `Allocator::rebind<ListNode>::other`.

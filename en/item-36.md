@@ -29,9 +29,10 @@ vector<Widget> widgets;
 
 ...
 
-copy_if(widgets.begin(), widgets.end(),             // this won't compile;
-        ostream_iterator<Widget>(cerr, "\n"),       // there is no copy_if
-        isDefective);                               // in the STL
+copy_if(widgets.begin(),
+        widgets.end(),                         // this won't compile;
+        ostream_iterator<Widget>(cerr, "\n"),  // there is no copy_if
+        isDefective);                          // in the STL
 ```
 
 Ironically, `copy_if` was part of the original Hewlett Packard STL that formed the basis for the STL that is now part of the standard C++ library. In one of those quirks that occasionally makes history interesting, during the process of winnowing the HP STL into something of a size manageable for standardization, `copy_if` was one of the things that got left on the cutting room floor.
@@ -39,14 +40,13 @@ Ironically, `copy_if` was part of the original Hewlett Packard STL that formed t
 In <em>The C++ Programming Language</em> &#91;7&#93;, Stroustrup remarks that it’s trivial to write `copy_if`, and he’s right, but that doesn’t mean that it’s necessarily easy to come up with the correct trivia. For example, here’s a reasonable-looking `copy_if` that many people (including me) have been known to come up with:
 
 ```cpp
-template< typename InputIterator,             // a not-quite-right
-           typename OutputIterator,           // implementation of
-           typename Predicate>                // copy_if
-OutputIterator copy_if( InputIterator begin,
-                       InputIterator end,
+template <typename InputIterator,   // a not-quite-right
+          typename OutputIterator,  // implementation of
+          typename Predicate>       // copy_if
+OutputIterator copy_if(InputIterator  begin,
+                       InputIterator  end,
                        OutputIterator destBegin,
-                       Predicate p)
-{
+                       Predicate      p) {
   return remove_copy_if(begin, end, destBegin, not1(p));
 }
 ```
@@ -56,8 +56,9 @@ This approach is based on the observation that although the STL doesn’t let yo
 If the above reasoning were valid, we could write out our defective `Widget`s this way:
 
 ```cpp
-copy_if(widgets.begin(), widgets.end(),         // well-intentioned code
-        ostream_iterator<Widget>(cerr, "\n"),   // that will not compile
+copy_if(widgets.begin(),
+        widgets.end(),                         // well-intentioned code
+        ostream_iterator<Widget>(cerr, "\n"),  // that will not compile
         isDefective);
 ```
 
@@ -66,14 +67,13 @@ Your STL platforms will take a jaundiced view of this code, because it tries to 
 Here’s the correct trivial implementation of `copy_if`:
 
 ```cpp
-template< typename InputIterator,             // a correct
-           typename OutputIterator,           // implementation of
-           typename Predicate>                // copy_if
-OutputIterator copy_if( InputIterator begin,
-                       InputIterator end,
+template <typename InputIterator,   // a correct
+          typename OutputIterator,  // implementation of
+          typename Predicate>       // copy_if
+OutputIterator copy_if(InputIterator  begin,
+                       InputIterator  end,
                        OutputIterator destBegin,
-                       Predicate p)
-{
+                       Predicate      p) {
   while (begin != end) {
     if (p(*begin)) *destBegin++ = *begin;
     ++begin;

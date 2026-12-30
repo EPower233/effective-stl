@@ -3,7 +3,9 @@
 假设你正在编写一个软件来支持电视游戏秀Give Me Lots Of Money — Now!，并且你在跟踪记录所有潜在的选手，将它们存放在一个矢量中：
 
 ```cpp
-class Contestant{...};
+class Contestant {
+  ...
+};
 vector<Contestant> contestants;
 ```
 
@@ -23,8 +25,8 @@ vector<Contestant>(contestants).swap(contestants);
 
 ```cpp
 string s;
-...                                           // 让s变大，然后删除它的大部分字符
-string(s).swap(s);                            // 对s做shrink-to-fit
+...                 // 让s变大，然后删除它的大部分字符
+string(s).swap(s);  // 对s做shrink-to-fit
 ```
 
 现在，语言警察让我告诉你，这一技术并不保证一定能除去多余的容量。STL的实现者如果愿意的话，他们可以自由地为`vector`和`string`保留多余的容量，而有时他们确实希望这样做。例如，他们可能需要一个最小的容量，或者他们把一个`vector`或`string`的容量限制为2的乘幂数。（在我的经验中，这种不寻常的情况在`string`的实现中比在`vector`的实现中更常见。例子见[第15条](item-15.md)。）所以，这种shrink-to-fit的方法实际上并不意味着“使容量尽量小”，它意味着“在容器当前的大小确定的情况下，使容量在该实现下变为最小”。然而，如果你不改用其他的STL实现的话，那么，这就是你所能采取的最佳办法；所以，当你想对`vector`或`string`进行shrink-to-fit操作时，请考虑“`swap`技巧”。
@@ -33,10 +35,10 @@ string(s).swap(s);                            // 对s做shrink-to-fit
 
 ```cpp{4,5}
 vector<Contestant> v;
-string s;
-...                                           // 使用v和s
-vector<Contestant>().swap(v);                 // 清除v并把它的容量变为最小
-string().swap(s);                             // 清除s并把它的容量变为最小
+string             s;
+...                            // 使用v和s
+vector<Contestant>().swap(v);  // 清除v并把它的容量变为最小
+string().swap(s);              // 清除s并把它的容量变为最小
 ```
 
 关于`swap`技巧，或者关于一般性的`swap`，我最后再说一句。在做`swap`的时候，不仅两个容器的内容被交换，同时它们的迭代器、指针和引用也将被交换（`string`除外）。在`swap`发生后，原先指向某容器中元素的迭代器、指针和引用依然有效，并指向同样的元素——但是，这些元素已经在另一个容器中了。

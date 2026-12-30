@@ -3,13 +3,13 @@
 It’s perfectly legal to define a `vector` with a particular size,
 
 ```cpp
-vector<int> v(10);           // create a vector of size 10
+vector<int> v(10);  // create a vector of size 10
 ```
 
 and `string`s act a lot like `vector`s, so you might expect to be able to do this:
 
 ```cpp
-string s(10);                 // attempt to create a string of size 10
+string s(10);  // attempt to create a string of size 10
 ```
 
 This won’t compile. There is no `string` constructor taking an `int` argument. One of my STL platforms tells me that like this:
@@ -44,7 +44,9 @@ std::basic_string<char, std::char_traits<char>, std::allocator<char> >
 This is quite close to what’s used in the compiler diagnostic above, but different compilers use variations on the theme. Another STL platform I use refers to `string`s this way,
 
 ```cpp
-basic_string<char,string_char_traits<char>,__default_alloc_template<false,0> >
+basic_string<char,
+             string_char_traits<char>,
+             __default_alloc_template<false, 0> >
 ```
 
 The names `string_char_traits` and `__default_alloc_template` are nonstandard, but that’s life. Some STL implementations deviate from the standard. If you don’t like the deviations in your current STL implementation, consider replacing it with a different one. [Item 50](./item-50.md) gives examples of places you can go for alternative implementations.
@@ -52,7 +54,9 @@ The names `string_char_traits` and `__default_alloc_template` are nonstandard, b
 Regardless of how a compiler diagnostic refers to the `string` type, the technique for reducing the diagnostic to something meaningful is the same: globally replace the `basic_string` gobbledegook with the text “`string`”. If you’re using a command-line compiler, it’s usually easy to do this with a program like `sed` or a scripting language like `perl`, `python`, or `ruby`. (You’ll find an example of such a script in Zolman’s article, “An STL Error Message Decryptor for Visual C++” &#91;26&#93;.) In the case of the diagnostic above, we globally replace
 
 ```cpp
-std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> >
+std::basic_string<char,
+                  struct std::char_traits<char>,
+                  class std::allocator<char> >
 ```
 
 with `string` and we end up with this:
@@ -76,8 +80,8 @@ class NiftyEmailProgram {
 private:
   typedef map<string, string> NicknameMap;
 
-  NicknameMap nicknames;         // map from nicknames to
-                                 // email addresses
+  NicknameMap nicknames;  // map from nicknames to
+                          // email addresses
 public:
   ...
   void showEmailAddress(const string& nickname) const;
@@ -217,17 +221,18 @@ Here are a few other hints that should help you make sense of STL-related compil
 - Output iterators (e.g., `ostream_iterator`s, `ostreambuf_iterator`s (see [Item 29](./item-29.md)), and the iterators returned from `back_inserter`, `front_inserter`, and `inserter`) do their outputting or inserting work inside assignment operators, so if you’ve made a mistake with one of these iterator types, you’re likely to get a message complaining about something inside an assignment operator you’ve never heard of. To see what I mean, try compiling this code:
 
 ```cpp
-  vector<string*> v;                             // try to print a container
-  copy(v.begin(), v.end(),                       // of string* pointers as
-        ostream_iterator<string>(cout, "\n"));   // string objects
+vector<string*> v;  // try to print a container
+copy(v.begin(),
+     v.end(),                                // of string* pointers as
+     ostream_iterator<string>(cout, "\n"));  // string objects
 ```
 
 - If you get an error message originating from inside the implementation of an STL algorithm (i.e., the source code giving rise to the error is in `<algorithm>`), there’s probably something wrong with the types you’re trying to use with that algorithm. For example, you may be passing iterators of the wrong category. To see how such usage errors are reported, edify (and amuse!) yourself by feeding this to your compilers:
 
 ```cpp
-  list<int>::iterator i1, i2;             // pass bidirectional iterators to
-  sort(i1, i2);                           // an algorithm requiring random
-                                          // access iterators
+list<int>::iterator i1, i2;  // pass bidirectional iterators to
+sort(i1, i2);                // an algorithm requiring random
+                             // access iterators
 ```
 
 - If you’re using a common STL component like `vector`, `string`, or the `for_each` algorithm, and a compiler says it has no idea what you’re talking about, you’ve probably failed to `#include` a required header file. As [Item 48](./item-48.md) explains, this problem can befall code that has been compiling smoothly for quite some time if you port it to a new platform.

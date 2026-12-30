@@ -91,8 +91,10 @@ map<string, double> m;
 在声明一个模板的形式类型参数时，我使用`typename`而不是`class`。也就是说，我不写成
 
 ```cpp
-template<class T>
-class Widget{...};
+template <class T>
+class Widget {
+  ...
+};
 ```
 
 而是写成：
@@ -137,7 +139,7 @@ bool operator == (const Widget& lhs, const Widget& rhs);
 当在如下的上下文环境中调用这个函数时
 
 ```cpp
-if (x == y) ...                     // 假定x和y是Widget
+if (x == y) ...  // 假定x和y是Widget
 ```
 
 那么，x，它在“==”的左边，被称为`operator==`中的lhs，而y则被称为rhs。

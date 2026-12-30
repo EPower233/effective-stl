@@ -27,10 +27,10 @@ vector<int> v;
 
 ...
 
-vector<int>::iterator first5(find(v.begin(), v.end(), 5));         // Line 1
+vector<int>::iterator first5(find(v.begin(), v.end(), 5));  // Line 1
 
-if (first5 != v.end()) {                                           // Line 2
-  *first5 = 0;                                                     // Line 3
+if (first5 != v.end()) {  // Line 2
+  *first5 = 0;            // Line 3
 }
 ```
 
@@ -51,8 +51,8 @@ getMutexFor(v);
 
 vector<int>::iterator first5(find(v.begin(), v.end(), 5));
 
-if (first5 != v.end()) {                                // this is now safe
-  *first5 = 0;                                          // so is this
+if (first5 != v.end()) {  // this is now safe
+  *first5 = 0;            // so is this
 }
 
 releaseMutexFor(v);
@@ -61,20 +61,17 @@ releaseMutexFor(v);
 A more object-oriented solution is to create a `Lock` class that acquires a mutex in its constructor and releases it in its destructor, thus minimizing the chances that a call to `getMutexFor` will go unmatched by a call to `releaseMutexFor`. The essence of such a class (really a class template) is this:
 
 ```cpp
-template<typename Container>        // skeletal template for classes
-class Lock {                        // that acquire and release mutexes
-public:                             // for containers; many details
-                                    // have been omitted
+template <typename Container>  // skeletal template for classes
+class Lock {                   // that acquire and release mutexes
+public:                        // for containers; many details
+                               // have been omitted
 
-  Lock(const Container& container)
-  : c(container)
-  {
-    getMutexFor(c);                 // acquire mutex in the constructor
+  Lock(const Container& container) : c(container) {
+    getMutexFor(c);  // acquire mutex in the constructor
   }
 
-  ~Lock()
-  {
-    releaseMutexFor(c);             // release it in the destructor
+  ~Lock() {
+    releaseMutexFor(c);  // release it in the destructor
   }
 
 private:
@@ -89,18 +86,16 @@ vector<int> v;
 
 ...
 
-{                                          // create new block
+{  // create new block
 
-  Lock<vector<int> > lock(v);              // acquire mutex
+  Lock<vector<int> > lock(v);  // acquire mutex
 
   vector<int>::iterator first5(find(v.begin(), v.end(), 5));
 
-  if (first5 != v.end()) {
-    *first5 = 0;
-  }
+  if (first5 != v.end()) { *first5 = 0; }
 
-}                                          // close block, automatically
-                                           // releasing the mutex
+}  // close block, automatically
+// releasing the mutex
 ```
 
 Because a `Lock` object releases the container’s mutex in the `Lock`’s destructor, it’s important that the `Lock` be destroyed as soon as the mutex should be released. To make that happen, we create a new block in which to define the `Lock`, and we close that block as soon as we no longer need the mutex. This sounds like we’re just trading the need to call `releaseMutexFor` with the need to close a new block, but that’s not an accurate assessment. If we forget to create a new block for the `Lock`, the mutex will still be released, but it may happen later than it should — when control reaches the end of the enclosing block. If we forget to call `releaseMutexFor`, we never release the mutex.

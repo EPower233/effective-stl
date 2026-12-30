@@ -7,14 +7,14 @@ STL新手最经常问到的问题之一是，如何用STL实现忽略大小写�
 首先，我们需要一种办法来判断两个字符是否相同，而不去管它们的大小写。如果考虑国际化的问题，这就相当复杂。下面的字符比较函数是一个简化了的方案，它与strcmp的字符串比较方法很相似。由于我在本条款中只考虑strcmp方法所适用的字符串，并不考虑国际化的问题，所以这个函数也就足够了。
 
 ```cpp
-int ciCharCompare(char c1, char c2)      // 忽略大小写地比较字符c1和c2。
-{                                        // 如果c1<c2，返回−1；如果c1>c2，
-                                         // 返回1；如果c1==c2，返回0
-    int lc1 = tolower(static_cast<unsigned char>(c1));  // 看下面关于这两
-    int lc2 = tolower(static_cast<unsigned char>(c2));  // 条语句的说明
-    if (lc1 < lc2) return -1;
-    if (lc1 > lc2) return 1;
-    return 0;
+int ciCharCompare(char c1, char c2)  // 忽略大小写地比较字符c1和c2。
+{                                    // 如果c1<c2，返回−1；如果c1>c2，
+                                     // 返回1；如果c1==c2，返回0
+  int lc1 = tolower(static_cast<unsigned char>(c1));  // 看下面关于这两
+  int lc2 = tolower(static_cast<unsigned char>(c2));  // 条语句的说明
+  if (lc1 < lc2) return -1;
+  if (lc1 > lc2) return 1;
+  return 0;
 }
 ```
 
@@ -27,12 +27,11 @@ int ciCharCompare(char c1, char c2)      // 忽略大小写地比较字符c1和c
 在调用`mismatch`之前，我们必须先要满足它的前提条件。特别是，如果两个字符串的长度不一样，那么我们必须把短的字符串作为第一个区间传入。因此，我们把实际的比较工作放到一个名为ciStringCompareImpl的函数中，并且让ciStringCompare只是简单地确保传入的实参有正确的顺序；如果两个实参必须要交换顺序的话，则需要调整ciStringCompareImpl的返回值。
 
 ```cpp
-int ciStringCompareImpl(const string& s1,     // 该函数的实现见下面
+int ciStringCompareImpl(const string& s1,  // 该函数的实现见下面
                         const string& s2);
-int ciStringCompare(const string& s1, const string& s2)
-{
-    if (s1.size() <= s2.size()) return ciStringCompareImpl(s1, s2);
-    else return -ciStringCompareImpl(s2, s1);
+int ciStringCompare(const string& s1, const string& s2) {
+  if (s1.size() <= s2.size()) return ciStringCompareImpl(s1, s2);
+  else return -ciStringCompareImpl(s2, s1);
 }
 ```
 

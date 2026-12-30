@@ -5,12 +5,12 @@ Let’s suppose you’d like to copy a text file into a `string` object. This se
 ```cpp
 ifstream inputFile("interestingData.txt");
 
-string fileData((istream_iterator<char>(inputFile)), // read inputFile into
-               istream_iterator<char>());            // fileData; see below
-                                                     // for why this isn't
-                                                     // quite right, and see
-                                                     // Item 6 for a warning
-                                                     // about this syntax
+string fileData((istream_iterator<char>(inputFile)),  // read inputFile into
+                istream_iterator<char>());            // fileData; see below
+                                                      // for why this isn't
+                                                      // quite right, and see
+                                                      // Item 6 for a warning
+                                                      // about this syntax
 ```
 
 It wouldn’t take long before you’d notice that this approach fails to copy whitespace in the file into the string. That’s because `istream_iterator`s use `operator>>` functions to do the actual reading, and, by default, `operator>>` functions skip whitespace.
@@ -20,11 +20,10 @@ Assuming you’d like to retain the whitespace, all you need to do is override t
 ```cpp
 ifstream inputFile("interestingData.txt");
 
-inputFile.unsetf(ios::skipws);                  // disable the skipping of
-                                                // whitespace in inputFile
+inputFile.unsetf(ios::skipws);  // disable the skipping of
+                                // whitespace in inputFile
 
-string fileData((istream_iterator<char>(inputFile)),
-               istream_iterator<char>());
+string fileData((istream_iterator<char>(inputFile)), istream_iterator<char>());
 ```
 
 Now all the characters in `inputFile` are copied into `fileData`.
@@ -39,7 +38,7 @@ Modifying our file-reading code to use `istreambuf_iterator`s is so easy, most V
 ifstream inputFile("interestingData.txt");
 
 string fileData((istreambuf_iterator<char>(inputFile)),
-               istreambuf_iterator<char>());
+                istreambuf_iterator<char>());
 ```
 
 Notice how there’s no need to “unset” the `skipws` flag here. `istreambuf_iterator`s never skip any characters. Whatever’s next in the stream buffer, that’s what they grab.

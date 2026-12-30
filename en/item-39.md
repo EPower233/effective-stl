@@ -19,15 +19,13 @@ That’s it, I promise! Now we’re ready to study why this Item offers guidance
 To appreciate why this is the case, let’s suppose you were to violate this constraint. Consider the following (badly designed) predicate class. Regardless of the arguments that are passed, it returns `true` exactly once: the third time it is called. The rest of the time it returns `false`.
 
 ```cpp
-class BadPredicate:                                // see Item 40 for info
-  public unary_function<Widget, bool> {            // on the base class
+class BadPredicate
+    :                                         // see Item 40 for info
+       public unary_function<Widget, bool> {  // on the base class
 public:
-  BadPredicate(): timesCalled(0) {}                // init timesCalled to 0
+  BadPredicate() : timesCalled(0) {}  // init timesCalled to 0
 
-  bool operator()(const Widget&)
-  {
-    return ++timesCalled == 3;
-  }
+  bool operator()(const Widget&) { return ++timesCalled == 3; }
 
 private:
   size_t timesCalled;
@@ -37,12 +35,12 @@ private:
 Suppose we use this class to eliminate the third `Widget` from a `vector<Widget>`:
 
 ```cpp
-vector<Widget> vw;                       // create vector and put some
-...                                      // Widgets into it
+vector<Widget> vw;  // create vector and put some
+...                 // Widgets into it
 
-vw.erase(remove_if( vw.begin(),          // eliminate the third Widget;
-                    vw.end(),            // see Item 32 for info on how
-                    BadPredicate()),     // erase and remove_if relate
+vw.erase(remove_if(vw.begin(),       // eliminate the third Widget;
+                   vw.end(),         // see Item 32 for info on how
+                   BadPredicate()),  // erase and remove_if relate
          vw.end());
 ```
 
@@ -52,8 +50,7 @@ To understand how this can happen, it’s helpful to see how `remove_if` is ofte
 
 ```cpp
 template <typename FwdIterator, typename Predicate>
-FwdIterator remove_if(FwdIterator begin, FwdIterator end, Predicate p)
-{
+FwdIterator remove_if(FwdIterator begin, FwdIterator end, Predicate p) {
   begin = find_if(begin, end, p);
 
   if (begin == end) return begin;
@@ -71,17 +68,13 @@ The initial call to `remove_if` (the one in the client code that wants to elimin
 The easiest way to keep yourself from tumbling into this linguistic crevasse is to declare your `operator()` functions `const` in predicate classes. If you do that, your compilers won’t let you change any class data members:
 
 ```cpp
-class BadPredicate:
-  public unary_function<Widget, bool> {
+class BadPredicate : public unary_function<Widget, bool> {
 public:
-
-  bool operator()(const Widget&) const
-  {
-    return ++timesCalled == 3;          // error! can't change local data
-  }                                     // in a const member function
+  bool operator()(const Widget&) const {
+    return ++timesCalled == 3;  // error! can't change local data
+  }  // in a const member function
 
   ...
-
 };
 ```
 
@@ -90,11 +83,10 @@ Because this is such a straightforward way of preventing the problem we just exa
 Earlier in this Item, I remarked that any place the STL expects a predicate function, it will accept either a real function or an object of a predicate class. That’s true in both directions. Any place the STL will accept an object of a predicate class, a predicate function (possibly modified by `ptr_fun` — see [Item 41](./item-41.md)) is equally welcome. We now understand that `operator()` functions in predicate classes should be pure functions, so this restriction extends to predicate functions, too. This function is as bad a predicate as the objects generated from the `BadPredicate` class:
 
 ```cpp
-bool anotherBadPredicate(const Widget&, const Widget&)
-{
-  static int timesCalled = 0;       // No! No! No! No! No! No! No!
-  return ++timesCalled == 3;        // Predicates should be pure functions,
-}                                   // and pure functions have no state
+bool anotherBadPredicate(const Widget&, const Widget&) {
+  static int timesCalled = 0;  // No! No! No! No! No! No! No!
+  return ++timesCalled == 3;   // Predicates should be pure functions,
+}  // and pure functions have no state
 ```
 
 Regardless of how you write your predicates, they should always be pure functions.

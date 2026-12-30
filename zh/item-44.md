@@ -5,11 +5,11 @@
 我们先来看一看关联容器。假设有一个`set<int>`容器，其中包含了一百万个整数值。现在你想知道727这个整数是否包含在其中，如果在的话，第一次出现727是在哪里。下面是两种显然不同的实现方法：
 
 ```cpp
-set<int> s;                                         // 创建set，并放入
-...                                                 // 一百万个值
-set<int>::iterator i = s.find(727);                 // 使用find成员函数
-if (i != s.end()) ...
-set<int>::iterator i = find(s.begin(), s.end(), 727);  // 使用find算法
+set<int> s;                          // 创建set，并放入
+...                                  // 一百万个值
+set<int>::iterator i = s.find(727);  // 使用find成员函数
+if (i != s.end())
+  ... set<int>::iterator i = find(s.begin(), s.end(), 727);  // 使用find算法
 if (i != s.end()) ...
 ```
 

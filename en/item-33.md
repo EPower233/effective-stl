@@ -6,20 +6,21 @@ So you conjure up a bunch of dynamically allocated `Widget`s, each of which may 
 class Widget {
 public:
   ...
-  bool isCertified() const;            // whether the Widget is certified
+  bool isCertified() const;  // whether the Widget is certified
   ...
 };
 
-vector<Widget*> v;                     // create a vector and fill it with
-...                                    // pointers to dynamically
-v.push_back(new Widget);               // allocated Widgets
+vector<Widget*> v;        // create a vector and fill it with
+...                       // pointers to dynamically
+v.push_back(new Widget);  // allocated Widgets
 ...
 ```
 
 After working with `v` for a while, you decide to get rid of the uncertified Widgets, because you don’t need them any longer. Bearing in mind [Item 43](./item-43.md)’s admonition to prefer algorithm calls to explicit loops and having read [Item 32](./item-32.md)’s discourse on the relationship between `remove` and `erase`, your thoughts naturally turn to the `erase-remove` idiom, though in this case it’s `remove_if` you employ:
 
 ```cpp
-v.erase(remove_if(v.begin(), v.end(),                    // erase ptrs to
+v.erase(remove_if(v.begin(),
+                  v.end(),                               // erase ptrs to
                   not1(mem_fun(&Widget::isCertified))),  // uncertified
         v.end());                                        // Widgets; see
                                                          // Item 41 for
@@ -62,25 +63,26 @@ This makes the resource leak especially obvious, and it should now be clear why 
 If you can’t avoid using `remove` on such containers, one way to eliminate this problem is to delete the pointers and set them to null prior to applying the `erase-remove` idiom, then eliminate all the null pointers in the container:
 
 ```cpp
-void delAndNullifyUncertified(Widget*& pWidget)      // if *pWidget is an
-{                                                    // uncertified Widget,
-  if (!pWidget->isCertified()) {                     // delete the pointer
-    delete pWidget;                                  // and set it to null
+void delAndNullifyUncertified(Widget*& pWidget)  // if *pWidget is an
+{                                                // uncertified Widget,
+  if (!pWidget->isCertified()) {                 // delete the pointer
+    delete pWidget;                              // and set it to null
     pWidget = 0;
   }
-
 }
 
-for_each(v.begin(), v.end(),                         // delete and set to
-         delAndNullifyUncertified);                  // null all ptrs to
-                                                     // uncertified widgets
+for_each(v.begin(),
+         v.end(),                    // delete and set to
+         delAndNullifyUncertified);  // null all ptrs to
+                                     // uncertified widgets
 
-v.erase(remove(v.begin(), v.end(),                   // eliminate null ptrs
-                static_cast<Widget*>(0)),            // from v; 0 must be
-        v.end());                                    // cast to a ptr so C++
-                                                     // correctly deduces
-                                                     // the type of
-                                                     // remove's 3rd param
+v.erase(remove(v.begin(),
+               v.end(),                   // eliminate null ptrs
+               static_cast<Widget*>(0)),  // from v; 0 must be
+        v.end());                         // cast to a ptr so C++
+                                          // correctly deduces
+                                          // the type of
+                                          // remove's 3rd param
 ```
 
 Of course, this assumes that the vector doesn’t hold any null pointers you’d like to retain. If it does, you’ll probably have to write your own loop that erases pointers as you go. Erasing elements from a container as you traverse that container has some subtle aspects to it, so be sure to read [Item 9](./item-09.md) before considering that approach.
@@ -88,17 +90,20 @@ Of course, this assumes that the vector doesn’t hold any null pointers you’d
 If you’re willing to replace the container of pointers with a container of <em>smart</em> pointers that perform reference counting, the `remove`-related difficulties wash away, and you can use the `erase-remove` idiom directly:
 
 ```cpp
-template<typename T>                                     // RCSP = "Reference Counting
-class RCSP { ... };                                      // Smart Pointer"
+template <typename T>  // RCSP = "Reference Counting
+class RCSP {
+  ...
+};  // Smart Pointer"
 
-typedef RCSP<Widget> RCSPW;                              // RCSPW = "RCSP to Widget"
+typedef RCSP<Widget> RCSPW;  // RCSPW = "RCSP to Widget"
 
-vector<RCSPW> v;                                         // create a vector and fill it with
-...                                                      // smart pointers to dynamically
-v.push_back(RCSPW(new Widget));                          // allocated Widgets
+vector<RCSPW> v;                 // create a vector and fill it with
+...                              // smart pointers to dynamically
+v.push_back(RCSPW(new Widget));  // allocated Widgets
 ...
 
-v.erase(remove_if(v.begin(), v.end(),                    // erase the ptrs
+v.erase(remove_if(v.begin(),
+                  v.end(),                               // erase the ptrs
                   not1(mem_fun(&Widget::isCertified))),  // to uncertified
         v.end());                                        // Widgets; no
                                                          // resources are

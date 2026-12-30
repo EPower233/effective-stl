@@ -7,13 +7,11 @@ STL中的容器相当“聪明”。它们提供了迭代器，以便进行向�
 结果，下面的代码直接导致资源泄漏：
 
 ```cpp
-void doSomething()
-{
-    vector<Widget*> vwp;
-    for (int i = 0; i < SOME_MAGIC_NUMBER; ++i)
-        vwp.push_back(new Widget);
-    ...                                         // 使用vwp
-}                                               // 在这里发生了Widget的泄漏
+void doSomething() {
+  vector<Widget*> vwp;
+  for (int i = 0; i < SOME_MAGIC_NUMBER; ++i) vwp.push_back(new Widget);
+  ...  // 使用vwp
+}  // 在这里发生了Widget的泄漏
 ```
 
 当vwp的作用域结束时，它的元素全部被析构，但这并没有改变通过`new`创建的对象没有被删除这一事实。删除这些对象是你的责任，不是`vector`的责任。这是`vector`的特性。只有你才知道这些指针是否应该被释放。
@@ -37,13 +35,10 @@ void doSomething()
 为了把类似`for_each`的循环变成真的使用`for_each`，你需要把`delete`变成一个函数对象。这就像孩子们的游戏一样简单，假设你有一个喜欢玩STL的小孩：
 
 ```cpp
-template<typename T>
-struct DeleteObject :
-    public unary_function<const T*, void> {    // 第40条解释了为什么有这个继承
-    void operator()(const T* ptr) const
-    {
-        delete ptr;
-    }
+template <typename T>
+struct DeleteObject
+    : public unary_function<const T*, void> {  // 第40条解释了为什么有这个继承
+  void operator()(const T* ptr) const { delete ptr; }
 };
 ```
 
@@ -60,18 +55,20 @@ void doSomething()
 不幸的是，你得指明DeleteObject要删除的对象类型（在这里是`Widget`）。这很烦人。vwp是`vector<Widget*>`，DeleteObject当然是要删除`Widget*`类型的指针。这种多余不仅仅是烦人，它还可能导致很难追踪的错误。例如，假设有人很不明智地决定从`string`继承：
 
 ```cpp
-class SpecialString : public string { ... };
+class SpecialString : public string {
+  ...
+};
 ```
 
 这样做从开始就很危险，因为同标准的STL容器一样，`string`没有虚析构函数，而从没有虚析构函数的类进行公有继承是C++的一项重要禁忌。（细节可参阅任何一本好的C++书籍。在Effective C++中，可参考第14条。）可是有些人仍然这样做。让我们看看下面的代码会怎么样：
 
 ```cpp
-void doSomething()
-{
-    deque<SpecialString*> dssp;
-    ...
-    for_each(dssp.begin(), dssp.end(),     // 不确定的行为！通过基类的指针删除派生
-             DeleteObject<string>());      // 类对象，而基类又没有虚析构函数
+void doSomething() {
+  deque<SpecialString*> dssp;
+  ...
+  for_each(dssp.begin(),
+           dssp.end(),               // 不确定的行为！通过基类的指针删除派生
+           DeleteObject<string>());  // 类对象，而基类又没有虚析构函数
 }
 ```
 

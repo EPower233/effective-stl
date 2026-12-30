@@ -24,12 +24,13 @@ list<int> list2;
 
 ...
 
-list1.splice(                                     // move all nodes in list2
-  list1.end(), list2,                             // from the first occurrence
-  find(list2.begin(), list2.end(), 5),            // of 5 through the last
-  find(list2.rbegin(), list2.rend(), 10).base()   // occurrence of 10 to the
-);                                                // end of list1. See Item 28
-                                                  // for info on the "base()" call
+list1.splice(  // move all nodes in list2
+    list1.end(),
+    list2,                                         // from the first occurrence
+    find(list2.begin(), list2.end(), 5),           // of 5 through the last
+    find(list2.rbegin(), list2.rend(), 10).base()  // occurrence of 10 to the
+);                                                 // end of list1. See Item 28
+// for info on the "base()" call
 ```
 
 This code won’t work unless `list2` contains a 10 somewhere beyond a 5, but let’s assume that’s not a problem. Instead, let’s focus on this question: how many elements are in `list1` after the splice? Clearly, `list1` after the splice has as many elements as it did before the splice plus however many elements were spliced into it. But how many elements were spliced into it? As many as were in the range defined by `find(list2.begin(), list2.end(), 5)` and `find(list2.rbegin(), list2.rend(), 10).base()`. Okay, how many is that? Without traversing the range and counting them, there’s no way to know. And therein lies the problem.

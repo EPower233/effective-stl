@@ -22,9 +22,9 @@
 ```cpp
 vector<int> v;
 ...
-vector<int>::iterator first5(find(v.begin(), v.end(), 5));   // 第1行
-if (first5 != v.end()) {                                     // 第2行
-    *first5 = 0;                                             // 第3行
+vector<int>::iterator first5(find(v.begin(), v.end(), 5));  // 第1行
+if (first5 != v.end()) {                                    // 第2行
+  *first5 = 0;                                              // 第3行
 }
 ```
 

@@ -3,8 +3,8 @@
 现在我给你演示一个很酷的现象。创建一个`set`，用`less_equal`作为它的比较类型，然后把10插入到该集合中：
 
 ```cpp
-set<int, less_equal<int> > s;                // s用“<=”来排序
-s.insert(10);                                // 插入 10
+set<int, less_equal<int> > s;  // s用“<=”来排序
+s.insert(10);                  // 插入 10
 ```
 
 现在让我们再插入10：
@@ -18,7 +18,7 @@ s.insert(10);
 集合遍历它的内部数据结构，以便确定在哪里插入10<sub>B</sub>。它最终要检查10<sub>B</sub>看它是否与10<sub>A</sub>相同。对于关联容器，“相同”的定义是等价（见[第19条](item-19.md)），所以集合会测试10<sub>B</sub>是否与10<sub>A</sub>等价。在做这一测试时，它自然会使用该集合的比较函数。在这个例子中，比较函数是`operator<=`，因为我们指定了函数`less_equal`作为集合的比较函数，而`less_equal`意味着`operator<=`。因此，集合会检查下面的表达式是否为真：
 
 ```cpp
-!(10_A <= 10_B) && !(10_B <= 10_A)           // 检查 10_A和 10_B的等价性
+!(10_A <= 10_B) && !(10_B <= 10_A)  // 检查 10_A和 10_B的等价性
 ```
 
 嗯，10<sub>A</sub>和10<sub>B</sub>都是10，所以很明显10<sub>A</sub>&lt;=10<sub>B</sub>。同样明显的是，10<sub>B</sub>&lt;=10<sub>A</sub>。这样上面的表达式就简化为
@@ -74,9 +74,9 @@ struct StringPtrGreater:                         // 这是对关联容器的合�
 不对！为了看清楚原因，让我们还是回到最初的例子，但这次我们使用一个`multiset`：
 
 ```cpp{1}
-multiset<int, less_equal<int> > s;               // s仍然用“<=”来排序
-s.insert(10);                                    // 插入 10_A
-s.insert(10);                                    // 插入 10_B
+multiset<int, less_equal<int> > s;  // s仍然用“<=”来排序
+s.insert(10);                       // 插入 10_A
+s.insert(10);                       // 插入 10_B
 ```
 
 现在s中有两个10，所以，我们期望如果对它做`equal_range`操作，则我们将得到一对迭代器，它们定义了一个包含这两个值的区间。但这是不可能的。`equal_range`，不管它的名字怎样，并不指定一个包含相等值的区间，而是指定了一个包含等价值的区间。在这个例子中，s的比较函数说10<sub>A</sub>和10<sub>B</sub>不等价，所以它们不可能都在`equal_range`指定的区间中。

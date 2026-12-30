@@ -4,13 +4,13 @@
 
 ```cpp
 vector<int> v;
-int x, y;
+int         x, y;
 ...
 v.erase(
-    remove_if(find_if(v.rbegin(), v.rend(),
-                      bind2nd(greater_equal<int>(), y)).base(),
-              v.end(),
-              bind2nd(less<int>(), x)),
+    remove_if(
+        find_if(v.rbegin(), v.rend(), bind2nd(greater_equal<int>(), y)).base(),
+        v.end(),
+        bind2nd(less<int>(), x)),
     v.end());
 ```
 
@@ -21,7 +21,7 @@ v.erase(
 在我看来，上面的代码有两方面的不妥之处。第一是过于复杂的嵌套函数调用。为了更清晰地表明我的意思，这里我将上面语句中所有的函数名字替换为fn的形式，其中每个n都对应于一个函数：
 
 ```cpp
-v.f1(f2(f3(v.f4(),v.f5(),f6(f7(),y)).f8(),v.f9(), f6(f10(),x)),v.f9());
+v.f1(f2(f3(v.f4(), v.f5(), f6(f7(), y)).f8(), v.f9(), f6(f10(), x)), v.f9());
 ```
 
 这样的语句显得过于复杂而难于理解，尤其是去掉了原来语句中的缩进对齐之后。我可以这样说，任何一条包含了对10个不同函数的12次调用的语句都会超出绝大多数C++软件开发人员的接受范围。不过，接受过函数式语言（比如Scheme）特殊训练的程序员可能会感受不同，以我的经验来看，面对这样的代码仍然不皱眉头的程序员一定具有很强的函数型程序设计背景。大多数C++程序员缺乏这样的背景，所以，除非你的同事深谙嵌套函数调用的妙处，否则像上面的`erase`调用这样的代码无疑会给每一个试图读懂你的程序的人带来很大的困扰。
@@ -32,13 +32,13 @@ v.f1(f2(f3(v.f4(),v.f5(),f6(f7(),y)).f8(),v.f9(), f6(f10(),x)),v.f9());
 
 ```cpp
 typedef vector<int>::iterator VecIntIter;
-    // 初始化rangeBegin，使它指向v中大于或等于y的最后一个元素之后的元素。
-    // 如果不存在这样的元素，则rangeBegin被初始化为v.begin()。
-    // 如果最后这样的元素正好是v的最后一个元素，则rangeBegin被初始化为v.end()。
-VecIntIter rangeBegin = find_if(v.rbegin(), v.rend(),
-                                bind2nd(greater_equal<int>(), y)).base();
+// 初始化rangeBegin，使它指向v中大于或等于y的最后一个元素之后的元素。
+// 如果不存在这样的元素，则rangeBegin被初始化为v.begin()。
+// 如果最后这样的元素正好是v的最后一个元素，则rangeBegin被初始化为v.end()。
+VecIntIter rangeBegin
+    = find_if(v.rbegin(), v.rend(), bind2nd(greater_equal<int>(), y)).base();
 
-    // 在从rangeBegin到v.end()的区间中，删除所有小于x的值
+// 在从rangeBegin到v.end()的区间中，删除所有小于x的值
 v.erase(remove_if(rangeBegin, v.end(), bind2nd(less<int>(), x)), v.end());
 ```
 

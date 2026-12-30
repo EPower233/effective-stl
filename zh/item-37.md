@@ -7,17 +7,17 @@
 就像很多算法一样，accumulate有两种形式。第一种形式有两个迭代器和一个初始值，它返回该初始值加上由迭代器标识的区间中的值的总和：
 
 ```cpp
-list<double> ld;                                      // 创建一个list，并加
-...                                                   // 入一些double值
-double sum = accumulate(ld.begin(), ld.end(), 0.0);   // 计算它们的和，初始
-                                                      // 值为0.0
+list<double> ld;                                     // 创建一个list，并加
+...                                                  // 入一些double值
+double sum = accumulate(ld.begin(), ld.end(), 0.0);  // 计算它们的和，初始
+                                                     // 值为0.0
 ```
 
 在这个例子中，请注意初始值被指定为0.0，而不是简单的0。这非常重要，因为0.0的类型是`double`，所以accumulate的内部使用一个`double`类型的变量来保存它所计算的总和。如果调用是这样写的：
 
 ```cpp{1}
-double sum = accumulate(ld.begin(), ld.end(), 0);    // 计算它们的和，
-                                                     // 初始值为0
+double sum = accumulate(ld.begin(), ld.end(), 0);  // 计算它们的和，
+                                                   // 初始值为0
 ```
 
 那么因为这里的初始值为`int` 0，所以accumulate的内部将使用一个`int`变量来保存它所计算的总和。而且这个`int`值最终将成为accumulate的返回值，然后再被用来初始化变量sum。这段代码既能够通过编译，也可以正常运行，但是sum的值不正确。它的结果不是这些`double`值的真正总和，而是把每次加法的结果都转换成整数之后得到的总和。
@@ -36,11 +36,10 @@ cout << "The sum of the ints on the standard input is"  // 打印出cin
 举例来说，考虑如何用accumulate来计算一个容器中字符串的长度总和。为了计算这个长度总和，accumulate需要知道两件事。首先，它需要知道起始的总和值。在本例中，该值为0。其次，它需要知道每当碰到一个字符串时，如何更新总和值。为了做到这一点，我们编写一个函数，它接受当前的长度总和值和新的字符串，然后返回更新之后的总和值：
 
 ```cpp
-string::size_type                               // 关于string::size_type，
-stringLengthSum(string::size_type sumSoFar,     // 请见下文
-                const string& s)
-{
-    return sumSoFar + s.size();
+string::size_type                            // 关于string::size_type，
+stringLengthSum(string::size_type sumSoFar,  // 请见下文
+                const string&     s) {
+  return sumSoFar + s.size();
 }
 ```
 
@@ -75,8 +74,8 @@ float product =                          // 对vf中的每个元素调用
 
 ```cpp
 struct Point {
-    Point(double initX, double initY): x(initX), y(initY) { }
-    double x, y;
+  Point(double initX, double initY) : x(initX), y(initY) {}
+  double x, y;
 };
 ```
 
@@ -95,21 +94,21 @@ Point avg =                                // 求出lp中的点的平均值
 PointAverage的工作原理是，记住它所看到的点的个数，并计算出这些点的x、y坐标的总和。每次它被调用的时候，它都会更新这些值，并且返回当前所有看到过的点的平均坐标。因为针对区间中的每一个点，它都会而且只会被调用一次，所以，它会把x和y的总和分别除以区间中点的个数；传给accumulate的初始点值被忽略。PointAverage的代码如下：
 
 ```cpp
-class PointAverage:
-    public binary_function<Point, Point, Point> {    // 请参阅第40条
+class PointAverage
+    : public binary_function<Point, Point, Point> {  // 请参阅第40条
 public:
-    PointAverage(): xSum(0), ySum(0), numPoints(0) { }
-    const Point operator()(const Point& avgSoFar, const Point& p)
-    {
-        ++numPoints;
-        xSum += p.x;
-        ySum += p.y;
-        return Point(xSum/numPoints, ySum/numPoints);
-    }
+  PointAverage() : xSum(0), ySum(0), numPoints(0) {}
+  const Point operator()(const Point& avgSoFar, const Point& p) {
+    ++numPoints;
+    xSum += p.x;
+    ySum += p.y;
+    return Point(xSum / numPoints, ySum / numPoints);
+  }
+
 private:
-    size_t numPoints;
-    double xSum;
-    double ySum;
+  size_t numPoints;
+  double xSum;
+  double ySum;
 };
 ```
 

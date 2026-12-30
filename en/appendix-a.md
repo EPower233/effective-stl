@@ -41,12 +41,10 @@ In this expression, `lexicographical_compare` compares individual characters usi
 The general idea behind case-insensitive comparison of characters is to convert both characters to upper-case and compare the results. Here’s the obvious translation of that idea into a C++ function object, using a well known function from the standard C library:
 
 ```cpp
-struct lt_nocase
-  : public std::binary_function<char, char, bool> {
-
-   bool operator()(char x, char y) const {
-    return std::toupper(static_cast<unsigned char>(x)) <
-           std::toupper(static_cast<unsigned char>(y));
+struct lt_nocase : public std::binary_function<char, char, bool> {
+  bool operator()(char x, char y) const {
+    return std::toupper(static_cast<unsigned char>(x))
+           < std::toupper(static_cast<unsigned char>(y));
   }
 };
 ```
@@ -56,23 +54,22 @@ struct lt_nocase
 Here’s one example where you can begin to see the problem:
 
 ```cpp
-int main()
-{
+int main() {
   const char* s1 = "GEW\334RZTRAMINER";
   const char* s2 = "gew\374rztraminer";
   printf("s1 = %s, s2 = %s\n", s1, s2);
 
   printf("s1 < s2: %s\n",
-        std::lexicographical_compare(s1, s1 + 14, s2, s2 + 14, lt_nocase())
-        ? "true" : "false");
+         std::lexicographical_compare(s1, s1 + 14, s2, s2 + 14, lt_nocase())
+             ? "true"
+             : "false");
 }
 ```
 
 You should try this out on your system. On my system (a Silicon Graphics O2 running IRIX 6.5), here’s the output:
 
 ```cpp
-s1 = GEWÜRZTRAMINER, s2 = gewürztraminer
-s1 < s2: true
+s1 = GEWÜRZTRAMINER, s2 = gewürztraminer s1 < s2 : true
 ```
 
 Hm, how odd. If you’re doing a case-insensitive comparison, shouldn’t `"gewürztraminer"` and `"GEWÜRZTRAMINER"` be the same? And now a slight variation: if you insert the line
@@ -84,8 +81,7 @@ setlocale(LC_ALL, "de");
 just before the `printf` statement, suddenly the output changes:
 
 ```cpp
-s1 = GEWÜRZTRAMINER, s2 = gewürztraminer
-s1 < s2: false
+s1 = GEWÜRZTRAMINER, s2 = gewürztraminer s1 < s2 : false
 ```
 
 Case-insensitive string comparison is more complicated than it looks. This seemingly innocent program depends crucially on something most of us would prefer to ignore: locales.
@@ -129,8 +125,8 @@ std::locale L("de");
 Locales in C++ are divided into <em>facets</em>, each of which handles a different aspect of internationalization, and the function `std::use_facet` extracts a specific facet from a locale object.† The `ctype` facet handles character classification, including case conversion. Finally, then, if `c1` and `c2` are of type `char`, this fragment will compare them in a case-insensitive manner that’s appropriate to the locale `L`.
 
 ```cpp
-const std::ctype<char>& ct = std::use_facet<std::ctype<char> >(L);
-bool result = ct.toupper(c1) < ct.toupper(c2);
+const std::ctype<char>& ct     = std::use_facet<std::ctype<char> >(L);
+bool                    result = ct.toupper(c1) < ct.toupper(c2);
 ```
 
 There’s also a special abbreviation: you can write
@@ -158,9 +154,7 @@ Unfortunately, this piece of advice, true as it may be, isn’t much help for th
 Using `ctype`, it’s straightforward to build case-insensitive string comparison out of case-insensitive character comparison. This version isn’t optimal, but at least it’s correct. It uses essentially the same technique as before: compare two strings using `lexicographical_compare`, and compare two characters by converting both of them to uppercase. This time, though, we’re being careful to use a locale object instead of a global variable. (As an aside, converting both characters to uppercase might not always give the same results as converting both characters to lowercase: There’s no guarantee that the operations are inverses. In French, for example, it’s customary to omit accent marks on uppercase characters. In a French locale it might be reasonable for `toupper` to be a lossy conversion; it might convert both `'é'` and `'e'` to the same uppercase character, `'E'`. In such a locale, then, a case-insensitive comparison using `toupper` will say that `'é'` and `'E'` are equivalent characters while a case-insensitive comparison using `tolower` will say that they aren’t. Which is the right answer? Probably the former, but it depends on the language, on local customs, and on your application.)
 
 ```cpp
-struct lt_str_1
-  : public std::binary_function<std::string, std::string, bool> {
-
+struct lt_str_1 : public std::binary_function<std::string, std::string, bool> {
   struct lt_char {
     const std::ctype<char>& ct;
 
@@ -169,20 +163,20 @@ struct lt_str_1
     bool operator()(char x, char y) const {
       return ct.toupper(x) < ct.toupper(y);
     }
-
   };
 
-  std::locale loc;
+  std::locale             loc;
   const std::ctype<char>& ct;
   lt_str_1(const std::locale& L = std::locale::classic())
-    : loc(L), ct(std::use_facet<std::ctype<char> >(loc)) {}
+      : loc(L), ct(std::use_facet<std::ctype<char> >(loc)) {}
 
   bool operator()(const std::string& x, const std::string& y) const {
-    return std::lexicographical_compare(x.begin(), x.end(),
-                                        y.begin(), y.end(),
+    return std::lexicographical_compare(x.begin(),
+                                        x.end(),
+                                        y.begin(),
+                                        y.end(),
                                         lt_char(ct));
   }
-
 };
 ```
 
@@ -197,9 +191,7 @@ which changes the case of the characters in the range `[f, l)`. Unfortunately, t
 An alternative solution is to do the case conversion once for every character, and cache the result. This isn’t a fully general solution—it would be completely unworkable, for example, if you were working with 32-bit UCS-4 characters. If you’re working with `char`, though (8 bits on most systems), it’s not so unreasonable to maintain 256 bytes of case conversion information in the comparison function object.
 
 ```cpp
-struct lt_str_2 :
-  public std::binary_function<std::string, std::string, bool> {
-
+struct lt_str_2 : public std::binary_function<std::string, std::string, bool> {
   struct lt_char {
     const char* tab;
 
@@ -208,25 +200,24 @@ struct lt_str_2 :
     bool operator()(char x, char y) const {
       return tab[x - CHAR_MIN] < tab[y - CHAR_MIN];
     }
-
   };
 
   char tab[CHAR_MAX - CHAR_MIN + 1];
   lt_str_2(const std::locale& L = std::locale::classic()) {
     const std::ctype<char>& ct = std::use_facet<std::ctype<char> >(L);
 
-    for (int i = CHAR_MIN; i <= CHAR_MAX; ++i)
-      tab[i - CHAR_MIN] = (char) i;
+    for (int i = CHAR_MIN; i <= CHAR_MAX; ++i) tab[i - CHAR_MIN] = (char)i;
 
     ct.toupper(tab, tab + (CHAR_MAX - CHAR_MIN + 1));
   }
 
   bool operator()(const std::string& x, const std::string& y) const {
-    return std::lexicographical_compare(x.begin(), x.end(),
-                                        y.begin(), y.end(),
+    return std::lexicographical_compare(x.begin(),
+                                        x.end(),
+                                        y.begin(),
+                                        y.end(),
                                         lt_char(tab));
   }
-
 };
 ```
 

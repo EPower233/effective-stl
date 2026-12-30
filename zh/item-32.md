@@ -5,9 +5,10 @@
 下面是`remove`的声明：
 
 ```cpp
-template<class ForwardIterator, class T>
-ForwardIterator remove(ForwardIterator first, ForwardIterator last,
-                       const T& value);
+template <class ForwardIterator, class T>
+ForwardIterator remove(ForwardIterator first,
+                       ForwardIterator last,
+                       const T&        value);
 ```
 
 如同所有的算法一样，`remove`也需要一对迭代器来指定所要进行操作的元素区间。它并不接受容器作为参数，所以`remove`并不知道这些元素被存放在哪个容器中。并且，`remove`也不可能推断出是什么容器，因为无法从迭代器推知对应的容器类型。
@@ -15,15 +16,15 @@ ForwardIterator remove(ForwardIterator first, ForwardIterator last,
 花几分钟想一想如何从容器中删除元素。唯一的办法是调用容器的成员函数，几乎总是`erase`的某种形式。（`list`有几个可以删除元素的成员函数，但它们没有被命名为`erase`，不过它们确实是成员函数。）因为从容器中删除元素的唯一方法是调用该容器的成员函数，而`remove`并不知道它操作的元素所在的容器，所以`remove`不可能从容器中删除元素。这也说明了一个现象：用`remove`从容器中删除元素，而容器中的元素数目却不会因此而减少。
 
 ```cpp
-vector<int> v;                 // 创建一个vector<int>，并
-v.reserve(10);                 // 填入1~10。（关于reserve
-for (int i = 1; i <= 10; ++i) { // 的解释见第14条。）
-    v.push_back(i);
+vector<int> v;                   // 创建一个vector<int>，并
+v.reserve(10);                   // 填入1~10。（关于reserve
+for (int i = 1; i <= 10; ++i) {  // 的解释见第14条。）
+  v.push_back(i);
 }
-cout << v.size();              // 输出10
-v[3] = v[5] = v[9] = 99;       // 使3个元素等于99
-remove(v.begin(), v.end(), 99); // 删除所有值等于99的元素
-cout << v.size();              // 仍然输出10！
+cout << v.size();                // 输出10
+v[3] = v[5] = v[9] = 99;         // 使3个元素等于99
+remove(v.begin(), v.end(), 99);  // 删除所有值等于99的元素
+cout << v.size();                // 仍然输出10！
 ```
 
 为了理解上面这段代码，请记住下面这句话：
@@ -105,20 +106,20 @@ vector<int>::iterator newEnd(remove(v.begin(), v.end(), 99));
 那些你想要删除的元素很容易标识，它们位于原区间中，从“新的逻辑结尾”（即newEnd）一直到原区间的结尾。为了删除这些元素，只需调用区间形式的`erase`，并将这两个迭代器传递给它。因为`remove`返回的迭代器正是新的逻辑结尾，所以，`erase`调用非常简单，如下所示：
 
 ```cpp{3}
-vector<int> v;                                  // 同前
+vector<int> v;  // 同前
 ...
-v.erase(remove(v.begin(), v.end(), 99), v.end()); // 真正删除所有值
-                                                // 等于99的元素
-cout << v.size();                               // 现在返回7
+v.erase(remove(v.begin(), v.end(), 99), v.end());  // 真正删除所有值
+                                                   // 等于99的元素
+cout << v.size();                                  // 现在返回7
 ```
 
 把`remove`返回的迭代器作为区间形式的`erase`的第一个实参是很常见的，这是个习惯用法。事实上，`remove`和`erase`的配合是如此紧密，以致它们被合并起来融入到了`list`的`remove`成员函数中。这是STL中唯一一个名为`remove`并且确实删除了容器中元素的函数：
 
 ```cpp{3}
-list<int> li;      // 创建一个list
-...                // 加入一些值
-li.remove(99);     // 删除所有值为99的元素，因为是真正
-                   // 的删除，所以li的大小会改变
+list<int> li;   // 创建一个list
+...             // 加入一些值
+li.remove(99);  // 删除所有值为99的元素，因为是真正
+                // 的删除，所以li的大小会改变
 ```
 
 坦率地说，调用这个`remove`函数其实是STL中一个不一致的地方。在关联容器中类似的函数被称为`erase`。照理来说，`list`的`remove`也应该被称为`erase`。然而它并没有被命名为`erase`，所以我们只好习惯这种不一致。我们乐于其中的这个世界可能不是最好的，但这是我们所拥有的。（另一方面，在[第44条](item-44.md)中将会谈到，对于`list`，调用`remove`成员函数比使用`erase`-`remove`习惯用法更为高效。）

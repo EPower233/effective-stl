@@ -7,19 +7,18 @@ When many programmers think of ordering objects, only a single algorithm comes t
 Now, `sort` is a wonderful algorithm, but there’s no point in squandering wonder where you don’t need it. Sometimes you don’t need a full sort. For example, if you have a vector of `Widget`s and you’d like to select the 20 highest-quality `Widget`s to send to your most loyal customers, you need to do only enough sorting to identify the 20 best `Widget`s; the remainder can remain unsorted. What you need is a partial sort, and there’s an algorithm called `partial_sort` that does exactly what the name suggests:
 
 ```cpp
-bool qualityCompare(const Widget& lhs, const Widget& rhs)
-{
+bool qualityCompare(const Widget& lhs, const Widget& rhs) {
   // return whether lhs's quality is greater than rhs's quality
 }
 
 ...
 
-partial_sort(widgets.begin(),                // put the best 20 elements
-            widgets.begin() + 20,            // (in order) at the front of
-            widgets.end(),                   // widgets
-            qualityCompare);
+partial_sort(widgets.begin(),       // put the best 20 elements
+             widgets.begin() + 20,  // (in order) at the front of
+             widgets.end(),         // widgets
+             qualityCompare);
 
-...                                          // use widgets...
+...  // use widgets...
 ```
 
 After the call to `partial_sort`, the first 20 elements of `widgets` are the best in the container and are in order, i.e., the highest-quality `Widget` is `widgets[0]`, the next highest is `widgets[1]`, etc. That makes it easy to send your best `Widget` to your best customer, the next best `Widget` to your next best customer, etc.
@@ -29,10 +28,10 @@ If all you care about is that the 20 best `Widget`s go to your 20 best customers
 `nth_element` sorts a range so that the element at position <em>n</em> (which you specify) is the one that would be there if the range had been fully sorted. In addition, when `nth_element` returns, none of the elements in the positions up to <em>n</em> follow the element at position <em>n</em> in the sort order, and none of the elements in positions following <em>n</em> precede the element at position <em>n</em> in the sort order. If that sounds complicated, it’s only because I have to select my words carefully. I’ll explain why in a moment, but first let’s look at how to use `nth_element` to make sure the best 20 `Widget`s are at the front of the `widgets` vector:
 
 ```cpp
-nth_element(widgets.begin(),                // put the best 20 elements
-             widgets.begin() + 19,          // at the front of widgets,
-             widgets.end(),                 // but don't worry about
-             qualityCompare);               // their order
+nth_element(widgets.begin(),       // put the best 20 elements
+            widgets.begin() + 19,  // at the front of widgets,
+            widgets.end(),         // but don't worry about
+            qualityCompare);       // their order
 ```
 
 As you can see, the call to `nth_element` is essentially identical to the call to `partial_sort`. The only difference in their effect is that `partial_sort` sorts the elements in positions 1-20, while `nth_element` doesn’t. Both algorithms, however, move the 20 highest-quality `Widget`s to the front of the vector.
@@ -48,42 +47,46 @@ For a full sort, you have slightly more control. Some sorting algorithms are <em
 Speaking of `nth_element`, this curiously named algorithm is remarkably versatile. In addition to letting you find the top <em>n</em> elements of a range, it can also be used to find the median value in a range or to find the value at a particular percentile:
 
 ```cpp
-vector<Widget>::iterator begin(widgets.begin());   // convenience vars
-vector<Widget>::iterator end(widgets.end());       // for widgets' begin
-                                                   // and end iterators
+vector<Widget>::iterator begin(widgets.begin());  // convenience vars
+vector<Widget>::iterator end(widgets.end());      // for widgets' begin
+                                                  // and end iterators
 
-vector<Widget>::iterator goalPosition;             // iter indicating where
-                                                   // the widget of interest
-                                                   // is located
+vector<Widget>::iterator goalPosition;  // iter indicating where
+                                        // the widget of interest
+                                        // is located
 
 // The following code finds the Widget with
 // the median level of quality
 
-goalPosition = begin + widgets.size() / 2;         // the widget of interest
-                                                   // would be in the middle
-                                                   // of the sorted vector
+goalPosition = begin + widgets.size() / 2;  // the widget of interest
+                                            // would be in the middle
+                                            // of the sorted vector
 
-nth_element(begin, goalPosition, end,              // find the median quality
-             qualityCompare);                      // value in widgets
+nth_element(begin,
+            goalPosition,
+            end,              // find the median quality
+            qualityCompare);  // value in widgets
 
-...                                                // goalPosition now points
-                                                   // to the Widget with a
-                                                   // median level of quality
+...  // goalPosition now points
+     // to the Widget with a
+     // median level of quality
 
 // The following code finds the Widget with
 // a level of quality at the 75th percentile
 
-vector<Widget>::size_type goalOffset =             // figure out how far from
-  0.25 * widgets.size();                           // the beginning the
-                                                   // Widget of interest is
+vector<Widget>::size_type goalOffset =  // figure out how far from
+    0.25 * widgets.size();              // the beginning the
+                                        // Widget of interest is
 
-nth_element(begin, begin + goalOffset, end,        // find the quality value at
-             qualityCompare);                      // the 75th percentile
+nth_element(begin,
+            begin + goalOffset,
+            end,              // find the quality value at
+            qualityCompare);  // the 75th percentile
 
-...                                                // begin+goalOffset now
-                                                   // points to the Widget
-                                                   // with the 75th percentile
-                                                   // level of quality
+...  // begin+goalOffset now
+     // points to the Widget
+     // with the 75th percentile
+     // level of quality
 ```
 
 `sort`, `stable_sort`, and `partial_sort` are great if you really need to put things in order, and `nth_element` fills the bill when you need to identify the top <em>n</em> elements or the element at a particular position, but sometimes you need something similar to `nth_element`, but not quite the same. Suppose, for example, you didn’t need to identify the 20 highest-quality `Widget`s. Instead, you needed to identify all the `Widget`s with a quality rating of 1 or 2. You could, of course, sort the vector by quality and then search for the first one with a quality rating worse than 2. That would identify the beginning of a range of poor-quality `Widget`s.
@@ -93,8 +96,7 @@ A full sort can be a lot of work, however, and that much work is not necessary f
 For example, to move all the `Widget`s with a quality rating of 2 or better to the front of `widgets`, we define a function that identifies which `Widget`s make the grade,
 
 ```cpp
-bool hasAcceptableQuality(const Widget& w)
-{
+bool hasAcceptableQuality(const Widget& w) {
   // return whether w has a quality rating of 2 or better;
 }
 ```
@@ -102,11 +104,11 @@ bool hasAcceptableQuality(const Widget& w)
 then pass that function to `partition`:
 
 ```cpp
-vector<Widget>::iterator goodEnd =        // move all widgets satisfying
-  partition( widgets.begin(),             // hasAcceptableQuality to
-            widgets.end(),                // the front of widgets, and
-            hasAcceptableQuality);        // return an iterator to the first
-                                          // widget that isn't satisfactory
+vector<Widget>::iterator goodEnd =    // move all widgets satisfying
+    partition(widgets.begin(),        // hasAcceptableQuality to
+              widgets.end(),          // the front of widgets, and
+              hasAcceptableQuality);  // return an iterator to the first
+                                      // widget that isn't satisfactory
 ```
 
 After this call, the range from `widgets.begin()` to `goodEnd` holds all the `Widget`s with a quality of 1 or 2, and the range from `goodEnd` to `widgets.end()` contains all the `Widget`s with lower quality ratings. If it were important to maintain the relative positions of `Widget`s with equivalent quality levels during the partitioning, we’d naturally reach for `stable_partition` instead of `partition`.

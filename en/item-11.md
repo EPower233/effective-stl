@@ -7,24 +7,22 @@ For example, suppose you have special routines modeled after `malloc` and `free`
 ```cpp
 void* mallocShared(size_t bytesNeeded);
 
-void freeShared(void *ptr);
+void freeShared(void* ptr);
 ```
 
 and you’d like to make it possible to put the contents of STL containers in that shared memory. No problem:
 
 ```cpp
-template<typename T>
+template <typename T>
 class SharedMemoryAllocator {
 public:
   ...
 
-  pointer allocate(size_type numObjects, const void *localityHint = 0)
-  {
+  pointer allocate(size_type numObjects, const void* localityHint = 0) {
     return static_cast<pointer>(mallocShared(numObjects * sizeof(T)));
   }
 
-  void deallocate(pointer ptrToMemory, size_type numObjects)
-  {
+  void deallocate(pointer ptrToMemory, size_type numObjects) {
     freeShared(ptrToMemory);
   }
 
@@ -38,39 +36,38 @@ You could use `SharedMemoryAllocator` like this:
 
 ```cpp
 // convenience typedef
-typedef
-  vector<double, SharedMemoryAllocator<double> > SharedDoubleVec;
+typedef vector<double, SharedMemoryAllocator<double> > SharedDoubleVec;
 ...
 
-{                                   // begin some block
+{  // begin some block
   ...
 
-  SharedDoubleVec v;                // create a vector whose elements
-                                    // are in shared memory
+  SharedDoubleVec v;  // create a vector whose elements
+                      // are in shared memory
 
   ...
-}                                   // end the block
+}  // end the block
 ```
 
 The wording in the comment next to `v`’s definition is important. `v` is using a `SharedMemoryAllocator`, so the memory `v` allocates to hold its elements will come from shared memory. `v` itself, however — including all its data members — will almost certainly <em>not</em> be placed in shared memory. `v` is just a normal stack-based object, so it will be located in whatever memory the runtime system uses for all normal stack-based objects. That’s almost never shared memory. To put both `v`’s contents and `v` itself into shared memory, you’d have to do something like this:
 
 ```cpp
-void *pVectorMemory =                      // allocate enough shared
-  mallocShared(sizeof(SharedDoubleVec));   // memory to hold a
-                                           // SharedDoubleVec object
+void* pVectorMemory =                       // allocate enough shared
+    mallocShared(sizeof(SharedDoubleVec));  // memory to hold a
+                                            // SharedDoubleVec object
 
-SharedDoubleVec *pv =                      // use "placement new" to
-  new (pVectorMemory) SharedDoubleVec;     // create a SharedDoubleVec
-                                           // object in the memory;
-                                           // see below
+SharedDoubleVec* pv =                     // use "placement new" to
+    new (pVectorMemory) SharedDoubleVec;  // create a SharedDoubleVec
+                                          // object in the memory;
+                                          // see below
 
-...                                        // use the object (via pv)
+...  // use the object (via pv)
 
-pv->~SharedDoubleVec();                    // destroy the object in the
-                                           // shared memory
+pv->~SharedDoubleVec();  // destroy the object in the
+                         // shared memory
 
-freeShared(pVectorMemory);                 // deallocate the initial
-                                           // chunk of shared memory
+freeShared(pVectorMemory);  // deallocate the initial
+                            // chunk of shared memory
 ```
 
 I hope the comments make clear how this works. Fundamentally, you acquire some shared memory, then construct a `vector` in it that uses shared memory for its own internal allocations. When you’re done with the vector, you invoke its destructor, then release the memory the vector occupied. The code isn’t terribly complicated, but it’s a lot more demanding than just declaring a local variable as we did above. Unless you really need a container (as opposed to its elements) to be in shared memory, I encourage you to avoid this manual four-step allocate/construct/destroy/deallocate process.
@@ -83,30 +80,30 @@ As a second example of the utility of allocators, suppose you have two heaps, id
 class Heap1 {
 public:
   ...
-  static void* alloc(size_t numBytes, const void *memoryBlockToBeNear);
-  static void dealloc(void *ptr);
+  static void* alloc(size_t numBytes, const void* memoryBlockToBeNear);
+  static void  dealloc(void* ptr);
   ...
 };
 
-class Heap2 { ... };                 // has the same alloc/dealloc interface
+class Heap2 {
+  ...
+};  // has the same alloc/dealloc interface
 ```
 
 Further suppose you’d like to co-locate the contents of some STL containers in different heaps. Again, no problem. First you write an allocator designed to use classes like `Heap1` and `Heap2` for the actual memory management:
 
 ```cpp
-template<typename T, typename Heap>
+template <typename T, typename Heap>
 class SpecificHeapAllocator {
 public:
   ...
 
-  pointer allocate(size_type numObjects, const void *localityHint = 0)
-  {
-    return static_cast<pointer> (Heap::alloc(numObjects * sizeof(T),
-                                localityHint));
+  pointer allocate(size_type numObjects, const void* localityHint = 0) {
+    return static_cast<pointer>(
+        Heap::alloc(numObjects * sizeof(T), localityHint));
   }
 
-  void deallocate(pointer ptrToMemory, size_type numObjects)
-  {
+  void deallocate(pointer ptrToMemory, size_type numObjects) {
     Heap::dealloc(ptrToMemory);
   }
 
@@ -117,15 +114,17 @@ public:
 Then you use `SpecificHeapAllocator` to cluster containers’ elements together:
 
 ```cpp
-vector<int, SpecificHeapAllocator<int, Heap1> > v;     // put both v's and
-set<int, SpecificHeapAllocator<int, Heap1> > s;        // s's elements in
-                                                       // Heap1
+vector<int, SpecificHeapAllocator<int, Heap1> > v;  // put both v's and
+set<int, SpecificHeapAllocator<int, Heap1> >    s;  // s's elements in
+                                                    // Heap1
 
-list<Widget,
-    SpecificHeapAllocator<Widget, Heap2> > L;          // put both L's and
-map<int, string, less<int>,                            // m's elements in
-      SpecificHeapAllocator<pair<const int, string>,   // Heap2
-                             Heap2> > m;
+list<Widget, SpecificHeapAllocator<Widget, Heap2> > L;  // put both L's and
+map<int,
+    string,
+    less<int>,                                      // m's elements in
+    SpecificHeapAllocator<pair<const int, string>,  // Heap2
+                          Heap2> >
+    m;
 ```
 
 In this example, it’s quite important that `Heap1` and `Heap2` be <em>types</em> and not objects. The STL offers a syntax for initializing different STL containers with different allocator objects of the same type, but I’m not going to show you what it is. That’s because if `Heap1` and `Heap2` were <em>objects</em> instead of types, they’d be inequivalent allocators, and that would violate the equivalence constraint on allocators that is detailed in [Item 10](./item-10.md).

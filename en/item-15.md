@@ -63,9 +63,9 @@ Implementation D’s `string` objects are seven times the size of a pointer (sti
 These diagrams do more than just prove I can read source code and draw pretty pictures. They also allow you to deduce that creation of a `string` in a statement such as this,
 
 ```cpp
-string s("Perse");          // Our dog is named "Persephone", but we
-                            // usually just call her "Perse". Visit her web site
-                                // at http://www.aristeia.com/Persephone/
+string s("Perse");  // Our dog is named "Persephone", but we
+                    // usually just call her "Perse". Visit her web site
+                    // at http://www.aristeia.com/Persephone/
 ```
 
 will cost you zero dynamic allocations under Implementation D, one under Implementations A and C, and two under Implementation B (one for the object pointed to by the `string` object, one for the character buffer pointed to by that object). If you’re concerned about the number of times you dynamically allocate and deallocate memory, or if you’re concerned about the memory overhead that often accompanies such allocations, you might want to shy away from Implementation B. On the other hand, the fact that Implementation B’s data structure includes specific support for concurrency control in multithreaded systems might mean that it meets your needs better than implementations A or C, the number of dynamic allocations notwithstanding. (Implementation D requires no special support for multithreading, because it doesn’t use reference counting. For more on the interaction of threading and reference counted strings, see [Item 13](./item-13.md). For information on what you may reasonably hope for in the way of threading support in STL containers, consult [Item 12](./item-12.md).)
@@ -75,7 +75,7 @@ In a design based on reference counting, everything outside the `string` object 
 An interesting aspect of `string` behavior you can’t fully deduce from the diagrams is the policy regarding memory allocation for small strings. Some implementations refuse to allocate memory for fewer than a certain number of characters, and Implementations A and D are among them. Look again at this statement:
 
 ```cpp
-string s("Perse");                    // s is a string of size 5
+string s("Perse");  // s is a string of size 5
 ```
 
 Implementation A has a minimum allocation size of 32 characters, so though `s`’s size is 5 under all implementations, its capacity under Implementation A is 31. (The 32nd character is presumably reserved for a trailing null, thus making it easy to implement the `c_str` member function.) Implementation D’s minimum buffer size is 16, including room for a trailing null, so under Implementation D, `s`’s capacity is 15. Of course, what distinguishes Implementation D in this area is that the memory for `string`s with capacity less than 16 is contained within the `string` object itself. Implementation B has no minimum allocation, and under Implementation B, `s`’s capacity is 7. (Why it’s not 6 or 5, I don’t know. I didn’t read the source code that closely, sorry.)

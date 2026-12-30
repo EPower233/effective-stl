@@ -3,9 +3,9 @@
 Let me show you something kind of cool. Create a `set` where `less_equal` is the comparison type, then insert 10 into the set:
 
 ```cpp
-set<int, less_equal<int> > s;          // s is sorted by "<="
+set<int, less_equal<int> > s;  // s is sorted by "<="
 
-s.insert(10);                          // insert the value 10
+s.insert(10);  // insert the value 10
 ```
 
 Now try inserting 10 again:
@@ -19,7 +19,7 @@ For this call to `insert`, the set has to figure out whether 10 is already prese
 The set runs through its internal data structures looking for the place to insert 10B. It ultimately has to check 10B to see if it’s the same as 10A. The definition of “the same” for associative containers is equivalence (see [Item 19](./item-19.md)), so the set tests to see whether 10B is equivalent to 10A. When performing this test, it naturally uses the set’s comparison function. In this example, that’s `operator<=`, because we specified `less_equal` as the set’s comparison function, and `less_equal` means `operator<=`. The set thus checks to see whether this expression is true:
 
 ```cpp
-!(10A <= 10B) && !(10B <= 10A)        // test 10A and 10B for equivalence
+!(10A <= 10B) && !(10B <= 10A)  // test 10A and 10B for equivalence
 ```
 
 Well, 10A and 10B are both 10, so it’s clearly true that 10A &lt;= 10B. Equally clearly, 10B &lt;= 10A. The above expression thus simplifies to
@@ -41,16 +41,15 @@ Okay, maybe your definition of cool isn’t the same as mine. Even so, you’ll 
 For example, [Item 20](./item-20.md) describes how to write a comparison function for containers of `string*` pointers such that the container sorts its contents by the values of the `string`s instead of the values of the pointers. That comparison function sorts them in ascending order, but let’s suppose you’re in need of a comparison function for a container of `string*` pointers that sorts in descending order. The natural thing to do is to grab the existing code and modify it. If you’re not careful, you might come up with this, where I’ve highlighted the changes to the code in [Item 20](./item-20.md):
 
 ```cpp
-struct StringPtrGreater:                       // highlights show how
-  public binary_function<const string*,        // this code was changed
-                          const string*,       // from page 89. Beware,
-                          bool> {              // this code is flawed!
+struct StringPtrGreater
+    :                                         // highlights show how
+       public binary_function<const string*,  // this code was changed
+                              const string*,  // from page 89. Beware,
+                              bool> {         // this code is flawed!
 
-  bool operator()(const string *ps1, const string *ps2) const
-  {
-    return !( *ps1 < *ps2);                    // just negate the old test;
-  }                                            // this is incorrect!
-
+  bool operator()(const string* ps1, const string* ps2) const {
+    return !(*ps1 < *ps2);  // just negate the old test;
+  }  // this is incorrect!
 };
 ```
 
@@ -59,17 +58,16 @@ The idea here is to reverse the sort order by negating the test inside the compa
 The comparison type you really want is this one:
 
 ```cpp
-struct StringPtrGreater:                       // this is a valid
-  public binary_function<const string*,        // comparison type for
-                          const string*,       // associative containers
-                          bool> {
-
-  bool operator()(const string *ps1, const string *ps2) const
-  {
-    return *ps2 < *ps1;                        // return whether *ps2
-  }                                            // precedes *ps1 (i.e., swap
-                                               // the order of the
-};                                             // operands)
+struct StringPtrGreater
+    :                                         // this is a valid
+       public binary_function<const string*,  // comparison type for
+                              const string*,  // associative containers
+                              bool> {
+  bool operator()(const string* ps1, const string* ps2) const {
+    return *ps2 < *ps1;  // return whether *ps2
+  }  // precedes *ps1 (i.e., swap
+  // the order of the
+};  // operands)
 ```
 
 To avoid falling into this trap, all you need to remember is that the return value of a comparison function indicates whether one value precedes another in the sort order defined by that function. Equal values never precede one another, so comparison functions should always return `false` for equal values.
@@ -81,11 +79,11 @@ I know what you’re thinking. You’re thinking, “Sure, that makes sense for 
 Wrong. To see why, let’s go back to the original example, but this time we’ll use a `multiset`:
 
 ```cpp
-multiset<int, less_equal<int> > s;              // s is still sorted by "<="
+multiset<int, less_equal<int> > s;  // s is still sorted by "<="
 
-s.insert(10);                                   // insert 10A
+s.insert(10);  // insert 10A
 
-s.insert(10);                                   // insert 10B
+s.insert(10);  // insert 10B
 ```
 
 `s` now has two copies of 10 in it, so we’d expect that if we do an `equal_range` on it, we’ll get back a pair of iterators that define a range containing both copies. But that’s not possible. `equal_range`, its name notwithstanding, doesn’t identify a range of equal values, it identifies a range of <em>equivalent</em> values. In this example, `s`’s comparison function says that 10A and 10B are not equivalent, so there’s no way that both can be in the range identified by `equal_range`.

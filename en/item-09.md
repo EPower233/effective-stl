@@ -11,19 +11,19 @@ and you’d like to get rid of all the objects in `c` with the value 1963. Surpr
 If you have a contiguous-memory container (`vector`, `deque`, or `string` — see [Item 1](./item-01.md)), the best approach is the `erase-remove` idiom (see [Item 32](./item-32.md)):
 
 ```cpp
-c.erase( remove(c.begin(), c.end(), 1963),   // the erase-remove idiom is
-        c.end());                            // the best way to get rid of
-                                             // elements with a specific
-                                             // value when c is a vector,
-                                             // string, or deque
+c.erase(remove(c.begin(), c.end(), 1963),  // the erase-remove idiom is
+        c.end());                          // the best way to get rid of
+                                           // elements with a specific
+                                           // value when c is a vector,
+                                           // string, or deque
 ```
 
 This approach works for `list`s, too, but, as [Item 44](./item-44.md) explains, the `list` member function `remove` is more efficient:
 
 ```cpp
-c.remove(1963);               // the remove member function is the
-                              // best way to get rid of elements with
-                              // a specific value when c is a list
+c.remove(1963);  // the remove member function is the
+                 // best way to get rid of elements with
+                 // a specific value when c is a list
 ```
 
 When `c` is a standard associative container (i.e., a `set`, `multiset`, `map`, or `multimap`), the use of anything named `remove` is completely wrong. Such containers have no member function named `remove`, and using the `remove` algorithm might overwrite container values (see [Item 32](./item-32.md)), potentially corrupting the container. (For details on such corruption, consult [Item 22](./item-22.md), which also explains why trying to use `remove` on `map`s and `multimap`s won’t compile, and trying to use it on `set`s and `multiset`s may not compile.)
@@ -31,10 +31,10 @@ When `c` is a standard associative container (i.e., a `set`, `multiset`, `map`, 
 No, for associative containers, the proper way to approach the problem is to call `erase`:
 
 ```cpp
-c.erase(1963);                 // the erase member function is the
-                               // best way to get rid of elements with
-                               // a specific value when c is a
-                               // standard associative container
+c.erase(1963);  // the erase member function is the
+                // best way to get rid of elements with
+                // a specific value when c is a
+                // standard associative container
 ```
 
 Not only does this do the right thing, it takes only logarithmic time for `set` and `map`, and, for `multiset` and `multimap`, time linear in the number of elements with the specified value. (The `remove`-based techniques for sequence containers require time linear in the number of elements in the container.) Furthermore, the associative container `erase` member function has the advantage of being based on equivalence instead of equality, a distinction whose importance is explained in [Item 19](./item-19.md).
@@ -46,36 +46,37 @@ b`ool badValue(int x); // returns whether x is "bad"`
 For the sequence containers (`vector`, `string`, `deque`, and `list`), all we need to do is replace each use of `remove` with `remove_if`, and we’re done:
 
 ```cpp
-c.erase(remove_if(c.begin(), c.end(), badValue),   // this is the best way to
-        c.end());                                  // get rid of objects
-                                                   // where badValue
-                                                   // returns true when c is
-                                                   // a vector, string, or
-                                                   // deque
+c.erase(remove_if(c.begin(), c.end(), badValue),  // this is the best way to
+        c.end());                                 // get rid of objects
+                                                  // where badValue
+                                                  // returns true when c is
+                                                  // a vector, string, or
+                                                  // deque
 
-c.remove_if(badValue);                             // this is the best way to get rid of
-                                                   // objects where badValue returns
-                                                   // true when c is a list
+c.remove_if(badValue);  // this is the best way to get rid of
+                        // objects where badValue returns
+                        // true when c is a list
 ```
 
 For the standard associative containers, it’s not quite so straightforward. There are two ways to approach the problem, one easier to code, one more efficient. The easier-but-less-efficient solution uses `remove_copy_if` to copy the values we want into a new container, then `swap`s the contents of the original container with those of the new one:
 
 ```cpp
-AssocContainer<int> c;                          // c is now one of the
-...                                             // standard associative
-                                                // containers
+AssocContainer<int> c;  // c is now one of the
+...                     // standard associative
+                        // containers
 
-AssocContainer<int> goodValues;                 // temporary container
-                                                // to hold unremoved
-                                                // values
+AssocContainer<int> goodValues;  // temporary container
+                                 // to hold unremoved
+                                 // values
 
-remove_copy_if(c.begin(), c.end(),              // copy desired
-                inserter(goodValues,            // values from c to
-                         goodValues.end()),     // goodValues
-                badValue);
+remove_copy_if(c.begin(),
+               c.end(),                     // copy desired
+               inserter(goodValues,         // values from c to
+                        goodValues.end()),  // goodValues
+               badValue);
 
-c.swap(goodValues);                             // swap the contents of
-                                                // c and goodValues
+c.swap(goodValues);  // swap the contents of
+                     // c and goodValues
 ```
 
 The drawback to this approach is that it involves copying all the elements that aren’t being removed, and such copying might cost us more than we’re interested in paying.
@@ -88,12 +89,12 @@ Conceptually, the task is simple, and in fact, the code is simple, too. Unfortun
 AssocContainer<int> c;
 ...
 
-for (AssocContainer<int>::iterator i = c.begin();   // clear, straightforward,
-    i != c.end();                                   // and buggy code to
-    ++i) {                                          // erase every element
-  if (badValue(*i)) c.erase(i);                     // in c where badValue
-}                                                   // returns true; don't
-                                                    // do this!
+for (AssocContainer<int>::iterator i = c.begin();  // clear, straightforward,
+     i != c.end();                                 // and buggy code to
+     ++i) {                                        // erase every element
+  if (badValue(*i)) c.erase(i);                    // in c where badValue
+}  // returns true; don't
+// do this!
 ```
 
 Alas, this has undefined behavior. When an element of a container is `erase`d, all iterators that point to that element are invalidated. Once `c.erase(i)` returns, `i` has been invalidated. That’s bad news for this loop, because after `erase` returns, `i` is incremented via the `++i` part of the `for` loop.
@@ -105,14 +106,14 @@ AssocContainer<int> c;
 ...
 
 for (AssocContainer<int>::iterator i = c.begin();  // the 3rd part of the for
-    i != c.end();                                  // loop is empty; i is now
-    /* nothing */) {                               // incremented below
+     i != c.end();                                 // loop is empty; i is now
+     /* nothing */) {                              // incremented below
 
-  if (badValue(*i)) c.erase(i++);                  // for bad values, pass the
-  else ++i;                                        // current i to erase and
-}                                                  // increment i as a side
-                                                   // effect; for good values,
-                                                   // just increment i
+  if (badValue(*i)) c.erase(i++);  // for bad values, pass the
+  else ++i;                        // current i to erase and
+}  // increment i as a side
+// effect; for good values,
+// just increment i
 ```
 
 This approach to calling `erase` works, because the value of the expression `i++` is `i`’s old value, but as a side effect, `i` is incremented. Hence, we pass `i`’s old (unincremented) value to `erase`, but we also increment `i` itself before `erase` begins executing. That’s exactly what we want. As I said, the code is simple, it’s just not what most programmers come up with the first time they try.
@@ -122,19 +123,18 @@ Let’s now revise the problem further. Instead of merely erasing each element f
 For the associative containers, this is as easy as easy can be, because it requires only a trivial modification to the loop we just developed:
 
 ```cpp
-ofstream logFile;                                 // log file to write to
+ofstream logFile;  // log file to write to
 
 AssocContainer<int> c;
 ...
 
-for (AssocContainer<int>::iterator i = c.begin(); // loop conditions are the
-    i != c.end(); ) {                             // same as before
+for (AssocContainer<int>::iterator i = c.begin();  // loop conditions are the
+     i != c.end();) {                              // same as before
 
   if (badValue(*i)) {
-    logFile << "Erasing " << *i << '\n';          // write log file
-    c.erase(i++);                                 // erase element
-  }
-  else ++i;
+    logFile << "Erasing " << *i << '\n';  // write log file
+    c.erase(i++);                         // erase element
+  } else ++i;
 }
 ```
 
@@ -143,14 +143,13 @@ It’s `vector`, `string`, and `deque` that now give us trouble. We can’t use 
 We must take a different tack with `vector`, `string`, and `deque`. In particular, we must take advantage of `erase`’s return value. That return value is exactly what we need: it’s a valid iterator pointing to the element following the erased element once the `erase` has been accomplished. In other words, we write this:
 
 ```cpp
-for (SeqContainer<int>::iterator i = c.begin();
-    i != c.end(); ) {
-
+for (SeqContainer<int>::iterator i = c.begin(); i != c.end();) {
   if (badValue(*i)) {
     logFile << "Erasing " << *i << '\n';
-    i = c.erase(i);                           // keep i valid by assigning
-  }                                           // erase's return value to it
-  else ++i;
+    i = c.erase(i);  // keep i valid by assigning
+  }  // erase's return value to it
+  else
+    ++i;
 }
 ```
 

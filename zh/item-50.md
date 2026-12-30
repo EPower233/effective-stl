@@ -47,12 +47,13 @@ STLport最大的卖点在于，它提供了一个可以在超过20种编译器�
 STLport对SGI STL的改进绝大多数是出于移植性的考虑，但STLport同时也提供了一种“调试模式”，通过这种模式，程序员可以检测到不正确使用STL的情形（特别是那些能够通过编译但是会导致未定义的运行时行为的STL用法），而据我所知，STLport是目前唯一一个提供了这种模式的STL实现。例如，[第30条](item-30.md)中讨论了这样一种常见的错误：企图在超出容器尾部的位置上写入元素：
 
 ```cpp
-int transmogrify(int x);                  // 该函数根据x产生一个新的值
+int         transmogrify(int x);  // 该函数根据x产生一个新的值
 vector<int> values;
-...                                       // 把数据添加到values中
+...  // 把数据添加到values中
 vector<int> results;
-transform(values.begin(), values.end(),   // 企图在超出results尾部的
-          results.end(),                  // 位置上写入元素！
+transform(values.begin(),
+          values.end(),   // 企图在超出results尾部的
+          results.end(),  // 位置上写入元素！
           transmogrify);
 ```
 

@@ -31,36 +31,39 @@ Of course, the big drawback of a sorted `vector` is that it must remain sorted! 
 This Item has featured a lot of text, but it’s been woefully short on examples, so let’s take a look at a code skeleton for using a sorted `vector` instead of a `set`:
 
 ```cpp
-vector<Widget> vw;                               // alternative to set<Widget>
+vector<Widget> vw;  // alternative to set<Widget>
 
-...                                              // Setup phase: lots of insertions,
-                                                 // few lookups
+...  // Setup phase: lots of insertions,
+     // few lookups
 
-sort(vw.begin(), vw.end());                      // end of Setup phase. (When
-                                                 // simulating a multiset, you might
-                                                 // prefer stable_sort instead see
-                                                 // Item 31.) When emulating a set,
-                                                 // be sure vw holds no duplicates!
-Widget w;                                        // object for value to look up
+sort(vw.begin(), vw.end());  // end of Setup phase. (When
+                             // simulating a multiset, you might
+                             // prefer stable_sort instead see
+                             // Item 31.) When emulating a set,
+                             // be sure vw holds no duplicates!
+Widget w;                    // object for value to look up
 
-...                                              // start Lookup phase
+...  // start Lookup phase
 
-if (binary_search(vw.begin(), vw.end(), w)) ...  // lookup via binary_search
+if (binary_search(vw.begin(), vw.end(), w))
+  ...  // lookup via binary_search
 
-vector<Widget>::iterator i =
-  lower_bound(vw.begin(), vw.end(), w);          // lookup via lower_bound;
-if (i != vw.end() && !(w < *i)) ...              // see Item 19 for an explana-
-                                                 // tion of the "!(w < *i)" test
+      vector<Widget>::iterator i
+      = lower_bound(vw.begin(), vw.end(), w);  // lookup via lower_bound;
+if (i != vw.end() && !(w < *i))
+  ...  // see Item 19 for an explana-
+       // tion of the "!(w < *i)" test
 
-pair<vector<Widget>::iterator,
-     vector<Widget>::iterator> range =
-  equal_range(vw.begin(), vw.end(), w);          // lookup via equal_range
-if (range.first != range.second) ...
+      pair<vector<Widget>::iterator, vector<Widget>::iterator>
+          range
+      = equal_range(vw.begin(), vw.end(), w);  // lookup via equal_range
+if (range.first != range.second)
+  ...
 
-...                                              // end Lookup phase, start
-                                                 // Reorganize phase
+      ...  // end Lookup phase, start
+           // Reorganize phase
 
-sort(vw.begin(), vw.end());                      // begin new Lookup phase...
+sort(vw.begin(), vw.end());  // begin new Lookup phase...
 ```
 
 As you can see, it’s all pretty straightforward. The hardest thing about it is deciding among the search algorithms (e.g., `binary_search`, `lower_bound`, etc.), and [Item 45](./item-45.md) helps you do that.
@@ -74,37 +77,35 @@ Interestingly, you’ll need a second comparison function for performing lookups
 Here’s an example of how to put all the pieces together:
 
 ```cpp
-typedef pair<string, int> Data;                           // type held in the "map"
-                                                          // in this example
+typedef pair<string, int> Data;  // type held in the "map"
+                                 // in this example
 
-class DataCompare {                                       // class for comparison
-public:                                                   // functions
-
-  bool operator()(const Data& lhs,                        // comparison func
-                 const Data& rhs) const                   // for sorting
+class DataCompare {                       // class for comparison
+public:                                   // functions
+  bool operator()(const Data& lhs,        // comparison func
+                  const Data& rhs) const  // for sorting
   {
-    return keyLess(lhs.first, rhs.first);                 // keyLess is below
+    return keyLess(lhs.first, rhs.first);  // keyLess is below
   }
 
-  bool operator()(const Data& lhs,                        // comparison func
-                 const Data::first_type& k) const         // for lookups
-  {                                                       // (form 1)
+  bool operator()(const Data&             lhs,      // comparison func
+                  const Data::first_type& k) const  // for lookups
+  {                                                 // (form 1)
     return keyLess(lhs.first, k);
   }
 
-  bool operator()(const Data::first_type& k,              // comparison func
-                  const Data& rhs) const                  // for lookups
-  {                                                       // (form 2)
+  bool operator()(const Data::first_type& k,          // comparison func
+                  const Data&             rhs) const  // for lookups
+  {                                                   // (form 2)
     return keyLess(k, rhs.first);
   }
 
 private:
-  bool keyLess(const Data::first_type& k1,                // the "real"
-               const Data::first_type& k2) const          // comparison
-  {                                                       // function
+  bool keyLess(const Data::first_type& k1,        // the "real"
+               const Data::first_type& k2) const  // comparison
+  {                                               // function
     return k1 < k2;
   }
-
 };
 ```
 
@@ -113,41 +114,46 @@ In this example, we assume that our sorted vector will be emulating a `map<strin
 Using a sorted `vector` as a map is essentially the same as using it as a set. The only major difference is the need to use `DataCompare` objects as comparison functions:
 
 ```cpp
-vector<Data> vd;                                // alternative to
-                                                // map<string, int>
+vector<Data> vd;  // alternative to
+                  // map<string, int>
 
-...                                             // Setup phase: lots of
-                                                // insertions, few lookups
+...  // Setup phase: lots of
+     // insertions, few lookups
 
-sort(vd.begin(), vd.end(), DataCompare());      // end of Setup phase. Simu-
-                                                // lated maps must avoid
-                                                // dupes; simulated multimaps
-                                                // might use stable_sort
+sort(vd.begin(), vd.end(), DataCompare());  // end of Setup phase. Simu-
+                                            // lated maps must avoid
+                                            // dupes; simulated multimaps
+                                            // might use stable_sort
 
-string s;                                       // object for value to look up
+string s;  // object for value to look up
 
-...                                             // start Lookup phase
+...  // start Lookup phase
 
-if (binary_search(vd.begin(), vd.end(), s,
-                 DataCompare())) ...            // lookup via binary_search
+if (binary_search(vd.begin(), vd.end(), s, DataCompare()))
+  ...  // lookup via binary_search
 
-vector<Data>::iterator i =
-  lower_bound(vd.begin(), vd.end(), s,
-                DataCompare());                 // lookup via lower_bound;
-if (i != vd.end() && !DataCompare()(s, *i))...  // again, see Item 19 for info
-                                                // on the
-                                                // "!DataCompare()(s, *i)" test
+      vector<Data>::iterator i
+      = lower_bound(vd.begin(),
+                    vd.end(),
+                    s,
+                    DataCompare());  // lookup via lower_bound;
+if (i != vd.end() && !DataCompare()(s, *i))
+  ...  // again, see Item 19 for info
+       // on the
+       // "!DataCompare()(s, *i)" test
 
-pair<vector<Data>::iterator,
-     vector<Data>::iterator> range =
-  equal_range(vd.begin(), vd.end(), s,
-               DataCompare());                  // lookup via equal_range
-if (range.first != range.second) ...
+      pair<vector<Data>::iterator, vector<Data>::iterator>
+          range = equal_range(vd.begin(),
+                              vd.end(),
+                              s,
+                              DataCompare());  // lookup via equal_range
+if (range.first != range.second)
+  ...
 
-...                                             // end Lookup phase, start
-                                                // Reorganize phase
+      ...  // end Lookup phase, start
+           // Reorganize phase
 
-sort(vd.begin(), vd.end(), DataCompare());      // begin new Lookup phase...
+sort(vd.begin(), vd.end(), DataCompare());  // begin new Lookup phase...
 ```
 
 As you can see, once you’ve written `DataCompare`, things pretty much fall into place. And once in place, they’ll often run faster and use less memory than the corresponding design using a real `map` <em>as long as your program uses the data structure in the phased manner described on page 101</em>. If your program doesn’t operate on the data structure in a phased manner, use of a sorted `vector` instead of a standard associative container will almost certainly end up wasting time.

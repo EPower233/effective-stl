@@ -41,17 +41,18 @@ Practically speaking, you are more likely to have a choice when it comes to `ite
 When choosing between `iterator`s and `const_iterator`s, there are reasons to choose `iterator`s even when you could use a `const_iterator` and when you have no need to use the iterator as a parameter to a container member function. One of the most irksome involves comparisons between `iterator`s and `const_iterator`s. I hope we can all agree that this is reasonable code:
 
 ```cpp
-typedef deque<int> IntDeque;                    // STL container and
-typedef IntDeque::iterator Iter;                // iterator types are easier
-typedef IntDeque::const_iterator ConstIter;     // to work with if you
-                                                // use some typedefs
-Iter i;
+typedef deque<int>               IntDeque;   // STL container and
+typedef IntDeque::iterator       Iter;       // iterator types are easier
+typedef IntDeque::const_iterator ConstIter;  // to work with if you
+                                             // use some typedefs
+Iter      i;
 ConstIter ci;
-...                                             // make i and ci point into
-                                                // the same container
+...  // make i and ci point into
+     // the same container
 
-if (i == ci) ...                                // compare an iterator
-                                                // and a const_iterator
+if (i == ci)
+...  // compare an iterator
+     // and a const_iterator
 ```
 
 All we’re doing here is comparing two iterators into a container, the kind of comparison that’s the bread and butter of the STL. The only twist is that one object is of type `iterator` and one is of type `const_iterator`. This should be no problem. The `iterator` should be implicitly converted into a `const_iterator`, and the comparison should be performed between two `const_iterator`s.
@@ -59,21 +60,23 @@ All we’re doing here is comparing two iterators into a container, the kind of 
 With well-designed STL implementations, this is precisely what happens, but with other implementations, the code will not compile. The reason is that such implementations declare `operator==` for `const_iterator`s as a member function instead of as a non-member function, but the cause of the problem is likely to be of less interest to you than the workaround, which is to swap the order of the iterators, like this:
 
 ```cpp
-if (ci == i) ...                            // workaround for when the
-                                            // above won't compile
+if (ci == i)
+...  // workaround for when the
+     // above won't compile
 ```
 
 This kind of problem can arise whenever you mix `iterator`s and `const_iterator`s (or `reverse_iterator`s and `const_reverse_iterator`s) in the same expression, not just when you are comparing them. For example, if you try to subtract one random access iterator from another,
 
 ```cpp
-if (i - ci >= 3) ...                         // if i is at least 3 beyond ci ...
+if (i - ci >= 3) ...  // if i is at least 3 beyond ci ...
 ```
 
 your (valid) code may be (incorrectly) rejected if the iterators aren’t of the same type. The simplest workaround in this case is to turn the `iterator` into a `const_iterator` through a (safe) cast:
 
 ```cpp
-if (static_cast<ConstIter>(i) - ci >= 3) ...     // workaround for when the
-                                                 // above won't compile
+if (static_cast<ConstIter>(i) - ci >= 3)
+...  // workaround for when the
+     // above won't compile
 ```
 
 The easiest way to guard against these kinds of problems is to minimize your mixing of iterator types, and that, in turn, leads back to preferring `iterator`s to `const_iterator`s. From the perspective of `const` correctness (a worthy perspective, to be sure), staying away from `const_iterator`s simply to avoid potential implementation shortcomings (all of which have workarounds) seems unjustified, but in conjunction with the anointed status of `iterator`s in some container member functions, it’s hard to avoid the practical conclusion that `const_iterator`s are not only less useful than `iterator`s, sometimes they’re just not worth the trouble.

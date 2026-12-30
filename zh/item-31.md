@@ -26,9 +26,9 @@ partial_sort(widgets.begin(),     // 将质量最好的20个元素
 `nth_element`用于排序一个区间，它使得位置n上的元素正好是全排序情况下的第n个元素（这里的n是由你指定的）。而且，当`nth_element`返回的时候，所有按全排序规则（即`sort`的结果）排在位置n之前的元素也都被排在位置n之前，而所有按全排序规则排在位置n之后的元素则都被排在位置n之后。这段话听起来似乎挺复杂，稍后我将说明为什么必须如此谨慎措辞才能正确描述出`nth_element`的功能，下面首先看一看如何使用`nth_element`来保证最好的20个`Widget`被放到矢量widgets的前部：
 
 ```cpp{1}
-nth_element(widgets.begin(),      // 将最好的20个元素放在
-            widgets.begin() + 19, // widgets的前部，但并不
-            widgets.end(),        // 关心它们的具体排列顺序
+nth_element(widgets.begin(),       // 将最好的20个元素放在
+            widgets.begin() + 19,  // widgets的前部，但并不
+            widgets.end(),         // 关心它们的具体排列顺序
             qualityCompare);
 ```
 
@@ -72,19 +72,18 @@ nth_element(begin, begin + goalOffset, end,        // 找到75%处的质量值
 然而，完全排序意味着需要大量的比较和交换工作，对于上述任务，做这么多工作是不必要的。一种更好的策略是使用partition算法。partition算法可以把所有满足某个特定条件的元素放在区间的前部。例如，为了将所有的二级品以及更好质量的`Widget`放在widgets的前部，我们首先定义一个函数来标识出哪些`Widget`满足要求：
 
 ```cpp
-bool hasAcceptableQuality(const Widget& w)
-{
-    // 判断w的质量值是否为2或者更好
+bool hasAcceptableQuality(const Widget& w) {
+  // 判断w的质量值是否为2或者更好
 }
 ```
 
 然后，将这个函数传给partition算法：
 
 ```cpp
-vector<Widget>::iterator goodEnd =      // 将满足hasAcceptableQuality
-    partition(widgets.begin(),          // 的所有元素移到前部，然后返回一个
-              widgets.end(),            // 迭代器，指向第一个不满足条件
-              hasAcceptableQuality);    // 的Widget
+vector<Widget>::iterator goodEnd =    // 将满足hasAcceptableQuality
+    partition(widgets.begin(),        // 的所有元素移到前部，然后返回一个
+              widgets.end(),          // 迭代器，指向第一个不满足条件
+              hasAcceptableQuality);  // 的Widget
 ```
 
 在partition调用之后，所有的一级品和二级品都被放在了从widgets.`begin()`到goodEnd之间的区间中；其余的低质量`Widget`则被放在从goodEnd到widgets.`end()`之间的区间中。如果对于相同质量级别的`Widget`，保持它们在widgets中的相对位置关系非常重要，那么我们就可以顺理成章地使用`stable_partition`替代partition。

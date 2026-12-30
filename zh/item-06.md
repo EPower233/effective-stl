@@ -3,9 +3,9 @@
 假设你有一个存有整数（`int`）的文件，你想把这些整数复制到一个`list`中。下面是很合理的一种做法：
 
 ```cpp
-ifstream dataFile("ints.dat");
-list<int> data(istream_iterator<int>(dataFile),    // 小心！结果不会是
-               istream_iterator<int>());           // 你所想象的那样
+ifstream  dataFile("ints.dat");
+list<int> data(istream_iterator<int>(dataFile),  // 小心！结果不会是
+               istream_iterator<int>());         // 你所想象的那样
 ```
 
 这种做法的思路是，把一对`istream_iterator`传入到`list`的区间构造函数中（见[第5条](item-05.md)），从而把文件中的整数复制到`list`中。
@@ -21,13 +21,13 @@ int f(double d);
 下面这行也一样。参数d两边的括号是多余的，会被忽略：
 
 ```cpp
-int f(double (d));                  // 同上；d两边的括号被忽略
+int f(double(d));  // 同上；d两边的括号被忽略
 ```
 
 下面这行声明了同样的函数，只是它省略了参数名称：
 
 ```cpp
-int f(double);                      // 同上；参数名被忽略
+int f(double);  // 同上；参数名被忽略
 ```
 
 这三种形式的声明你应当很熟悉，尽管以前你可能不知道可以给参数名加上圆括号（我也是不久前才知道的）。
@@ -35,19 +35,19 @@ int f(double);                      // 同上；参数名被忽略
 现在让我们再看三个函数声明。第一个声明了一个函数g，它的参数是一个指向不带任何参数的函数的指针，该函数返回`double`值：
 
 ```cpp
-int g(double (*pf)());              // g以指向函数的指针为参数
+int g(double (*pf)());  // g以指向函数的指针为参数
 ```
 
 有另外一种方式可表明同样的意思。唯一的区别是，pf用非指针的形式来声明（这种形式在C和C++中都有效）：
 
 ```cpp
-int g(double pf());                 // 同上；pf为隐式指针
+int g(double pf());  // 同上；pf为隐式指针
 ```
 
 跟通常一样，参数名称可以省略，因此下面是g的第三种声明，其中参数名pf被省略了：
 
 ```cpp
-int g(double ());                   // 同上；省去参数名
+int g(double());  // 同上；省去参数名
 ```
 
 请注意围绕参数名的括号（比如对f的第二个声明中的d）与独立的括号的区别。围绕参数名的括号被忽略，而独立的括号则表明参数列表的存在；它们说明存在一个函数指针参数。
@@ -55,8 +55,7 @@ int g(double ());                   // 同上；省去参数名
 在熟悉了对f和g的声明后，我们开始研究本条款开始时提出的问题。它是这样的：
 
 ```cpp
-list<int> data(istream_iterator<int>(dataFile),
-               istream_iterator<int>());
+list<int> data(istream_iterator<int>(dataFile), istream_iterator<int>());
 ```
 
 请你注意了。这声明了一个函数data，其返回值是`list<int>`。这个data函数有两个参数：
@@ -67,8 +66,10 @@ list<int> data(istream_iterator<int>(dataFile),
 这令人吃惊，对吧？但它却与C++中的一条普遍规律相符，即尽可能地解释为函数声明。如果你用C++编程已经有一段时间了，你几乎肯定遇到过该规律的另一种表现形式。你曾经多少次见到过下面这种错误？
 
 ```cpp
-class Widget { ... };               // 假定Widget有默认构造函数
-Widget w();                         // 哦……
+class Widget {
+  ...
+};           // 假定Widget有默认构造函数
+Widget w();  // 哦……
 ```
 
 它没有声明名为w的`Widget`，而是声明了一个名为w的函数，该函数不带任何参数，并返回一个`Widget`。学会识别这一类言不达意是成为C++程序员的必经之路。
@@ -76,8 +77,8 @@ Widget w();                         // 哦……
 所有这些都很有意思（通过它自己的歪曲的方式），但这并不能帮助我们做自己想做的事情。我们想用文件的内容初始化`list<int>`对象。现在我们已经知道必须绕过某一种分析机制，剩下的事情就简单了。把形式参数的声明用括号括起来是非法的，但给函数参数加上括号却是合法的，所以通过增加一对括号，我们强迫编译器按我们的方式来工作：
 
 ```cpp{1}
-list<int> data((istream_iterator<int>(dataFile)),   // 注意list构造函数的
-               istream_iterator<int>());            // 第一参数两边的括号
+list<int> data((istream_iterator<int>(dataFile)),  // 注意list构造函数的
+               istream_iterator<int>());           // 第一参数两边的括号
 ```
 
 这是声明data的正确方式，在使用`istream_iterator`和区间构造函数时（同样，见[第5条](item-05.md)），注意到这一点是有益的。
@@ -87,7 +88,7 @@ list<int> data((istream_iterator<int>(dataFile)),   // 注意list构造函数的
 更好的方式是在对data的声明中避免使用匿名的`istream_iterator`对象（尽管使用匿名对象是一种趋势），而是给这些迭代器一个名称。下面的代码应该总是可以工作的：
 
 ```cpp{2,3,5}
-ifstream dataFile("ints.dat");
+ifstream              dataFile("ints.dat");
 istream_iterator<int> dataBegin(dataFile);
 istream_iterator<int> dataEnd;
 

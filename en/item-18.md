@@ -5,8 +5,8 @@ As an STL container, there are really only two things wrong with `vector<bool>`.
 An object doesn’t become an STL container just because somebody says it’s one. An object becomes an STL container only if it fulfills all the container requirements laid down in section 23.1 of the Standard for C++. Among the requirements is that if `c` is a container of objects of type `T` and `c` supports `operator[]`, the following must compile:
 
 ```cpp
-T *p = &c[0];                        // initialize a T* with the address
-                                     // of whatever operator[] returns
+T* p = &c[0];  // initialize a T* with the address
+               // of whatever operator[] returns
 ```
 
 In other words, if you use `operator[]` to get at one of the `T` objects in a `Container<T>`, you can get a pointer to that object by taking its address. (This assumes that `T` hasn’t perversely overloaded `operator&`.) If `vector<bool>` is to be a container, then, this code must compile:
@@ -14,8 +14,8 @@ In other words, if you use `operator[]` to get at one of the `T` objects in a `C
 ```cpp
 vector<bool> v;
 
-bool *pb = &v[0];               // initialize a bool* with the address of
-                                // what vector<bool>::operator[] returns
+bool* pb = &v[0];  // initialize a bool* with the address of
+                   // what vector<bool>::operator[] returns
 ```
 
 But it won’t compile. It won’t, because `vector<bool>` is a pseudo-container that contains not actual `bool`s, but a packed representation of `bool`s that is designed to save space. In a typical implementation, each “`bool`” stored in the “`vector`” occupies a single bit, and an eight-bit byte holds eight “`bool`s.” Internally, `vector<bool>` uses the moral equivalent of bitfields to represent the `bool`s it pretends to be holding.
@@ -30,14 +30,14 @@ To deal with this difficulty, `vector<bool>::operator[]` returns an object that 
 template <typename Allocator>
 vector<bool, Allocator> {
 public:
+  class reference {
+    ...
+  };  // class to generate proxies for
+      // references to individual bits
 
-  class reference { ... };               // class to generate proxies for
-                                         // references to individual bits
-
-  reference operator[](size_type n);     // operator[] returns a proxy
+  reference operator[](size_type n);  // operator[] returns a proxy
 
   ...
-
 };
 ```
 
@@ -46,9 +46,9 @@ Now it’s clear why this code won’t compile:
 ```cpp
 vector<bool> v;
 
-bool *pb = &v[0];                  // error! the expression on the right is
-                                   // of type vector<bool>::reference*,
-                                   // not bool*
+bool* pb = &v[0];  // error! the expression on the right is
+                   // of type vector<bool>::reference*,
+                   // not bool*
 ```
 
 Because it won’t compile, `vector<bool>` fails to satisfy the requirements for STL containers. Yes, `vector<bool>` is in the Standard, and yes, it <em>almost</em> satisfies the requirements for STL containers, but almost just isn’t good enough. The more you write your own templates designed to work with the STL, the more you’ll appreciate that. The day will come, I assure you, when you’ll write a template that will work only if taking the address of a container element yields a pointer to the contained type, and when that day comes, you’ll suddenly understand the difference between being a container and <em>almost</em> being a container.

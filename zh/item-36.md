@@ -22,8 +22,9 @@ bool isDefective(const Widget& w);
 ```cpp
 vector<Widget> widgets;
 ...
-copy_if(widgets.begin(), widgets.end(),       // 这不能通过编译
-        ostream_iterator<Widget>(cerr, "\n"), // STL中没有copy_if
+copy_if(widgets.begin(),
+        widgets.end(),                         // 这不能通过编译
+        ostream_iterator<Widget>(cerr, "\n"),  // STL中没有copy_if
         isDefective);
 ```
 
@@ -32,15 +33,14 @@ copy_if(widgets.begin(), widgets.end(),       // 这不能通过编译
 在The C++ Programming Language<sup>[［7］](references.md#ref-7)</sup>中，Stroustrup提到写`copy_if`的价值不大。他是正确的，但这并不意味着要正确地实现这个价值不大的算法是非常容易的。举例来说，下面的这段代码是大多数人（包括我在内）都认为合理的`copy_if`：
 
 ```cpp
-template<typename InputIterator,        // 一个并不是非常正确的
-         typename OutputIterator,       // copy_if实现
-         typename Predicate>
-OutputIterator copy_if(InputIterator begin,
-                       InputIterator end,
+template <typename InputIterator,   // 一个并不是非常正确的
+          typename OutputIterator,  // copy_if实现
+          typename Predicate>
+OutputIterator copy_if(InputIterator  begin,
+                       InputIterator  end,
                        OutputIterator destBegin,
-                       Predicate p)
-{
-    return remove_copy_if(begin, end, destBegin, not1(p));
+                       Predicate      p) {
+  return remove_copy_if(begin, end, destBegin, not1(p));
 }
 ```
 
@@ -49,8 +49,9 @@ OutputIterator copy_if(InputIterator begin,
 如果上面的实现是有效的，那么我们就可以用以下方法写出所有破损的`Widget`：
 
 ```cpp
-copy_if(widgets.begin(), widgets.end(),       // 目的很好但
-        ostream_iterator<Widget>(cerr, "\n"), // 通不过编译
+copy_if(widgets.begin(),
+        widgets.end(),                         // 目的很好但
+        ostream_iterator<Widget>(cerr, "\n"),  // 通不过编译
         isDefective);
 ```
 

@@ -33,12 +33,14 @@ STL是以泛化（generalization）原则为基础的：数组被泛化为“以
 考虑到有时候不可避免地要从一种容器类型转到另一种，你可以使用常规的方式来实现这种转变：使用封装（encapsulation）技术。最简单的方式是通过对容器类型和其迭代器类型使用类型定义（`typedef`）。因此，不要这样写：
 
 ```cpp
-class Widget { ... };
+class Widget {
+  ...
+};
 vector<Widget> vw;
-Widget bestWidget;
-...                                           // 为bestWidget赋一个值
-vector<Widget>::iterator i =                  // 找到一个与bestWidget具
-    find(vw.begin(), vw.end(), bestWidget);   // 有同样的值的Widget
+Widget         bestWidget;
+...                                          // 为bestWidget赋一个值
+vector<Widget>::iterator i =                 // 找到一个与bestWidget具
+    find(vw.begin(), vw.end(), bestWidget);  // 有同样的值的Widget
 ```
 
 而要这样写：
@@ -72,8 +74,8 @@ WCIterator i = find(cw.begin(), cw.end(), bestWidget);  // 仍可工作
 ```cpp
 map<string,
     vector<Widget>::iterator,
-    CIStringCompare>                 // CIStringCompare是“不区分大小写的串比较”，
-                                     // 见第19条
+    CIStringCompare>  // CIStringCompare是“不区分大小写的串比较”，
+                      // 见第19条
 ```
 
 而你想用`const_iterator`来遍历此`map`，你真的想把
@@ -91,13 +93,14 @@ map<string, vector<Widget>::iterator, CIStringCompare>::const_iterator
 ```cpp
 class CustomerList {
 private:
-    typedef list<Customer> CustomerContainer;
-    typedef CustomerContainer::iterator CCIterator;
+  typedef list<Customer>              CustomerContainer;
+  typedef CustomerContainer::iterator CCIterator;
 
-    CustomerContainer customers;
+  CustomerContainer customers;
+
 public:
-    ...                                   // 尽量减少那些通过该接口可见的、
-                                          // 并且与list相关的信息
+  ...  // 尽量减少那些通过该接口可见的、
+       // 并且与list相关的信息
 };
 ```
 

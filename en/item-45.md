@@ -13,15 +13,15 @@ If you have an unsorted range, your choices are `count` or `find`. They answer s
 Suppose all you want to know is whether some special `Widget` value `w` is in a `list`. Using `count`, the code looks like this:
 
 ```cpp
-list<Widget> lw;                    // list of Widgets
-Widget w;                           // special Widget value
+list<Widget> lw;  // list of Widgets
+Widget       w;   // special Widget value
 
 ...
 
 if (count(lw.begin(), lw.end(), w)) {
-  ...                               // w is in lw
+  ...  // w is in lw
 } else {
-  ...                               // it's not
+  ...  // it's not
 }
 ```
 
@@ -51,11 +51,10 @@ Often, knowing whether a value is in a range isn’t enough. Instead, you’ll w
 list<Widget>::iterator i = find(lw.begin(), lw.end(), w);
 
 if (i != lw.end()) {
-
-  ...                               // found it, i points to the first one
+  ...  // found it, i points to the first one
 
 } else {
-  ...                               // didn't find it
+  ...  // didn't find it
 }
 ```
 
@@ -68,17 +67,17 @@ To test for the existence of a value in a sorted range, use `binary_search`. Unl
 Here’s an example of `binary_search` applied to a sorted vector. (You can read about the virtues of sorted vectors in [Item 23](./item-23.md).)
 
 ```cpp
-vector<Widget> vw;                              // create vector, put
-...                                             // data into it, sort the
-sort(vw.begin(), vw.end());                     // data
+vector<Widget> vw;           // create vector, put
+...                          // data into it, sort the
+sort(vw.begin(), vw.end());  // data
 
-Widget w;                                       // value to search for
+Widget w;  // value to search for
 ...
 
 if (binary_search(vw.begin(), vw.end(), w)) {
-  ...                                           // w is in vw
+  ...  // w is in vw
 } else {
-  ...                                           // it's not
+  ...  // it's not
 }
 ```
 
@@ -91,14 +90,14 @@ Many programers use `lower_bound` like this:
 ```cpp
 vector<Widget>::iterator i = lower_bound(vw.begin(), vw.end(), w);
 
-if (i != vw.end() && *i == w) {          // make sure i points to an object;
-                                         // make sure the object has the
-                                         // correct value; this has a bug!
+if (i != vw.end() && *i == w) {  // make sure i points to an object;
+                                 // make sure the object has the
+                                 // correct value; this has a bug!
 
-  ...                                    // found the value, i points to the
-                                         // first object with that value
+  ...  // found the value, i points to the
+       // first object with that value
 } else {
-  ...                                    // not found
+  ...  // not found
 }
 ```
 
@@ -121,22 +120,22 @@ vector<Widget> vw;
 ...
 sort(vw.begin(), vw.end());
 
-typedef vector<Widget>::iterator VWIter;     // convenience typedefs
-typedef pair<VWIter, VWIter> VWIterPair;
+typedef vector<Widget>::iterator VWIter;  // convenience typedefs
+typedef pair<VWIter, VWIter>     VWIterPair;
 
 VWIterPair p = equal_range(vw.begin(), vw.end(), w);
 
-if (p.first != p.second) {                   // if equal_range didn't return
-                                             // an empty range...
+if (p.first != p.second) {  // if equal_range didn't return
+                            // an empty range...
 
-  ...                                        // found it, p.first points to the
-                                             // first one and p.second
-                                             // points to one past the last
+  ...  // found it, p.first points to the
+       // first one and p.second
+       // points to one past the last
 } else {
-  ...                                        // not found, both p.first and
-                                             // p.second point to the
-}                                            // insertion location for
-                                             // the value searched for
+  ...  // not found, both p.first and
+       // p.second point to the
+}  // insertion location for
+// the value searched for
 ```
 
 This code uses only equivalence, so it is always correct.
@@ -147,20 +146,22 @@ The second thing to note about `equal_range`’s return value is that the distan
 VWIterPair p = equal_range(vw.begin(), vw.end(), w);
 
 cout << "There are " << distance(p.first, p.second)
-      << " elements in vw equivalent to w.";
+     << " elements in vw equivalent to w.";
 ```
 
 So far, our discussion has assumed we want to search for a value in a range, but sometimes we’re more interested in finding a <em>location</em> in a range. For example, suppose we have a `Timestamp` class and a `vector` of `Timestamp`s that’s sorted so that older timestamps come first:
 
 ```cpp
-class Timestamp { ... };
+class Timestamp {
+  ...
+};
 
-bool operator<(const Timestamp& lhs,          // returns whether lhs
-                const Timestamp& rhs);        // precedes rhs in time
+bool operator<(const Timestamp& lhs,   // returns whether lhs
+               const Timestamp& rhs);  // precedes rhs in time
 
-vector<Timestamp> vt;                         // create vector, fill it with
-...                                           // data, sort it so that older
-sort(vt.begin(), vt.end());                   // times precede newer ones
+vector<Timestamp> vt;        // create vector, fill it with
+...                          // data, sort it so that older
+sort(vt.begin(), vt.end());  // times precede newer ones
 ```
 
 Now suppose we have a special timestamp, `ageLimit`, and we want to remove from `vt` all the timestamps that are older than `ageLimit`. In this case, we don’t want to search `vt` for a `Timestamp` equivalent to `ageLimit`, because there might not be any elements with that exact value. Instead, we need to find a <em>location</em> in `vt`: the first element that is no older than `ageLimit`. This is as easy as easy can be, because `lower_bound` will give us precisely what we need:
@@ -169,18 +170,20 @@ Now suppose we have a special timestamp, `ageLimit`, and we want to remove from 
 Timestamp ageLimit;
 ...
 
-vt.erase(vt.begin(), lower_bound(vt.begin(),      // eliminate from vt all
-                                vt.end(),         // objects that precede
-                                ageLimit));       // ageLimit's value
+vt.erase(vt.begin(),
+         lower_bound(vt.begin(),  // eliminate from vt all
+                     vt.end(),    // objects that precede
+                     ageLimit));  // ageLimit's value
 ```
 
 If our requirements change slightly so that we want to eliminate all the timestamps that are at least as old as `ageLimit`, we need to find the location of the first timestamp that is <em>younger</em> than `ageLimit`. That’s a job tailor-made for `upper_bound`:
 
 ```cpp
-vt.erase(vt.begin(), upper_bound(vt.begin(),      // eliminate from vt all
-                                 vt.end(),        // objects that precede
-                                 ageLimit));      // or are equivalent
-                                                  // to ageLimit's value
+vt.erase(vt.begin(),
+         upper_bound(vt.begin(),  // eliminate from vt all
+                     vt.end(),    // objects that precede
+                     ageLimit));  // or are equivalent
+                                  // to ageLimit's value
 ```
 
 `upper_bound` is also useful if you want to insert things into a sorted range so that objects with equivalent values are stored in the order in which they were inserted. For example, we might have a sorted `list` of `Person` objects, where the objects are sorted by name:
@@ -193,21 +196,19 @@ public:
   ...
 };
 
-struct PersonNameLess:
-  public binary_function<Person, Person, bool> {     // see Item 40
+struct PersonNameLess
+    : public binary_function<Person, Person, bool> {  // see Item 40
 
-  bool operator()(const Person& lhs, const Person& rhs) const
-  {
+  bool operator()(const Person& lhs, const Person& rhs) const {
     return lhs.name() < rhs.name();
   }
-
 };
 
 list<Person> lp;
 ...
 
-lp.sort(PersonNameLess());                           // sort lp using
-                                                     // PersonNameLess
+lp.sort(PersonNameLess());  // sort lp using
+                            // PersonNameLess
 ```
 
 To keep the list sorted the way we desire (by name, with equivalent names stored in the order in which they are inserted), we can use `upper_bound` to specify the insertion location:
@@ -217,11 +218,11 @@ Person newPerson;
 
 ...
 
-lp.insert( upper_bound(lp.begin(),             // insert newPerson after
-                       lp.end(),               // the last object in lp
-                       newPerson,              // that precedes or is
-                       PersonNameLess()),      // equivalent to
-         newPerson);                           // newPerson
+lp.insert(upper_bound(lp.begin(),         // insert newPerson after
+                      lp.end(),           // the last object in lp
+                      newPerson,          // that precedes or is
+                      PersonNameLess()),  // equivalent to
+          newPerson);                     // newPerson
 ```
 
 This works fine and is quite convenient, but it’s important not to be misled by this use of `upper_bound` into thinking that we’re magically looking up an insertion location in a `list` in logarithmic time. We’re not. [Item 34](./item-34.md) explains that because we’re working with a `list`, the lookup takes linear time, but it performs only a logarithmic number of comparisons.
@@ -231,17 +232,16 @@ Up to this point, we have considered only the case where you have a pair of iter
 The situation is different for the standard associative containers (`set`, `multiset`, `map`, and `multimap`), because they offer member functions for searching that are generally better choices than the STL algorithms. [Item 44](./item-44.md) goes into the details of why they are better choices, but briefly, it’s because they’re faster and they behave more naturally. Fortunately, the member functions usually have the same names as the corresponding algorithms, so where the foregoing discussion recommends you choose algorithms named `count`, `find`, `equal_range`, `lower_bound`, or `upper_bound`, you simply select the same-named member functions when searching associative containers. `binary_search` calls for a different strategy, because there is no member function analogue to this algorithm. To test for the existence of a value in a `set` or `map`, use `count` in its idiomatic role as a test for membership:
 
 ```cpp
-set<Widget> s;                    // create set, put data into it
+set<Widget> s;  // create set, put data into it
 ...
 
-Widget w;                         // w still holds the value to search for
+Widget w;  // w still holds the value to search for
 ...
 
 if (s.count(w)) {
-
-  ...                             // a value equivalent to w exists
+  ...  // a value equivalent to w exists
 } else {
-  ...                             // no such value exists
+  ...  // no such value exists
 }
 ```
 

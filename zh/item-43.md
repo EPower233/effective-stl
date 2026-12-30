@@ -5,11 +5,11 @@
 所以，算法的内部都是循环。更进一步，由于STL算法涉及面很广，所以这就意味着你本该编写循环来完成的任务也可以用STL算法来完成。例如，如果你有一个支持重画的`Widget`类：
 
 ```cpp
-class Widget{
+class Widget {
 public:
-    ...
-    void redraw() const;
-    ...
+  ...
+  void redraw() const;
+  ...
 };
 ```
 
@@ -18,16 +18,15 @@ public:
 ```cpp
 list<Widget> lw;
 ...
-for(list<Widget>::iterator i = lw.begin(); i != lw.end(); ++i){
-    i->redraw();
-}
+for (list<Widget>::iterator i = lw.begin(); i != lw.end(); ++i) { i->redraw(); }
 ```
 
 你也可以选择使用`for_each`算法来完成：
 
 ```cpp
-for_each(lw.begin(), lw.end(),             // 有关mem_fun_ref的
-         mem_fun_ref(&Widget::redraw));    // 信息，请参阅第41条
+for_each(lw.begin(),
+         lw.end(),                       // 有关mem_fun_ref的
+         mem_fun_ref(&Widget::redraw));  // 信息，请参阅第41条
 ```
 
 对许多C++程序员来说，编写一个循环比调用一个算法更自然，阅读循环代码比弄懂`mem_fun_ref`的意义以及弄懂取`Widget::redraw`地址的用意更为轻松。然而本条款却告诉你，事实上调用算法通常是更好的选择，它往往优先于任何一个手写循环。为什么呢？有三个理由：
@@ -49,8 +48,9 @@ for(list<Widget>::iterator i = lw.begin(); i != lw.end(); ++i){
 这里我特别标出了循环的终止测试部分，目的是为了强调每次迭代都需要检查i是否等于lw.`end()`。这意味着在每一次循环的时候，函数`list::end()`都要被调用。但是我们并不需要多次调用它，因为我们并没有改变该链表。这个函数只要调用一次就够了，我们再来看一看调用算法的做法，它到底调用了多少次`end()`：
 
 ```cpp
-for_each(lw.begin(), lw.end(),             // 这个调用中只计算
-         mem_fun_ref(&Widget::redraw));    // 了一次lw.end()
+for_each(lw.begin(),
+         lw.end(),                       // 这个调用中只计算
+         mem_fun_ref(&Widget::redraw));  // 了一次lw.end()
 ```
 
 公平地讲，STL的实现者很清楚，`begin`、`end`（以及类似的函数，如`size`）都是被频繁使用的函数，所以他们尽最大可能提高其效率。他们几乎肯定会使用`inline`来编译这些函数，并且努力改善这些函数的代码，尽可能让大多数编译器都能够将循环中的计算提到外面来，以避免重复计算。然而，实践表明，实现者并不是每次都能成功，当他们不能成功的时候，因使用算法而避免重复计算所得到的性能优势，比起手写循环来就非常值得了。
@@ -66,15 +66,14 @@ for_each(lw.begin(), lw.end(),             // 这个调用中只计算
 ```cpp
 // C API：这个函数的输入参数是一个指向double数组的指针和该数组的大小，
 // 在函数中，将向这个数组写入数据。它的返回值是实际被写入的double的个数。
-size_t fillArray(double *pArray, size_t arraySize);
-double data[maxNumDoubles];                       // 创建一个足够大的局部数组
-deque<double> d;                                  // 创建deque并加入数据
+size_t        fillArray(double* pArray, size_t arraySize);
+double        data[maxNumDoubles];  // 创建一个足够大的局部数组
+deque<double> d;                    // 创建deque并加入数据
 ...
-size_t numDoubles =
-    fillArray(data, maxNumDoubles);               // 从API取得数组
-for(size_t i=0; i < numDoubles; ++i) {            // 把data中的每一个数据
-    d.insert(d.begin(), data[i] + 41);            // 加上41，然后插入d的前
-}                                                 // 面。这段代码有问题！
+size_t numDoubles = fillArray(data, maxNumDoubles);  // 从API取得数组
+for (size_t i = 0; i < numDoubles; ++i) {            // 把data中的每一个数据
+  d.insert(d.begin(), data[i] + 41);                 // 加上41，然后插入d的前
+}  // 面。这段代码有问题！
 ```
 
 如果你期望新插入的数据与data中相应的数据排列顺序相反，那么以上代码可以正常工作。因为每次插入的位置都是d.`begin()`，最后插入的元素跑到了`deque`的最前面！
@@ -83,9 +82,9 @@ for(size_t i=0; i < numDoubles; ++i) {            // 把data中的每一个数�
 
 ```cpp{1,3}
 deque<double>::iterator insertLocation = d.begin();  // 记住d的起始迭代器
-for (size_t i = 0; i < numDoubles; ++i) {           // 在insertLocation位置上
-    d.insert(insertLocation++, data[i] + 41);       // 插入data[i]+41，然后递
-}                                                   // 增insertLocation。这段代码还有问题！
+for (size_t i = 0; i < numDoubles; ++i) {            // 在insertLocation位置上
+  d.insert(insertLocation++, data[i] + 41);          // 插入data[i]+41，然后递
+}  // 增insertLocation。这段代码还有问题！
 ```
 
 这段代码看起来好像是双赢，因为它不仅递增了用于指示插入位置的迭代器，而且也不需要在每次循环中调用`begin`（从而消除了前面讨论过的次要的效率影响因素）。然而，这种方法也带来了新的问题：它将产生未定义的行为。每次`deque::insert`被调用的时候，它都会使`deque`中的所有迭代器无效，其中也包括insertLocation。在第一次调用`insert`之后，insertLocation就已经无效了，因此在后续的循环过程中，产生的结果将会奇怪得像到了疯人院一样。
@@ -105,9 +104,10 @@ for (size_t i= 0; i < numDoubles; ++i) {            // 每次insert被调用之�
 这段代码能够实现你真正想要的，但是想想你花了多少工夫才做到这一点！不妨和下面使用`transform`算法的代码做一下比较：
 
 ```cpp
-transform(data, data + numDoubles,                  // 将data中的元素复制
-          inserter(d, d.begin()),                   // 到d的前部，每个元素
-          bind2nd(plus<double>(), 41));             // 加上41
+transform(data,
+          data + numDoubles,             // 将data中的元素复制
+          inserter(d, d.begin()),        // 到d的前部，每个元素
+          bind2nd(plus<double>(), 41));  // 加上41
 ```
 
 可能你要花上几分钟时间才会正确使用`bind2nd`(`plus<double>()`, 41)（特别是如果你不经常使用STL的绑定器的话），但是，唯一与迭代器相关的问题是，你必须指定源数据区间的起点和终点（这不难），并且一定要使用inserter作为目标区间的起始迭代器（见[第30条](item-30.md)）。在实践中，要正确地确定源区间和目标区间的起始迭代器通常很容易，起码比在循环中保证所有的迭代器都有效要容易得多。
@@ -130,24 +130,25 @@ transform(data, data + numDoubles,                  // 将data中的元素复制
 
 ```cpp
 vector<int> v;
-int x, y;
+int         x, y;
 ...
-vector<int>::iterator i= v.begin();                 // 从v.begin()开始遍
-for(; i != v.end(); ++i) {                          // 历，直到找到合适的
-    if (*i > x && *i < y) break;                    // 值，或者到达v.end()
+vector<int>::iterator i = v.begin();  // 从v.begin()开始遍
+for (; i != v.end(); ++i) {           // 历，直到找到合适的
+  if (*i > x && *i < y) break;        // 值，或者到达v.end()
 }
-...                                                 // 现在i指向找到的值
-                                                    // 或者等于v.end()
+...  // 现在i指向找到的值
+     // 或者等于v.end()
 ```
 
 用`find_if`来实现同样的逻辑也是可能的，但是它要求你使用一个非标准的函数对象适配器，如SGI的compose2（见[第50条](item-50.md)）：
 
 ```cpp
-vector<int>::iterator i =
-    find_if(v.begin(), v.end(),                     // 找到第一个满足以下
-            compose2(logical_and<bool>(),           // 两个条件的val：
-                     bind2nd(greater<int>(), x),    // val>x并且
-                     bind2nd(less<int>(), y)));     // val<y为真
+vector<int>::iterator i
+    = find_if(v.begin(),
+              v.end(),                              // 找到第一个满足以下
+              compose2(logical_and<bool>(),         // 两个条件的val：
+                       bind2nd(greater<int>(), x),  // val>x并且
+                       bind2nd(less<int>(), y)));   // val<y为真
 ```
 
 即使这段代码不使用非标准的组件，很多程序员也认为它不如使用循环表达得更加清楚，我也有同感（见[第47条](item-47.md)）。

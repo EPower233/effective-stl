@@ -31,22 +31,26 @@ Still, the day will dawn when you’ll realize that a container choice you made 
 Given the inevitability of having to change container types from time to time, you can facilitate such changes in the usual manner: by encapsulating, encapsulating, encapsulating. One of the easiest ways to do this is through the liberal use of typedefs for container types. Hence, instead of writing this,
 
 ```cpp
-class Widget { ... };
+class Widget {
+  ...
+};
 
 vector<Widget> vw;
 
 Widget bestWidget;
 
-...                                          // give bestWidget a value
+...  // give bestWidget a value
 
 vector<Widget>::iterator i =                 // find a Widget with the
-  find(vw.begin(), vw.end(), bestWidget);    // same value as bestWidget
+    find(vw.begin(), vw.end(), bestWidget);  // same value as bestWidget
 ```
 
 write this:
 
 ```cpp
-class Widget { ... };
+class Widget {
+  ...
+};
 
 typedef vector<Widget> WidgetContainer;
 
@@ -62,31 +66,33 @@ WidgetContainer::iterator i = find(cw.begin(), cw.end(), bestWidget);
 This makes it a lot easier to change container types, something that’s especially convenient if the change in question is simply to add a custom allocator. (Such a change doesn’t affect the rules for iterator/ pointer/reference invalidation.)
 
 ```cpp
-class Widget { ... };
+class Widget {
+  ...
+};
 
-template<typename T>                            // see Item 10 for why this
-SpecialAllocator { ... };                       // needs to be a template
+template <typename T>   // see Item 10 for why this
+SpecialAllocator{...};  // needs to be a template
 
 typedef vector<Widget, SpecialAllocator<Widget> > WidgetContainer;
 
-WidgetContainer cw;                             // still works
+WidgetContainer cw;  // still works
 
 Widget bestWidget;
 
 ...
 
-WidgetContainer::iterator i =
-  find(cw.begin(), cw.end(), bestWidget);       // still works
+WidgetContainer::iterator i
+    = find(cw.begin(), cw.end(), bestWidget);  // still works
 ```
 
 If the encapsulating aspects of typedefs mean nothing to you, you’re still likely to appreciate the work they can save, especially for iterator types. For example, if you have an object of type
 
 ```cpp
 map<string,
-      vector<Widget>::iterator,
-      CIStringCompare>                // CIStringCompare is "case-
-                                      // insensitive string compare;"
-                                      // Item 19 describes it
+    vector<Widget>::iterator,
+    CIStringCompare>  // CIStringCompare is "case-
+                      // insensitive string compare;"
+                      // Item 19 describes it
 ```
 
 and you want to walk through the map using `const_iterator`s, do you really want to spell out
@@ -104,14 +110,14 @@ To limit the code that may require modification if you replace one container typ
 ```cpp
 class CustomerList {
 private:
-  typedef list<Customer> CustomerContainer;
+  typedef list<Customer>              CustomerContainer;
   typedef CustomerContainer::iterator CCIterator;
 
   CustomerContainer customers;
 
-public:                             // limit the amount of list-specific
-  ...                               // information visible through
-};                                  // this interface
+public:  // limit the amount of list-specific
+  ...    // information visible through
+};  // this interface
 ```
 
 At first, this may seem silly. After all a customer list is a <em>list</em>, right? Well, maybe. Later you may discover that you don’t need to insert or erase customers from the middle of the list as often as you’d anticipated, but you do need to quickly identify the top 20% of your customers — a task tailor-made for the `nth_element` algorithm (see [Item 31](./item-31.md)). But `nth_element` requires random access iterators. It won’t work with a `list`. In that case, your customer “list” might be better implemented as a `vector` or a `deque`.

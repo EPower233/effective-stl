@@ -46,12 +46,12 @@ unique和`unique_copy`与上述讨论过的算法有所不同，它们即使对�
 下面这个例子说明了不一致的情形：你所做的并不是你所期望的。
 
 ```cpp
-vector<int> v;                          // 创建一个vector
-...                                     // 加入数据
-sort(v.begin(), v.end(), greater<int>()); // 按降序进行排列
-...                                     // 对数组进行操作（不改变值）
-bool a5Exists =                         // 在数组中查找5，但假设
-    binary_search(v.begin(), v.end(), 5); // 这个区间是升序排列的！
+vector<int> v;                             // 创建一个vector
+...                                        // 加入数据
+sort(v.begin(), v.end(), greater<int>());  // 按降序进行排列
+...                                        // 对数组进行操作（不改变值）
+bool a5Exists =                            // 在数组中查找5，但假设
+    binary_search(v.begin(), v.end(), 5);  // 这个区间是升序排列的！
 ```
 
 `binary_search`默认情况下假设区间是用“&lt;”排序的（即按升序排列）。但这个例子中的矢量是按降序排列的。如果当你调用`binary_search`的时候，区间的排序方式与算法期望的排序方式不一致的话，你就别指望能够得到正确的结果了。

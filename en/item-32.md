@@ -5,9 +5,10 @@ I begin this Item with a review of `remove`, because `remove` is the most confus
 Here is the declaration for `remove`:
 
 ```cpp
-template<class ForwardIterator, class T>
-ForwardIterator remove(ForwardIterator first, ForwardIterator last,
-                        const T& value);
+template <class ForwardIterator, class T>
+ForwardIterator remove(ForwardIterator first,
+                       ForwardIterator last,
+                       const T&        value);
 ```
 
 Like all algorithms, `remove` receives a pair of iterators identifying the range of elements over which it should operate. It does not receive a container, so `remove` doesn’t know which container holds the elements it’s looking at. Furthermore, it’s not possible for `remove` to discover that container, because there is no way to go from an iterator to the container corresponding to that iterator.
@@ -15,19 +16,19 @@ Like all algorithms, `remove` receives a pair of iterators identifying the range
 Think for a moment about how one eliminates elements from a container. The only way to do it is to call a member function on that container, almost always some form of `erase`. (`list` has a couple of member functions that eliminate elements and are not named `erase`, but they’re still member functions.) Because the only way to eliminate an element from a container is to invoke a member function on that container, and because `remove` cannot know the container holding the elements on which it is operating, <em>it is not possible for</em> `remove` <em>to eliminate elements from a container</em>. That explains the otherwise baffling observation that `remove`ing elements from a container never changes the number of elements in the container:
 
 ```cpp
-vector<int> v;                         // create a vector<int> and fill it with
-v.reserve(10);                         // the values 1-10. (See Item 14 for an
-for (int i = 1; i <= 10; ++i) {        // explanation of the reserve call.)
+vector<int> v;                   // create a vector<int> and fill it with
+v.reserve(10);                   // the values 1-10. (See Item 14 for an
+for (int i = 1; i <= 10; ++i) {  // explanation of the reserve call.)
   v.push_back(i);
 }
 
-cout << v.size();                      // prints 10
+cout << v.size();  // prints 10
 
-v[3] = v[5] = v[9] = 99;               // set 3 elements to 99
+v[3] = v[5] = v[9] = 99;  // set 3 elements to 99
 
-remove(v.begin(), v.end(), 99);        // remove all elements with value 99
+remove(v.begin(), v.end(), 99);  // remove all elements with value 99
 
-cout << v.size();                      // still prints 10!
+cout << v.size();  // still prints 10!
 ```
 
 To make sense of this example, memorize the following:
@@ -109,25 +110,25 @@ As [Item 33](./item-33.md) explains, the fact that `remove` overwrites some of t
 The elements you want to erase are easy to identify. They’re the elements of the original range that start at the “new logical end” of the range and continue until the real end of the range. To get rid of these elements, all you need to do is call the range form of erase (see [Item 5](./item-05.md)) with these two iterators. Because `remove` itself conveniently returns the iterator for the new logical end of the range, the call is straightforward:
 
 ```cpp
-vector<int> v;                                      // as before
+vector<int> v;  // as before
 ...
 
-v.erase(remove(v.begin(), v.end(), 99), v.end());   // really remove all
-                                                    // elements with value 99
+v.erase(remove(v.begin(), v.end(), 99), v.end());  // really remove all
+                                                   // elements with value 99
 
-cout << v.size();                                   // now returns 7
+cout << v.size();  // now returns 7
 ```
 
 Passing `remove`’s return value as the first argument to the range form of `erase` is so common, it’s idiomatic. In fact, `remove` and `erase` are so closely allied, the two are merged in the `list` member function `remove`. This is the only function in the STL named `remove` that eliminates elements from a container:
 
 ```cpp
-list<int> li;                     // create a list
+list<int> li;  // create a list
 
-...                               // put some values into it
+...  // put some values into it
 
-li.remove(99);                    // eliminate all elements with value 99;
-                                  // this really removes elements, so li's
-                                  // size may change
+li.remove(99);  // eliminate all elements with value 99;
+                // this really removes elements, so li's
+                // size may change
 ```
 
 Frankly, calling this function `remove` is an inconsistency in the STL. The analogous function in the associative containers is called `erase`, and `list`’s `remove` should be called `erase`, too. It’s not, however, so we all have to get used to it. The world in which we frolic may not be the best of all possible worlds, but it is the one we’ve got. (On the plus side, [Item 44](./item-44.md) points out that, for lists, calling the `remove` member function is more efficient than applying the `erase-remove` idiom.)

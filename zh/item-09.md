@@ -11,16 +11,16 @@ Container<int> c;
 如果你有一个连续内存的容器（`vector`、`deque`或`string`——见[第1条](item-01.md)），那么最好的办法是使用`erase`-`remove`习惯用法（见[第32条](item-32.md)）：
 
 ```cpp{1}
-c.erase(remove(c.begin(), c.end(), 1963),   // 当c是vector、string或deque
-        c.end());                           // 时，erase-remove习惯用法是删除
-                                            // 特定值的元素的最好办法
+c.erase(remove(c.begin(), c.end(), 1963),  // 当c是vector、string或deque
+        c.end());                          // 时，erase-remove习惯用法是删除
+                                           // 特定值的元素的最好办法
 ```
 
 对`list`，这一办法同样适用。但正如[第44条](item-44.md)所指出的，`list`的成员函数`remove`更加有效：
 
 ```cpp{1}
-c.remove(1963);                   // 当c是list时，remove成员函数
-                                  // 是删除特定值的元素的最好办法。
+c.remove(1963);  // 当c是list时，remove成员函数
+                 // 是删除特定值的元素的最好办法。
 ```
 
 当c是标准关联容器（例如`set`、`multiset`、`map`或`multimap`）时，使用任何名为`remove`的操作都是完全错误的。这样的容器没有名为`remove`的成员函数，使用`remove`算法可能会覆盖容器的值（见[第32条](item-32.md)），同时可能会破坏容器。（细节请参考[第22条](item-22.md)，那里解释了为什么试图对`map`和`multimap`使用`remove`不能编译，而试图对`set`和`multiset`使用`remove`时可能编译通不过。）
@@ -28,8 +28,8 @@ c.remove(1963);                   // 当c是list时，remove成员函数
 对于关联容器，解决问题的正确方法是调用`erase`：
 
 ```cpp{1}
-c.erase(1963);                    // 当c是标准关联容器时，erase成员
-                                  // 函数是删除特定值元素的最好办法。
+c.erase(1963);  // 当c是标准关联容器时，erase成员
+                // 函数是删除特定值元素的最好办法。
 ```
 
 这样做不仅是正确的，而且是高效的，只需要对数时间开销。（对序列容器的基于`remove`的技术需要线性时间。）而且，关联容器的`erase`成员函数还有另外一个优点，即它是基于等价（equivalence）而不是相等（equality）的，这一区别的重要性将在[第19条](item-19.md)中解释。
@@ -37,7 +37,7 @@ c.erase(1963);                    // 当c是标准关联容器时，erase成员
 现在让我们把问题稍稍改变一下。我们不再从c中删除所有等于特定值的元素，而是删除使下面的判别式（predicate）（见[第39条](item-39.md)）返回`true`的每一个对象：
 
 ```cpp
-bool badValue(int x);             // 返回x是否为“坏值”
+bool badValue(int x);  // 返回x是否为“坏值”
 ```
 
 对于序列容器（`vector`、`string`、`deque`和`list`），我们把每个对`remove`的调用换成调用`remove_if`就可以了：
@@ -73,10 +73,10 @@ c.swap(goodValues);                      // 交换c和goodValues的内容
 ```cpp
 AssocContainer<int> c;
 ...
-for (AssocContainer<int>::iterator i = c.begin();   // 清晰、直接，但有bug的
+for (AssocContainer<int>::iterator i = c.begin();  // 清晰、直接，但有bug的
      i != c.end();                                 // 代码，用来删除使
      ++i) {                                        // badValue返回true的
-    if (badValue(*i)) c.erase(i);                  // 元素。别这么做！
+  if (badValue(*i)) c.erase(i);                    // 元素。别这么做！
 }
 ```
 
@@ -87,12 +87,12 @@ for (AssocContainer<int>::iterator i = c.begin();   // 清晰、直接，但有b
 ```cpp{5,6,7}
 AssocContainer<int> c;
 ...
-for (AssocContainer<int>::iterator i = c.begin();   // for循环的第三部分是
+for (AssocContainer<int>::iterator i = c.begin();  // for循环的第三部分是
      i != c.end();                                 // 空的，i在下面递增。
      /*什么也不做*/) {
-    if (badValue(*i)) c.erase(i++);                // 对坏值，把当前的i传给
-    else ++i;                                      // erase，递增i是副作用；
-}                                                  // 对好值，则简单地递增i
+  if (badValue(*i)) c.erase(i++);  // 对坏值，把当前的i传给
+  else ++i;                        // erase，递增i是副作用；
+}  // 对好值，则简单地递增i
 ```
 
 对`erase`的这种调用方式可以工作，因为表达式i++的值是i的旧值，而作为副作用，i被递增。这样，我们把旧的i（未递增过的）传给`erase`，但在`erase`开始执行前我们也递增了i。这正是我们想做的。正如我所说的，这段代码很简单，只不过它不是多数程序员一下子就能想得到的。

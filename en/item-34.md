@@ -49,16 +49,16 @@ Which brings me to the fine print regarding what it means for a range to be sort
 Here’s an example of what you do <em>not</em> want to do:
 
 ```cpp
-vector<int> v;                                // create a vector, put some
-...                                           // data into it, sort it into
-sort(v.begin(), v.end(), greater<int>());     // descending order
+vector<int> v;                             // create a vector, put some
+...                                        // data into it, sort it into
+sort(v.begin(), v.end(), greater<int>());  // descending order
 
-...                                           // work with the vector
-                                              // (without changing it)
+...  // work with the vector
+     // (without changing it)
 
-bool a5Exists =                               // search for a 5 in the vector,
-  binary_search(v.begin(), v.end(), 5);       // assuming it's sorted in
-                                              // ascending order!
+bool a5Exists =                            // search for a 5 in the vector,
+    binary_search(v.begin(), v.end(), 5);  // assuming it's sorted in
+                                           // ascending order!
 ```
 
 By default, `binary_search` assumes that the range it’s searching is sorted by “`<`“ (i.e., the values are in ascending order), but in this example, the vector is sorted in <em>descending</em> order. You should not be surprised to learn that you get undefined results when you invoke `binary_search` (or `lower_bound`, etc.) on a range of values that is sorted in a different order from what the algorithm expects.
@@ -66,10 +66,10 @@ By default, `binary_search` assumes that the range it’s searching is sorted by
 To get the code to behave correctly, you must tell `binary_search` to use the same comparison function that `sort` did:
 
 ```cpp
-bool a5Exists =                                           // search for a 5
-  binary_search(v.begin(), v.end(), 5, greater<int>());   // using greater as
-                                                          // the comparison
-                                                          // function
+bool a5Exists =                                            // search for a 5
+    binary_search(v.begin(), v.end(), 5, greater<int>());  // using greater as
+                                                           // the comparison
+                                                           // function
 ```
 
 All the algorithms that require sorted ranges (i.e., all the algorithms in this Item except `unique` and `unique_copy`) determine whether two values are “the same” by using equivalence, just like the standard associative containers (which are themselves sorted). In contrast, the default way in which `unique` and `unique_copy` determine whether two objects are “the same” is by using equality, though you can override this default by passing these algorithms a predicate defining an alternative definition of “the same.” For a detailed discussion of the difference between equivalence and equality, consult [Item 19](./item-19.md).

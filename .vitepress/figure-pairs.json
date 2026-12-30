@@ -1,0 +1,155 @@
+{
+  "slug": "effective-stl",
+  "pages": {
+    "introduction.md": [
+      {
+        "zh": "fig-006",
+        "en": "p682-1",
+        "use": "localized",
+        "zhCaption": "向双向链表中插入节点",
+        "enCaption": "Inserting a node into a doubly linked list",
+        "sha256": "f4d4672a6b288d1ab9ab6487593b4b15d287fd9e345e158a325f0ec057bb453a"
+      }
+    ],
+    "item-05.md": [
+      {
+        "zh": "fig-030",
+        "en": "p704-1",
+        "use": "localized",
+        "zhCaption": "插入节点时节点 B 与节点 A 的链接",
+        "enCaption": "Links between nodes B and A and the newly inserted node",
+        "sha256": "d91f6705fe84ecfc50af3a73c59d33c0a198eb16e09673f433055dc8a9ff75e7"
+      }
+    ],
+    "item-15.md": [
+      {
+        "zh": "fig-092",
+        "en": "p744-1",
+        "use": "localized",
+        "zhCaption": "string 实现 A 的内存布局",
+        "enCaption": "Memory layout of string implementation A",
+        "sha256": "a521af4b8680ad8da765417d68c65646a4dbd22cba5e08419753cbfa5623929b"
+      },
+      {
+        "zh": "fig-093",
+        "en": "p744-2",
+        "use": "localized",
+        "zhCaption": "string 实现 B 的内存布局",
+        "enCaption": "Memory layout of string implementation B",
+        "sha256": "5b32d1265e55785e4080ecf36b0621bd07cd5c44caa6fd293aaa96e89d20f64c"
+      },
+      {
+        "zh": "fig-094",
+        "en": "p745-1",
+        "use": "localized",
+        "zhCaption": "string 实现 C 的内存布局",
+        "enCaption": "Memory layout of string implementation C",
+        "sha256": "8bbe6c8ba74653c0d8f3c294743915e25d2c07c3fc8490e7fc3b5bd20bc9fd72"
+      },
+      {
+        "zh": "fig-095",
+        "en": "p745-2",
+        "use": "localized",
+        "zhCaption": "string 实现 D 的短字符串与长字符串",
+        "enCaption": "Short and long strings in implementation D",
+        "sha256": "da4562f21201be17c44c9de69233014b382473c9155c73d155fe1ef295d19e84"
+      }
+    ],
+    "item-26.md": [
+      {
+        "zh": "fig-185",
+        "en": "p791-1",
+        "use": "zh",
+        "zhCaption": "四类迭代器之间的转换关系",
+        "enCaption": "Conversions between the four iterator types",
+        "sha256": "f6bf6e3c152ab401acc07ccb4f5d1c2842357b48805c1495d361992f745fe049"
+      }
+    ],
+    "item-28.md": [
+      {
+        "zh": "fig-197",
+        "en": "p797-1",
+        "use": "zh",
+        "zhCaption": "反向迭代器 ri 及其基迭代器 i",
+        "enCaption": "Reverse iterator ri and its base iterator i",
+        "sha256": "90ace859f9911786e97b7a15f8e09f5db3ac6948f96526711b46f340f7f76c8f"
+      },
+      {
+        "zh": "fig-198",
+        "en": "p798-1",
+        "use": "zh",
+        "zhCaption": "在元素 3 后插入 99 的结果",
+        "enCaption": "Inserting 99 after 3",
+        "sha256": "080eb75f005ce029be9f2e671addda0a5cece5d2b120414fa0a93a8865aefc8c"
+      },
+      {
+        "zh": "fig-199",
+        "en": "p798-2",
+        "use": "zh",
+        "zhCaption": "删除元素前 ri 与 i 的位置",
+        "enCaption": "Positions of ri and i before erasure",
+        "sha256": "54ff8859794fab59f8737eb157be2e03acc598c43ca59d653405e0286f575cde"
+      }
+    ],
+    "item-32.md": [
+      {
+        "zh": "fig-222",
+        "en": "p814-1",
+        "use": "en",
+        "zhCaption": "调用 remove 前的 vector",
+        "enCaption": "The vector before remove",
+        "sha256": "639511b824fa684a6a6e2892235b2f259de9381564cf50b26a0afa80b8359608"
+      },
+      {
+        "zh": "fig-224",
+        "en": "p814-2",
+        "use": "en",
+        "zhCaption": "remove 返回的新终点与未指定的尾部元素",
+        "enCaption": "The new end returned by remove and the unspecified trailing values",
+        "sha256": "9d7e46a495d4e606463ab474a96ce578d7d9c42cf6d8dc8772acae5cf5f9f855"
+      },
+      {
+        "zh": "fig-225",
+        "en": "p815-1",
+        "use": "en",
+        "zhCaption": "一种常见实现中的尾部元素",
+        "enCaption": "Trailing values in a typical implementation",
+        "sha256": "8c1792300899fbadfe49b5c3aaa8d902f372082d2b20e40afbaf1ff2bb8ba335"
+      },
+      {
+        "zh": "fig-226",
+        "en": "p816-1",
+        "use": "en",
+        "zhCaption": "remove 中各元素的移动",
+        "enCaption": "How remove shifts the remaining elements",
+        "sha256": "fef66e77906808467c8f133681055836ef3619d1803a4f46331b2904660454c5"
+      }
+    ],
+    "item-33.md": [
+      {
+        "zh": "fig-231",
+        "en": "p818-1",
+        "use": "localized",
+        "zhCaption": "删除前指向 Widget 的指针",
+        "enCaption": "Pointers to Widget objects before removal",
+        "sha256": "cc1b5c75f6828d8cfab229b23393a686f8024cf0d458e2e882a6197c360d4d8c"
+      },
+      {
+        "zh": "fig-232",
+        "en": "p818-2",
+        "use": "localized",
+        "zhCaption": "remove_if 之后指向 Widget 的指针",
+        "enCaption": "Pointers to Widget objects after remove_if",
+        "sha256": "b661f5375291d719eb8b4607386aeb8e91a45206f26f6d6637c9016036edc023"
+      },
+      {
+        "zh": "fig-233",
+        "en": "p819-1",
+        "use": "en",
+        "zhCaption": "erase 之后失去指针的对象 B 和 C",
+        "enCaption": "After erase, no pointers remain to objects B and C",
+        "sha256": "29d1662b7a4ba139178eede368dead77412ba3c014d49c68b38f5052fa8cde5f"
+      }
+    ]
+  }
+}

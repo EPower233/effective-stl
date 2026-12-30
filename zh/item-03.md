@@ -9,10 +9,10 @@
 ```cpp
 class Widget {
 public:
-    ...
-    Widget(const Widget&);                // 复制构造函数
-    Widget& operator=(const Widget&);     // 复制赋值操作符
-    ...
+  ...
+  Widget(const Widget&);             // 复制构造函数
+  Widget& operator=(const Widget&);  // 复制赋值操作符
+  ...
 };
 ```
 
@@ -24,11 +24,13 @@ public:
 
 ```cpp
 vector<Widget> vw;
-class SpecialWidget:                     // SpecialWidget 继承于上面的Widget
-    public Widget { ... };
+class SpecialWidget :  // SpecialWidget 继承于上面的Widget
+                       public Widget {
+  ...
+};
 SpecialWidget sw;
-vw.push_back(sw);                        // sw作为基类对象被复制进vw中，
-                                         // 它的派生类特有部分在复制时被丢掉了
+vw.push_back(sw);  // sw作为基类对象被复制进vw中，
+                   // 它的派生类特有部分在复制时被丢掉了
 ```
 
 “剥离”问题意味着向基类对象的容器中插入派生类对象几乎总是错误的。如果你希望插入后的对象仍然表现得像派生类对象一样，例如调用派生类的虚函数等，那么这种期望是错误的。（关于剥离问题的更多知识，请参见Effective C++<sup>[［1］](references.md#ref-1)</sup>的第22条。关于STL中剥离问题的另一个例子，请参见[第38条](item-38.md)。）
@@ -38,22 +40,22 @@ vw.push_back(sw);                        // sw作为基类对象被复制进vw�
 如果以上的讲述使人觉得STL好像是在疯狂复制，那就让我们再想一想。没错，STL做了很多副本，但它总的设计思想是为了避免不必要的复制。事实上，它总体的设计目标是为了避免创建不必要的对象。把它跟C和C++仅有的内置容器（即数组）的行为做比较：
 
 ```cpp
-Widget w[maxNumWidgets];          // 创建了有maxNumWidgets个Widget的数组，
-                                  // 每个对象都使用默认构造函数来创建
+Widget w[maxNumWidgets];  // 创建了有maxNumWidgets个Widget的数组，
+                          // 每个对象都使用默认构造函数来创建
 ```
 
 这将创建出maxNumWidgets个`Widget`对象，即使我们只会使用其中的几个，或者我们会立即使用从其他地方（比如从文件中）得到的值来覆盖默认构造函数所提供的默认值。如果我们不是使用数组，而是用STL，则我们可以使用`vector`，当需要时它会增长：
 
 ```cpp
-vector<Widget> vw;                // 创建了包含 0 个Widget对象的vector，
-                                  // 当需要时它会增长
+vector<Widget> vw;  // 创建了包含 0 个Widget对象的vector，
+                    // 当需要时它会增长
 ```
 
 我们也可以创建一个空的`vector`，它包含足够的空间来容纳maxNumWidgets个`Widget`对象，但并没有创建任何一个`Widget`对象：
 
 ```cpp
 vector<Widget> vw;
-vw.reserve(maxNumWidgets);        // 有关reserve的细节见第14条
+vw.reserve(maxNumWidgets);  // 有关reserve的细节见第14条
 ```
 
 与数组相比，STL容器要聪明得多。你让它创建多少对象，它就（通过复制）创建多少对象，不会多，也不会少。你让它创建时它才创建，只有当你让它使用默认构造函数时它才会使用。没错，STL容器是在创建副本；确实是这样的，你需要明白这一点。但是，跟数组相比，它们仍是迈出了一大步。这是一个不可忽略的事实。

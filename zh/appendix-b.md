@@ -11,16 +11,18 @@
 ```cpp
 vector<Widget> vw1, vw2;
 ...
-vw1.insert(vw1.end(), vw2.begin(), vw2.end());  // 把vw2中的Widget复制到vw1的尾部
+vw1.insert(vw1.end(),
+           vw2.begin(),
+           vw2.end());  // 把vw2中的Widget复制到vw1的尾部
 ```
 
 如果是一个`vector`和一个`deque`，则可以使用同样的做法：
 
 ```cpp
 vector<Widget> vw;
-deque<Widget> dw;
+deque<Widget>  dw;
 ...
-vw.insert(vw.end(), dw.begin(), dw.end());      // 把dw中的Widget复制到vw的尾部
+vw.insert(vw.end(), dw.begin(), dw.end());  // 把dw中的Widget复制到vw的尾部
 ```
 
 实际上，不管被复制的对象位于哪种类型的容器中，你都可以这样做。即使是自定义的容器，也不例外：
@@ -30,28 +32,30 @@ vector<Widget> vw;
 ...
 list<Widget> lw;
 ...
-vw.insert(vw.begin(), lw.begin(), lw.end());    // 把lw中的Widget复制到vw的前部
+vw.insert(vw.begin(), lw.begin(), lw.end());  // 把lw中的Widget复制到vw的前部
 set<Widget> sw;
 ...
-vw.insert(vw.begin(), sw.begin(), sw.end());    // 把sw中的Widget复制到vw的前部
-template<typename T,                            // 与STL兼容的自定义
-         typename Allocator = allocator<T> >    // 容器模板
-class SpecialContainer {...};
+vw.insert(vw.begin(), sw.begin(), sw.end());   // 把sw中的Widget复制到vw的前部
+template <typename T,                          // 与STL兼容的自定义
+          typename Allocator = allocator<T> >  // 容器模板
+class SpecialContainer {
+  ...
+};
 SpecialContainer<Widget> scw;
 ...
-vw.insert(vw.end(), scw.begin(), scw.end());    // 把scw中的Widget复制到vw的尾部
+vw.insert(vw.end(), scw.begin(), scw.end());  // 把scw中的Widget复制到vw的尾部
 ```
 
 因为`vector`的区间成员函数`insert`本身并不是一个函数，所以这种灵活性是可能的。事实上，`insert`是一个成员函数模板，因此针对任何一种迭代器类型，它都可以被实例化，从而生成一个特殊的区间函数`insert`。对于`vector`，C++标准声明`insert`模板如下：
 
 ```cpp
-template<class T, class Allocator = allocator<T> >
+template <class T, class Allocator = allocator<T> >
 class vector {
 public:
-    ...
-    template <class InputIterator>
-    void insert(iterator position, InputIterator first, InputIterator last);
-    ...
+  ...
+  template <class InputIterator>
+  void insert(iterator position, InputIterator first, InputIterator last);
+  ...
 };
 ```
 
@@ -64,8 +68,9 @@ public:
 因为随MSVC4～6一起发行的STL实现是专门为这种缺少成员函数模板支持的编译器而设计的，所以，STL库的作者用一个特殊的函数来替代每一个模板，以此来近似地模仿模板的功能。这个特殊的函数只接受来自同一个容器类型的迭代器。例如，对于`insert`来说，成员函数模板被下面的函数所取代：
 
 ```cpp
-void insert(iterator position,               // “iterator”是容器的
-            iterator first, iterator last);  // 迭代器类型
+void insert(iterator position,  // “iterator”是容器的
+            iterator first,
+            iterator last);  // 迭代器类型
 ```
 
 有了这种限制形式的区间成员函数以后，从一个`vector<Widget>`到另一个`vector<Widget>`，或者从一个`list<int>`到另一个`list<int>`执行区间形式的`insert`都是允许的，但是从一个`vector<Widget>`到一个`list<Widget>`，或者从一个`set<int>`到一个`deque<int>`则是不可能的。甚至从一个`vector<long>`到一个`vector<int>`要想执行区间形式的`insert`（或者`assign`，或者构造过程）都是不可能的，这是因为，`vector<long>::iterator`与`vector<int>::iterator`不是同一种类型。所以，最终的结果是，下面本来完全合法的代码在MSVC4～6上将无法通过编译：
@@ -73,12 +78,12 @@ void insert(iterator position,               // “iterator”是容器的
 ```cpp
 istream_iterator<Widget> begin(cin), end;  // 创建两个迭代器begin和end，
                                            // 用于从cin中读入Widget（见第6条）
-vector<Widget> vw(begin, end);             // 将cin的Widget读入vw中（同样参见第6条），
-                                           // 在MSVC4~6上不能编译
+vector<Widget> vw(begin, end);  // 将cin的Widget读入vw中（同样参见第6条），
+                                // 在MSVC4~6上不能编译
 list<Widget> lw;
 ...
-lw.assign(vw.rbegin(), vw.rend());         // 将vw的内容赋给lw，但顺序相反；
-                                           // 在MSVC4~6上不能编译
+lw.assign(vw.rbegin(), vw.rend());  // 将vw的内容赋给lw，但顺序相反；
+                                    // 在MSVC4~6上不能编译
 SpecialContainer<Widget> scw;
 ...
 scw.insert(scw.end(), lw.begin(), lw.end());  // 将lw中的Widget插入到scw的尾部；
@@ -92,13 +97,13 @@ scw.insert(scw.end(), lw.begin(), lw.end());  // 将lw中的Widget插入到scw�
 再看一看下面这段无法在MSVC4～6中通过编译的例子代码：
 
 ```cpp{1,4,7}
-vector<Widget> vw(begin, end);               // 在MSVC4~6的STL实现中，被拒绝
-list<Widget> lw;
+vector<Widget> vw(begin, end);  // 在MSVC4~6的STL实现中，被拒绝
+list<Widget>   lw;
 ...
-lw.assign(vw.rbegin(), vw.rend());           // 也被拒绝
+lw.assign(vw.rbegin(), vw.rend());  // 也被拒绝
 SpecialContainer<Widget> scw;
 ...
-scw.insert(scw.end(), lw.begin(), lw.end()); // 同样
+scw.insert(scw.end(), lw.begin(), lw.end());  // 同样
 ```
 
 虽然这些调用看起来迥然各异，但它们失败的理由却是一样的：由于STL实现中没有提供成员函数模板。对于这些调用，有一个很简单的解决方案：使用`copy`算法以及插入迭代器（见[第30条](item-30.md)）。例如，针对上面的例子，可以改正如下：

@@ -4,12 +4,12 @@
 
 ```cpp
 ifstream inputFile("interestingData.txt");
-string fileData((istream_iterator<char>(inputFile)),   // 将inputFile读入
-                istream_iterator<char>());             // fileData；为什么
-                                                       // 这是不正确的，请看
-                                                       // 下文解释；关于该语
-                                                       // 句的一条警告，请参
-                                                       // 阅第6条
+string   fileData((istream_iterator<char>(inputFile)),  // 将inputFile读入
+                  istream_iterator<char>());            // fileData；为什么
+                                                        // 这是不正确的，请看
+                                                        // 下文解释；关于该语
+                                                        // 句的一条警告，请参
+                                                        // 阅第6条
 ```
 
 你应该会很快意识到这段代码并没有把文件中的空白字符复制到`string`对象中。因为`istream_iterator`使用`operator>>`函数来完成实际的读操作，而默认情况下`operator>>`函数会跳过空白字符。
@@ -33,8 +33,8 @@ string fileData((istream_iterator<char>(inputFile)),
 
 ```cpp{2,3}
 ifstream inputFile("interestingData.txt");
-string fileData((istreambuf_iterator<char>(inputFile)),
-                istreambuf_iterator<char>());
+string   fileData((istreambuf_iterator<char>(inputFile)),
+                  istreambuf_iterator<char>());
 ```
 
 请注意，这一次我们用不着清除输入流的skipws标志，因为`istreambuf_iterator`不会跳过任何字符，它只是简单地取回流缓冲区中的下一个字符，而不管它们是什么字符。

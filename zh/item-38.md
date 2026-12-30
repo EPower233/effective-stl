@@ -12,12 +12,12 @@ void qsort(void* base, size_t nmemb, size_t size,
 STL函数对象是函数指针的一种抽象和建模形式，所以，按照惯例，在STL中，函数对象在函数之间来回传递的时候也是按值传递（即被复制）的。标准库中一个最好的证明是`for_each`算法，它需要一个函数对象作为参数，同时其返回值也是一个函数对象，而且都是按值传递的，其声明如下：
 
 ```cpp{3,6}
-template<class InputIterator,
-         class Function>
-Function                                      // 按值返回（return-by-value）
+template <class InputIterator,
+          class Function>
+Function  // 按值返回（return-by-value）
 for_each(InputIterator first,
          InputIterator last,
-         Function f);                         // 按值传递（pass-by-value）
+         Function      f);  // 按值传递（pass-by-value）
 ```
 
 其实，按值传递的行为并非是铁定不可改变的，因为`for_each`的调用者在调用点上可以显式地指明其模板参数的类型。例如，以下代码就能够迫使`for_each`按引用方式传递参数和返回值：
@@ -52,46 +52,47 @@ for_each<DequeIntIter,                        // 用类型参数DequeIntIter
 有这样的办法，那就是：将所需的数据和虚函数从函数子类中分离出来，放到一个新的类中；然后在函数子类中包含一个指针，指向这个新类的对象。例如，如果你希望创建一个包含大量数据并且使用了多态性的函数子类：
 
 ```cpp
-template<typename T>
-class BPFC:                                   // BPFC = “Big Polymorphic
-    public                                    // Functor Class”
-        unary_function<T, void> {             // 关于该基类，请参阅第40条
+template <typename T>
+class BPFC :                             // BPFC = “Big Polymorphic
+              public                     // Functor Class”
+              unary_function<T, void> {  // 关于该基类，请参阅第40条
 private:
-    Widget w;                                 // 该类包含大量数据，所以
-    int x;                                    // 按值传递的效率非常低
-    ...
+  Widget w;  // 该类包含大量数据，所以
+  int    x;  // 按值传递的效率非常低
+  ...
+
 public:
-    virtual void operator()(const T& val) const;  // 这是一个虚函数，
-    ...                                           // 所以存在剥离问题
+  virtual void operator()(const T& val) const;  // 这是一个虚函数，
+  ...                                           // 所以存在剥离问题
 };
 ```
 
 那么就应该创建一个小巧的、单态的类，其中包含一个指针，指向另一个实现类，并且将所有的数据和虚函数都放在实现类中：
 
 ```cpp{1,2,3,4,5,6,7,8,9,11,12,17,19,20,21,22}
-template<typename T>                          // 针对修改后的BPFC
-class BPFCImpl:                               // 的新的实现类
-    public unary_function<T, void> {
+template <typename T>  // 针对修改后的BPFC
+class BPFCImpl :       // 的新的实现类
+                  public unary_function<T, void> {
 private:
-    Widget w;                                 // 原来BPFC中所有数据
-    int x;                                    // 现在都放在这里
-    ...
-    virtual ~BPFCImpl();                      // 多态类需要虚析构函数
-    virtual void operator()(const T& val) const;
+  Widget w;  // 原来BPFC中所有数据
+  int    x;  // 现在都放在这里
+  ...
+  virtual ~BPFCImpl();  // 多态类需要虚析构函数
+  virtual void operator()(const T& val) const;
 
-    friend class BPFC<T>;                     // 允许BPFC访问内部数据
+  friend class BPFC<T>;  // 允许BPFC访问内部数据
 };
-template<typename T>
-class BPFC:                                   // 新的BPFC类：
-    public unary_function<T, void> {          // 短小、单态
+template <typename T>
+class BPFC :                                    // 新的BPFC类：
+              public unary_function<T, void> {  // 短小、单态
 private:
-    BPFCImpl<T> *pImpl;                       // BPFC唯一的数据成员
+  BPFCImpl<T>* pImpl;  // BPFC唯一的数据成员
 public:
-    void operator()(const T& val) const       // 现在这是一个非虚函数，
-    {                                         // 将调用转到BPFCImpl中
-        pImpl->operator()(val);
-    }
-    ...
+  void operator()(const T& val) const  // 现在这是一个非虚函数，
+  {                                    // 将调用转到BPFCImpl中
+    pImpl->operator()(val);
+  }
+  ...
 };
 ```
 
@@ -107,8 +108,7 @@ public:
 
     ```cpp
     template <class Predicate>
-    unary_negate<Predicate>
-    not1(const Predicate& pred);
+    unary_negate<Predicate> not1(const Predicate& pred);
     ```
 
     这时如果`not1`的模板参数再声明成引用形式，则由于C++不支持“引用的引用”类型，因此会引起编译错误。

@@ -3,7 +3,9 @@
 So you’re writing software to support the TV game show <em>Give Me Lots Of Money — Now!</em>, and you’re keeping track of the potential contestants, whom you have stored in a vector:
 
 ```cpp
-class Contestant { ... };
+class Contestant {
+  ...
+};
 
 vector<Contestant> contestants;
 ```
@@ -25,10 +27,10 @@ The same trick is applicable to `string`s:
 ```cpp
 string s;
 
-...                                      // make s large, then erase most
-                                         // of its characters
+...  // make s large, then erase most
+     // of its characters
 
-string(s.begin(), s.end()).swap(s);      // do a "shrink-to-fit" on s
+string(s.begin(), s.end()).swap(s);  // do a "shrink-to-fit" on s
 ```
 
 Now, the language police require that I inform you that there’s no guarantee that this technique will truly eliminate excess capacity. Implementers are free to give `vector`s and `string`s excess capacity if they want to, and sometimes they want to. For example, they may have a minimum capacity below which they never go, or they may constrain a `vector`’s or `string`’s capacity to be a power of two. (In my experience, such anomalies are more common in `string` implementations than in `vector` implementations. For examples, see [Item 15](./item-15.md).) This approach to “shrink-to-fit,” then, doesn’t really mean “make the capacity as small as possible,” it means “make the capacity as small as this implementation is willing to make it given the current size of the container.” Short of switching to a different implementation of the STL, however, this is the best you can do, so when you think “shrink-to-fit” for `vector`s and `string`s, think “the `swap` trick.”
@@ -37,10 +39,10 @@ As an aside, a variant of the `swap` trick can be used both to clear a container
 
 ```cpp
 vector<Contestant> v;
-string s;
+string             s;
 
-...                                  // use v and s
+...  // use v and s
 
-vector<Contestant>().swap(v);        // clear v and minimize its capacity
-string().swap(s);                    // clear s and minimize its capacity
+vector<Contestant>().swap(v);  // clear v and minimize its capacity
+string().swap(s);              // clear s and minimize its capacity
 ```

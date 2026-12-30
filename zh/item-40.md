@@ -4,17 +4,17 @@
 
 ```cpp
 list<Widget*> widgetPtrs;
-bool isInteresting(const Widget* pw);
+bool          isInteresting(const Widget* pw);
 ```
 
 现在想找到该`list`中第一个满足`isInteresting()`条件的`Widget`指针，这不难做到：
 
 ```cpp
-list<Widget*>::iterator i = find_if(widgetPtrs.begin(), widgetPtrs.end(),
-                                    isInteresting);
+list<Widget*>::iterator i
+    = find_if(widgetPtrs.begin(), widgetPtrs.end(), isInteresting);
 if (i != widgetPtrs.end()) {
-    ...                                       // 处理第一个指向“有趣”
-}                                             // 的Widget的指针
+  ...  // 处理第一个指向“有趣”
+}  // 的Widget的指针
 ```
 
 反之，如果想找到第一个不满足`isInteresting()`条件的`Widget`指针，以下这种显而易见的实现方法却不能通过编译：
@@ -72,9 +72,8 @@ struct WidgetNameCompare:
 我们再看一下WidgetNameCompare：
 
 ```cpp
-struct WidgetNameCompare:
-    public std::binary_function<Widget, Widget, bool> {
-    bool operator()(const Widget& lhs, const Widget& rhs) const;
+struct WidgetNameCompare : public std::binary_function<Widget, Widget, bool> {
+  bool operator()(const Widget& lhs, const Widget& rhs) const;
 };
 ```
 
@@ -83,9 +82,9 @@ struct WidgetNameCompare:
 如果`operator()`带有指针参数，则规则又有所不同了。下面是WidgetNameCompare函数子的另一个版本，所不同的是，这次以`Widget*`指针作为参数：
 
 ```cpp
-struct PtrWidgetNameCompare:
-    public std::binary_function<const Widget*, const Widget*, bool> {
-    bool operator()(const Widget* lhs, const Widget* rhs) const;
+struct PtrWidgetNameCompare
+    : public std::binary_function<const Widget*, const Widget*, bool> {
+  bool operator()(const Widget* lhs, const Widget* rhs) const;
 };
 ```
 

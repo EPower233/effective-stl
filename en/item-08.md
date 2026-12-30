@@ -11,32 +11,31 @@ But maybe you’re not of a portability mind-set. If that’s the case, kindly a
 When you copy an `auto_ptr`, ownership of the object pointed to by the `auto_ptr` is transferred to the copying `auto_ptr`, and the copied `auto_ptr` is set to `NULL`. You read that right: <em>to copy an</em> `auto_ptr` <em>is to change its value</em>:
 
 ```cpp
-auto_ptr<Widget> pw1(new Widget);   // pw1 points to a Widget
+auto_ptr<Widget> pw1(new Widget);  // pw1 points to a Widget
 
-auto_ptr<Widget> pw2(pw1);          // pw2 points to pw1's Widget;
-                                    // pw1 is set to NULL. (Ownership
-                                    // of the Widget is transferred
-                                    // from pw1 to pw2.)
+auto_ptr<Widget> pw2(pw1);  // pw2 points to pw1's Widget;
+                            // pw1 is set to NULL. (Ownership
+                            // of the Widget is transferred
+                            // from pw1 to pw2.)
 
-pw1 = pw2;                          // pw1 now points to the Widget
-                                    // again; pw2 is set to NULL
+pw1 = pw2;  // pw1 now points to the Widget
+            // again; pw2 is set to NULL
 ```
 
 This is certainly unusual, and perhaps it’s interesting, but the reason you (as a user of the STL) care is that it leads to some <em>very</em> surprising behavior. For example, consider this innocent-looking code, which creates a vector of `auto_ptr<Widget>` and then sorts it using a function that compares the values of the pointed-to `Widget`s:
 
 ```cpp
-bool widgetAPCompare(const auto_ptr<Widget>& lhs,
-                        const auto_ptr<Widget>& rhs)
-{
-   return *lhs < *rhs;                  // for this example, assume that
-}                                       // operator< exists for Widgets
+bool widgetAPCompare(const auto_ptr<Widget>& lhs, const auto_ptr<Widget>& rhs) {
+  return *lhs < *rhs;  // for this example, assume that
+}  // operator< exists for Widgets
 
-vector<auto_ptr<Widget> > widgets;      // create a vector and then fill it
-...                                     // with auto_ptrs to Widgets;
-                                        // remember that this should
-                                        // not compile!
+vector<auto_ptr<Widget> > widgets;  // create a vector and then fill it
+...                                 // with auto_ptrs to Widgets;
+                                    // remember that this should
+                                    // not compile!
 
-sort(widgets.begin(), widgets.end(),    // sort the vector
+sort(widgets.begin(),
+     widgets.end(),  // sort the vector
      widgetAPCompare);
 ```
 
@@ -45,25 +44,24 @@ Everything here looks reasonable, and conceptually, everything <em>is</em> reaso
 It can be because one approach to implementing `sort` — a common approach, as it turns out — is to use some variation on the quicksort algorithm. The fine points of quicksort need not concern us, but the basic idea is that to sort a container, some element of the container is chosen as the “pivot element,” then a recursive sort is done on the values greater than and less than or equal to the pivot element. Within `sort`, such an approach could look something like this:
 
 ```cpp
-template<class RandomAccessIterator,          // this declaration for
-          class Compare>                      // sort is copied straight
-void sort(RandomAccessIterator first,         // out of the Standard
-         RandomAccessIterator last,
-         Compare comp)
-{
+template <class RandomAccessIterator,  // this declaration for
+          class Compare>               // sort is copied straight
+void sort(RandomAccessIterator first,  // out of the Standard
+          RandomAccessIterator last,
+          Compare              comp) {
   // this typedef is described below
-  typedef typename iterator_traits<RandomAccessIterator>::value_type
-    ElementType;
+  typedef
+      typename iterator_traits<RandomAccessIterator>::value_type ElementType;
 
   RandomAccessIterator i;
 
-  ...                                         // make i point to the pivot element
+  ...  // make i point to the pivot element
 
-  ElementType pivotValue(*i);                 // copy the pivot element into a
-                                              // local temporary variable; see
-                                              // discussion below
+  ElementType pivotValue(*i);  // copy the pivot element into a
+                               // local temporary variable; see
+                               // discussion below
 
-  ...                                         // do the rest of the sorting work
+  ...  // do the rest of the sorting work
 }
 ```
 

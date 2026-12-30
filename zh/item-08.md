@@ -11,24 +11,23 @@
 当你复制一个`auto_ptr`时，它所指向的对象的所有权被移交到拷入的`auto_ptr`上，而它自身被置为NULL。你理解得对，复制一个`auto_ptr`意味着改变它的值：
 
 ```cpp
-auto_ptr<Widget> pw1(new Widget);    // pw1 指向一个Widget
-auto_ptr<Widget> pw2(pw1);           // pw2 指向pw1 的Widget；pw1 被置为NULL。
-                                     // （Widget的所有权从pw1 转移到pw2 上。）
-pw1 = pw2;                           // 现在pw1 又指向Widget了；pw2 被置为NULL。
+auto_ptr<Widget> pw1(new Widget);  // pw1 指向一个Widget
+auto_ptr<Widget> pw2(pw1);         // pw2 指向pw1 的Widget；pw1 被置为NULL。
+                                   // （Widget的所有权从pw1 转移到pw2 上。）
+pw1 = pw2;                         // 现在pw1 又指向Widget了；pw2 被置为NULL。
 ```
 
 这当然不同寻常，或许很有趣。但你（作为STL的使用者）之所以关心这一现象，原因是它会导致一些非常奇怪的行为。比如，考虑下面这段看起来没什么问题的代码，它创建了一个包含`auto_ptr<Widget>`的`vector`，然后用一个比较该`auto_ptr`所指的`Widget`的函数做排序：
 
 ```cpp
-bool widgetAPCompare(const auto_ptr<Widget>& lhs,
-                     const auto_ptr<Widget>& rhs)
-{
-    return *lhs < *rhs;                   // 对这个例子，假定对Widget
-}                                         // 存在operator<操作符。
-vector<auto_ptr<Widget> > widgets;        // 创建一个vector并用指向Widget的
-                                          // auto_ptr填满它。记住，这不应该通过编译！
+bool widgetAPCompare(const auto_ptr<Widget>& lhs, const auto_ptr<Widget>& rhs) {
+  return *lhs < *rhs;  // 对这个例子，假定对Widget
+}  // 存在operator<操作符。
+vector<auto_ptr<Widget> > widgets;  // 创建一个vector并用指向Widget的
+                                    // auto_ptr填满它。记住，这不应该通过编译！
 ...
-sort(widgets.begin(), widgets.end(),      // 对vector排序
+sort(widgets.begin(),
+     widgets.end(),  // 对vector排序
      widgetAPCompare);
 ```
 

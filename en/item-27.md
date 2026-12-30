@@ -7,19 +7,19 @@ I know what you’re thinking. You’re thinking, “When all else fails, get a 
 Let us confront this cast obsession of yours head on. Look what happens when you try to cast a `const_iterator` to an `iterator`:
 
 ```cpp
-typedef deque<int> IntDeque;                 // convenience typedefs
-typedef IntDeque::iterator Iter;
+typedef deque<int>               IntDeque;  // convenience typedefs
+typedef IntDeque::iterator       Iter;
 typedef IntDeque::const_iterator ConstIter;
 
-ConstIter ci;                                // ci is a const_iterator
+ConstIter ci;  // ci is a const_iterator
 
 ...
 
-Iter i(ci);                                  // error! no implicit conversion from
-                                             // const_iterator to iterator
+Iter i(ci);  // error! no implicit conversion from
+             // const_iterator to iterator
 
-Iter i(const_cast<Iter>(ci));                // still an error! can't cast a
-                                             // const_iterator to an iterator
+Iter i(const_cast<Iter>(ci));  // still an error! can't cast a
+                               // const_iterator to an iterator
 ```
 
 This example happens to use `deque`, but the outcome would be the same for `list`, `set`, `multiset`, `map`, `multimap`, and the hashed containers described in [Item 25](./item-25.md). The line using the cast <em>might</em> compile in the case of `vector` or `string`, but those are special cases we’ll consider in a moment.
@@ -31,20 +31,20 @@ Alas, the cast that won’t compile might compile if the iterators’ container 
 If you have access to the container a `const_iterator` came from, there is a safe, portable way to get its corresponding `iterator`,† and it involves no circumvention of the type system. Here’s the essence of the solution, though it must be modified slightly before it will compile:
 
 ```cpp
-typedef deque<int> IntDeque;               // as before
-typedef IntDeque::iterator Iter;
+typedef deque<int>               IntDeque;  // as before
+typedef IntDeque::iterator       Iter;
 typedef IntDeque::const_iterator ConstIter;
 
 IntDeque d;
 
 ConstIter ci;
-...                                        // make ci point into d
+...  // make ci point into d
 
-Iter i(d.begin());                         // initialize i to d.begin()
+Iter i(d.begin());  // initialize i to d.begin()
 
-advance(i, distance(i, ci));               // move i up to where ci is
-                                           // (but see below for why this must
-                                           // be tweaked before it will compile)
+advance(i, distance(i, ci));  // move i up to where ci is
+                              // (but see below for why this must
+                              // be tweaked before it will compile)
 ```
 
 This approach is so simple and direct, it’s startling. To get an `iterator` pointing to the same container element as a `const_iterator`, create a new `iterator` at the beginning of the container, then move it forward until it’s as far from the beginning of the container as the `const_iterator` is! This task is facilitated by the function templates `advance` and `distance`, both of which are declared in `<iterator>`. `distance` reports how far apart two iterators into the same container are, and `advance` moves an iterator a specified distance. When `i` and `ci` point into the same container, the expression `advance(i, distance(i, ci))` makes `i` and `ci` point to the same place in the container.
@@ -53,22 +53,24 @@ Well, it would if it would compile, but it won’t. To see why, look at the decl
 
 ```cpp
 template <typename InputIterator>
-typename iterator_traits<InputIterator>::difference_type
-distance(InputIterator first, InputIterator last);
+typename iterator_traits<InputIterator>::difference_type distance(
+    InputIterator first,
+    InputIterator last);
 ```
 
 Don’t get hung up on the fact that the return type of the function is 56 characters long and mentions dependent types like `difference_type`. Instead, focus your attention on the uses of the type parameter `InputIterator`:
 
 ```cpp
 template <typename InputIterator>
-typename iterator_traits<InputIterator>::difference_type
-distance(InputIterator first, InputIterator last);
+typename iterator_traits<InputIterator>::difference_type distance(
+    InputIterator first,
+    InputIterator last);
 ```
 
 When faced with a call to `distance,` your compilers must deduce the type represented by `InputIterator` by examining the arguments used in the call. Look again at the call to `distance` in the code I said wasn’t quite right:
 
 ```cpp
-advance(i, distance(i, ci));              // move i up to where ci is
+advance(i, distance(i, ci));  // move i up to where ci is
 ```
 
 Two parameters are passed to `distance`, `i` and `ci`. `i` is of type `Iter`, which is a typedef for `deque<int>::iterator`. To compilers, that implies that `InputIterator` in the call to `distance` is `deque<int>::iterator`. `ci`, however, is of type `ConstIter`, which is a typedef for `deque<int>::const_iterator`. <em>That</em> implies that `InputIterator` is of type `deque<int>::const_iterator`. It’s not possible for `InputIterator` to be two different types at the same time, so the call to `distance` fails, typically yielding some long-winded error message that may or may not indicate that the compiler couldn’t figure out what type `InputIterator` is supposed to be.
@@ -76,9 +78,9 @@ Two parameters are passed to `distance`, `i` and `ci`. `i` is of type `Iter`, wh
 To get the call to compile, you must eliminate the ambiguity. The easiest way to do that is to explicitly specify the type parameter to be used by `distance`, thus obviating the need for your compilers to figure it out for themselves:
 
 ```cpp
-advance(i, distance<ConstIter>(i, ci));    // figure the distance between
-                                           // i and ci (as const_iterators),
-                                           // then move i that distance
+advance(i, distance<ConstIter>(i, ci));  // figure the distance between
+                                         // i and ci (as const_iterators),
+                                         // then move i that distance
 ```
 
 We now know how to use `advance` and `distance` to get an `iterator` corresponding to a `const_iterator`, but we have so far sidestepped a question of considerable practical interest: How efficient is this technique? The answer is simple. It’s as efficient as the iterators allow it to be. For random access iterators (such as those sported by `vector`, `string`, and `deque`), it’s a constant-time operation. For bidirectional iterators (i.e., those for all other standard containers and for some implementations of the hashed containers (see [Item 25](./item-25.md))), it’s a linear-time operation.

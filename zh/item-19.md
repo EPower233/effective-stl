@@ -9,19 +9,19 @@
 ```cpp
 class Widget {
 public:
-    ...
+  ...
+
 private:
-    TimeStamp lastAccessed;
-    ...
+  TimeStamp lastAccessed;
+  ...
 };
 ```
 
 而我们可能有一个针对`Widget`的`operator==`，它忽略了这个域：
 
 ```cpp
-bool operator==(const Widget& lhs, const Widget& rhs)
-{
-    // 忽略了lastAccessed域的代码
+bool operator==(const Widget& lhs, const Widget& rhs) {
+  // 忽略了lastAccessed域的代码
 }
 ```
 
@@ -30,9 +30,9 @@ bool operator==(const Widget& lhs, const Widget& rhs)
 等价关系是以“在已排序的区间中对象值的相对顺序”为基础的。如果你从每个标准关联容器（即`set`、`multiset`、`map`和`multimap`，排列顺序也是这些容器的一部分）的排列顺序来考虑等价关系，那么这将是非常有意义的。对于两个对象x和y，如果按照关联容器c的排列顺序，每个都不在另一个的前面，那么称这两个对象按照c的排列顺序有等价的值。这听起来很复杂，但其实不然。举例来说，考虑`set<Widget>`s。如果两个`Widget` w1和w2，在s的排列顺序中哪个也不在另一个的前面，那么，w1和w2对于s而言有等价的值。`set<Widget>`的默认比较函数是`less<Widget>`，而在默认情况下`less<Widget>`只是简单地调用了针对`Widget`的`operator<`，所以，如果下面的表达式结果为真，则w1和w2对于`operator<`有等价的值：
 
 ```cpp
-!(w1 < w2)                                       // w1<w2 不为真
-&&                                                // 而且
-!(w2 < w1)                                       // w2<w1 不为真
+!(w1 < w2)      // w1<w2 不为真
+    &&          // 而且
+    !(w2 < w1)  // w2<w1 不为真
 ```
 
 这里的含义是：如果两个值中的任何一个（按照一定的排序准则）都不在另一个的前面，那么这两个值（按照这一准则）就是等价的。
@@ -49,41 +49,41 @@ bool operator==(const Widget& lhs, const Widget& rhs)
 为了充分领会相等和等价的区别，考虑一个不区分大小写的`set<string>`，即当`set`的比较函数忽略字符串中字符的大小写时的`set<string>`。这样一个比较函数将把“STL”和“stL”看作是等价的。[第35条](item-35.md)显示了怎样实现一个函数ciStringCompare，它进行不区分大小写的比较，但是`set`需要一个比较函数的类型，而不是实际的函数。为了消除两者之间的差异，我们写了一个函数子类，它的`operator()`调用ciStringCompare：
 
 ```cpp
-struct CIStringCompare:                            // 不区分大小写的字符串比较类
-    public
-    binary_function<string, string, bool> {        // 该基类的信息请参阅第 40 条
-    bool operator()(const string& lhs,
-                    const string& rhs) const
-    {
-        return ciStringCompare(lhs, rhs);          // 关于ciStringCompare是如何
-    }                                              // 实现的，请参阅第 35 条
+struct CIStringCompare
+    :  // 不区分大小写的字符串比较类
+       public binary_function<string,
+                              string,
+                              bool> {  // 该基类的信息请参阅第 40 条
+  bool operator()(const string& lhs, const string& rhs) const {
+    return ciStringCompare(lhs, rhs);  // 关于ciStringCompare是如何
+  }  // 实现的，请参阅第 35 条
 };
 ```
 
 有了CIStringCompare，很容易就能建立一个不区分大小写的`set<string>`：
 
 ```cpp
-set<string, CIStringCompare> ciss;                // ciss=“不区分大小写的字符串集”
+set<string, CIStringCompare> ciss;  // ciss=“不区分大小写的字符串集”
 ```
 
 如果我们把字符串“Persephone”和“persephone”插入到该集合中，则只有第一个字符串会被插入，因为第二个和第一个等价：
 
 ```cpp
-ciss.insert("Persephone");                         // 一个新元素被插入到集合中
-ciss.insert("persephone");                         // 没有新元素被插入到集合中
+ciss.insert("Persephone");  // 一个新元素被插入到集合中
+ciss.insert("persephone");  // 没有新元素被插入到集合中
 ```
 
 如果我们用`set`的`find`成员函数来查找字符串“persephone”，则该查找会成功：
 
 ```cpp
-if (ciss.find("persephone") != ciss.end())...      // 该检查将成功
+if (ciss.find("persephone") != ciss.end()) ...  // 该检查将成功
 ```
 
 但如果我们使用非成员的`find`算法，则查找将失败：
 
 ```cpp
-if (find(ciss.begin(), ciss.end(),
-         "persephone") != ciss.end())...           // 该检查将失败
+if (find(ciss.begin(), ciss.end(), "persephone") != ciss.end())
+...  // 该检查将失败
 ```
 
 这是因为“persephone”与“Persephone”等价（按照比较函数子CIStringCompare），但并不相等（因为`string`("persephone")!=`string`("Persephone")）。该例子从一个方面解释了为什么你应该遵循[第44条](item-44.md)中的建议，优先选用成员函数（像`set::find`）而不是与之对应的非成员函数（像`find`）。
@@ -108,7 +108,7 @@ s.insert("persephone");
 结果会怎么样呢？如果我们注意到"Persephone"!="persephone"并把它们都插入到s中，那么它们会以什么顺序存放呢？记住，排序函数并不能将它们分开。我们要把它们以任意方式插入，从而放弃以确定的方式遍历关联容器的元素的能力吗？（对`multiset`和`multimap`，就不能以确定的顺序遍历容器的元素，因为C++标准对于等价的值（对`multiset`）或键（对`multimap`）的相对顺序没有什么限制。）或者，我们坚持s的内容有一个确定的顺序，从而忽略第二次插入企图（即试图插入“persephone”的那一次）？如果我们这么做，那么下面的操作会怎样呢？
 
 ```cpp
-if (s.find("persephone") != s.end()) ...         // 这个检查会成功还是失败？
+if (s.find("persephone") != s.end()) ...  // 这个检查会成功还是失败？
 ```
 
 `find`可能使用相等检查，可是，如果我们为了保持s中元素的确定顺序而忽略了第二个`insert`调用，那么这个`find`将会失败，尽管忽略插入“persephone”的原因是因为它是重复的值！

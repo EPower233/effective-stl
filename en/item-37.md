@@ -7,19 +7,19 @@ At times, however, you need to summarize a range in some custom manner, and in t
 Like many algorithms, `accumulate` exists in two forms. The form taking a pair of iterators and an initial value returns the initial value plus the sum of the values in the range demarcated by the iterators:
 
 ```cpp
-list<double> ld;                                    // create a list and put
-...                                                 // some doubles into it
+list<double> ld;  // create a list and put
+...               // some doubles into it
 
-double sum = accumulate(ld.begin(), ld.end(), 0.0); // calculate their sum,
-                                                    // starting at 0.0
+double sum = accumulate(ld.begin(), ld.end(), 0.0);  // calculate their sum,
+                                                     // starting at 0.0
 ```
 
 In this example, note that the initial value is specified as `0.0`, not simply `0`. That’s important. The type of `0.0` is `double`, so `accumulate` internally uses a variable of type `double` to store the sum it’s computing. Had the call been written like this,
 
 ```cpp
-double sum = accumulate(ld.begin(), ld.end(), 0);   // calculate their sum,
-                                                    // starting at 0; this
-                                                    // is not correct!
+double sum = accumulate(ld.begin(), ld.end(), 0);  // calculate their sum,
+                                                   // starting at 0; this
+                                                   // is not correct!
 ```
 
 the initial value would be the `int 0`, so `accumulate` would internally use an `int` to store the value it was computing. That `int` would ultimately become `accumulate`’s return value, and it would be used to initialize the variable `sum`. The code would compile and run, but `sum`’s value would be incorrect. Instead of holding the true sum of a list of `double`s, it would hold the result of adding all the `double`s together, but converting the result to an `int` after each addition.
@@ -27,10 +27,10 @@ the initial value would be the `int 0`, so `accumulate` would internally use an 
 `accumulate` requires only input iterators, so you can use it even with `istream_iterator`s and `istreambuf_iterator`s (see [Item 29](./item-29.md)):
 
 ```cpp
-cout << "The sum of the ints on the standard input is " // print the sum of
-     << accumulate(istream_iterator<int>(cin),          // the ints in cin
-                     istream_iterator<int>(),
-                     0);
+cout << "The sum of the ints on the standard input is "  // print the sum of
+     << accumulate(istream_iterator<int>(cin),           // the ints in cin
+                   istream_iterator<int>(),
+                   0);
 ```
 
 It is this default behavior of `accumulate` that causes it to be labeled a numeric algorithm. But when `accumulate` is used in its alternate form, one taking an initial summary value and an arbitrary summarization function, it becomes much more general.
@@ -38,10 +38,9 @@ It is this default behavior of `accumulate` that causes it to be labeled a numer
 As an example, consider how to use `accumulate` to calculate the sum of the lengths of the strings in a container. To compute the sum, `accumulate` needs to know two things. First, as above, it must know the starting sum. In our case, it is zero. Second, it must know how to update this sum each time a new string is seen. To do that, we write a function that takes the sum so far and the new string and returns the updated sum:
 
 ```cpp
-string::size_type                              // see below for info
-stringLengthSum(string::size_type sumSoFar,    // on string::size_type
-                  const string& s)
-{
+string::size_type                            // see below for info
+stringLengthSum(string::size_type sumSoFar,  // on string::size_type
+                const string&     s) {
   return sumSoFar + s.size();
 }
 ```
@@ -53,24 +52,28 @@ The body of this function reveals that what is going on is trivial, but you may 
 We can use `stringLengthSum` with `accumulate` like this:
 
 ```cpp
-set<string> ss;                          // create container of strings,
-...                                      // and populate it
-string::size_type lengthSum =            // set lengthSum to the result
-  accumulate(ss.begin(), ss.end(),       // of calling stringLengthSum on
-    static_cast<string::size_type>(0),   // each element in ss, using 0
-    stringLengthSum);                    // as the initial summary value
+set<string> ss;                // create container of strings,
+...                            // and populate it
+string::size_type lengthSum =  // set lengthSum to the result
+    accumulate(
+        ss.begin(),
+        ss.end(),                           // of calling stringLengthSum on
+        static_cast<string::size_type>(0),  // each element in ss, using 0
+        stringLengthSum);                   // as the initial summary value
 ```
 
 Nifty, huh? Calculating the product of a range of numbers is even easier, because we don’t have to write our own summation function. We can use the standard `multiplies` functor class:
 
 ```cpp
-vector<float> vf;                         // create container of floats
-...                                       // and populate it
+vector<float> vf;  // create container of floats
+...                // and populate it
 
-float product =                           // set product to the result of
-  accumulate(vf.begin(), vf.end(),        // calling multiplies<float> on
-              1.0f, multiplies<float>()); // each element in vf, using 1.0f
-                                          // as the initial summary value
+float product =  // set product to the result of
+    accumulate(vf.begin(),
+               vf.end(),  // calling multiplies<float> on
+               1.0f,
+               multiplies<float>());  // each element in vf, using 1.0f
+                                      // as the initial summary value
 ```
 
 The only tricky thing here is remembering to use one (as a `float`, not as an `int`!) as the initial summary value instead of zero. If we used zero as the starting value, the result would always be zero, because zero times anything is zero, right?
@@ -79,7 +82,7 @@ Our final example is a bit more ambitious. It involves finding the average of a 
 
 ```cpp
 struct Point {
-  Point(double initX, double initY): x(initX), y(initY) {}
+  Point(double initX, double initY) : x(initX), y(initY) {}
   double x, y;
 };
 ```
@@ -90,9 +93,8 @@ The summation function will be an object of a functor class called `PointAverage
 list<Point> lp;
 ...
 
-Point avg =                               // average the points in lp
-  accumulate(lp.begin(), lp.end(),
-              Point(0, 0), PointAverage());
+Point avg =  // average the points in lp
+    accumulate(lp.begin(), lp.end(), Point(0, 0), PointAverage());
 ```
 
 Simple and straightforward, the way we like it. In this case, the initial summary value is a `Point` object located at the origin, and all we need to remember is not to take that point into account when computing the average of the range.
@@ -100,18 +102,17 @@ Simple and straightforward, the way we like it. In this case, the initial summar
 `PointAverage` works by keeping track of the number of points it has seen, as well as the sum of their `x` and `y` components. Each time it is called, it updates these values and returns the average coordinates of the points so far examined. Because it is called exactly once for each point in the range, it divides the `x` and `y` sums by the number of points in the range; the initial point value passed to `accumulate` is ignored, as it should be:
 
 ```cpp
-class PointAverage:
-  public binary_function<Point, Point, Point> {           // see Item 40
+class PointAverage
+    : public binary_function<Point, Point, Point> {  // see Item 40
 public:
-  PointAverage(): numPoints(0), xSum(0), ySum(0) {}
+  PointAverage() : numPoints(0), xSum(0), ySum(0) {}
 
-  const Point operator()(const Point& avgSoFar, const Point& p)
-  {
+  const Point operator()(const Point& avgSoFar, const Point& p) {
     ++numPoints;
     xSum += p.x;
     ySum += p.y;
 
-    return Point(xSum/numPoints, ySum/numPoints);
+    return Point(xSum / numPoints, ySum / numPoints);
   }
 
 private:
@@ -132,24 +133,21 @@ Second, `accumulate` returns the summary we want directly, while `for_each` retu
 Here’s the last example again, this time using `for_each` instead of `accumulate`:
 
 ```cpp
-struct Point { ... };                                      // as before
+struct Point {
+  ...
+};  // as before
 
-class PointAverage:
-  public unary_function<Point, void> {                     // see Item 40
+class PointAverage : public unary_function<Point, void> {  // see Item 40
 public:
-  PointAverage(): numPoints(0), xSum(0), ySum(0) {}
+  PointAverage() : numPoints(0), xSum(0), ySum(0) {}
 
-  void operator()(const Point& p)
-  {
+  void operator()(const Point& p) {
     ++numPoints;
     xSum += p.x;
     ySum += p.y;
   }
 
-  Point result() const
-  {
-    return Point(xSum/numPoints, ySum/numPoints);
-  }
+  Point result() const { return Point(xSum / numPoints, ySum / numPoints); }
 
 private:
   size_t numPoints;

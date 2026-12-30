@@ -5,39 +5,40 @@ Suppose I have a list of `Widget*` pointers and a function to determine whether 
 ```cpp
 list<Widget*> widgetPtrs;
 
-bool isInteresting(const Widget *pw);
+bool isInteresting(const Widget* pw);
 ```
 
 If I’d like to find the first pointer to an interesting `Widget` in the list, it’d be easy:
 
 ```cpp
-list<Widget*>::iterator i = find_if(widgetPtrs.begin(), widgetPtrs.end(),
-                                isInteresting);
+list<Widget*>::iterator i
+    = find_if(widgetPtrs.begin(), widgetPtrs.end(), isInteresting);
 
 if (i != widgetPtrs.end()) {
-  ...                                          // process the first
-}                                              // ptr to an interesting
-                                               // Widget
+  ...  // process the first
+}  // ptr to an interesting
+// Widget
 ```
 
 If I’d like to find the first pointer to a `Widget` that is <em>not</em> interesting, however, the obvious approach fails to compile:
 
 ```cpp
-list<Widget*>::iterator i =
-  find_if(widgetPtrs.begin(), widgetPtrs.end(),
-         not1(isInteresting));                    // error! won't compile
+list<Widget*>::iterator i
+    = find_if(widgetPtrs.begin(),
+              widgetPtrs.end(),
+              not1(isInteresting));  // error! won't compile
 ```
 
 Instead, I must apply `ptr_fun` to `isInteresting` before applying `not1`:
 
 ```cpp
-list<Widget*>::iterator i =
-  find_if(widgetPtrs.begin(), widgetPtrs.end(),
-         not1(ptr_fun(isInteresting)));            // fine
+list<Widget*>::iterator i = find_if(widgetPtrs.begin(),
+                                    widgetPtrs.end(),
+                                    not1(ptr_fun(isInteresting)));  // fine
 
 if (i != widgetPtrs.end()) {
-  ...                                              // process the first ptr
-}                                                  // to a dull Widget
+  ...  // process the first ptr
+}  // to a dull Widget
 ```
 
 That leads to some questions. <em>Why</em> do I have to apply `ptr_fun` to `isInteresting` before applying `not1`? What does `ptr_fun` do for me, and how does it make the above work?
@@ -53,8 +54,8 @@ Well, sort of. `unary_function` and `binary_function` are templates, so you can�
 Here are a couple of examples:
 
 ```cpp
-template<typename T>
-class MeetsThreshold: public std::unary_function<Widget, bool> {
+template <typename T>
+class MeetsThreshold : public std::unary_function<Widget, bool> {
 private:
   const T threshold;
 
@@ -64,14 +65,10 @@ public:
   bool operator()(const Widget&) const;
 
   ...
-
 };
 
-struct WidgetNameCompare:
-  public std::binary_function<Widget, Widget, bool> {
-
+struct WidgetNameCompare : public std::binary_function<Widget, Widget, bool> {
   bool operator()(const Widget& lhs, const Widget& rhs) const;
-
 };
 ```
 
@@ -82,11 +79,8 @@ You may have noticed that `MeetsThreshold` is a class, while `WidgetNameCompare`
 Look again at `WidgetNameCompare`:
 
 ```cpp
-struct WidgetNameCompare:
-  public std::binary_function<Widget, Widget, bool> {
-
+struct WidgetNameCompare : public std::binary_function<Widget, Widget, bool> {
   bool operator()(const Widget& lhs, const Widget& rhs) const;
-
 };
 ```
 
@@ -95,11 +89,9 @@ Even though `operator()`’s arguments are of type `const Widget&`, the type pas
 The rules change when `operator()` takes pointer parameters. Here’s a struct analogous to `WidgetNameCompare`, but this one works with `Widget*` pointers:
 
 ```cpp
-struct PtrWidgetNameCompare:
-  public std::binary_function<const Widget*, const Widget*, bool> {
-
+struct PtrWidgetNameCompare
+    : public std::binary_function<const Widget*, const Widget*, bool> {
   bool operator()(const Widget* lhs, const Widget* rhs) const;
-
 };
 ```
 
@@ -112,17 +104,19 @@ list<Widget> widgets;
 
 ...
 
-list<Widget>::reverse_iterator i1 =               // find the last widget
-  find_if(widgets.rbegin(), widgets.rend(),       // that fails to meet the
-         not1(MeetsThreshold<int>(10)));          // threshold of 10
-                                                  // (whatever that means)
+list<Widget>::reverse_iterator i1 =  // find the last widget
+    find_if(widgets.rbegin(),
+            widgets.rend(),                  // that fails to meet the
+            not1(MeetsThreshold<int>(10)));  // threshold of 10
+                                             // (whatever that means)
 
-Widget w( constructor arguments );
+Widget w(constructor arguments);
 
-list<Widget>::iterator i2 =                       // find the first widget
-  find_if( widgets.begin(), widgets.end(),        // that precedes w in the
-         bind2nd(WidgetNameCompare(), w));        // sort order defined by
-                                                  // WidgetNameCompare
+list<Widget>::iterator i2 =  // find the first widget
+    find_if(widgets.begin(),
+            widgets.end(),                     // that precedes w in the
+            bind2nd(WidgetNameCompare(), w));  // sort order defined by
+                                               // WidgetNameCompare
 ```
 
 Had we failed to have our functor classes inherit from `unary_function` or `binary_function`, neither of these examples would compile, because `not1` and `bind2nd` both work only with adaptable function objects.

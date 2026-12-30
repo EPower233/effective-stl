@@ -22,11 +22,12 @@ if (c.empty()) ...
 list<int> list1;
 list<int> list2;
 ...
-list1.splice(                                     // 把list2 中从第一个含 5 的节点
-    list1.end(), list2,                           // 到最后一个含 10 的所有节点
-    find(list2.begin(), list2.end(), 5),          // 移动到list1 的末尾。
+list1.splice(  // 把list2 中从第一个含 5 的节点
+    list1.end(),
+    list2,                                // 到最后一个含 10 的所有节点
+    find(list2.begin(), list2.end(), 5),  // 移动到list1 的末尾。
     find(list2.rbegin(), list2.rend(), 10).base()
-                                                  // 关于base()调用的信息，见第28条
+    // 关于base()调用的信息，见第28条
 );
 ```
 

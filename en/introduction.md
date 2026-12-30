@@ -101,15 +101,19 @@ but I prefer to save us both the noise.
 When I declare a formal type parameter for a template, I use `typename` instead of `class`. That is, instead of writing this,
 
 ```cpp
-template<class T>
-class Widget { ... };
+template <class T>
+class Widget {
+  ...
+};
 ```
 
 I write this:
 
 ```cpp
-template<typename T>
-class Widget { ... };
+template <typename T>
+class Widget {
+  ...
+};
 ```
 
 In this context, `class` and `typename` mean exactly the same thing, but I find that `typename` more clearly expresses what I usually want to say: that <em>any</em> type will do; `T` need not be a class. If you prefer to use `class` to declare type parameters, go right ahead. Whether to use `typename` or `class` in this context is purely a matter of style.
@@ -117,9 +121,8 @@ In this context, `class` and `typename` mean exactly the same thing, but I find 
 It is not a matter of style in a different context. To avoid potential parsing ambiguities (the details of which I’ll spare you), you are required to use `typename` to precede type names that are dependent on formal type parameters. Such types are known as <em>dependent types</em>, and an example will help clarify what I’m talking about. Suppose you’d like to write a template for a function that, given an STL container, returns whether the last element in the container is greater than the first element. Here’s one way to do it:
 
 ```cpp
-template<typename C>
-bool lastGreaterThanFirst(const C& container)
-{
+template <typename C>
+bool lastGreaterThanFirst(const C& container) {
   if (container.empty()) return false;
 
   typename C::const_iterator begin(container.begin());
@@ -144,7 +147,9 @@ I also use color for chapter numbers, but such use is purely gratuitous. This be
 Two of my favorite parameter names are `lhs` and `rhs`. They stand for “left-hand side” and “right-hand side,” respectively, and I find them especially useful when declaring operators. Here’s an example from [Item 19](./item-19.md):
 
 ```cpp
-class Widget { ... };
+class Widget {
+  ...
+};
 
 bool operator==(const Widget& lhs, const Widget& rhs);
 ```
@@ -152,7 +157,7 @@ bool operator==(const Widget& lhs, const Widget& rhs);
 When this function is called in a context like this,
 
 ```cpp
-if (x == y) ...                        // assume x and y are Widgets
+if (x == y) ...  // assume x and y are Widgets
 ```
 
 `x`, which is on the left-hand side of the “`==`”, is known as `lhs` inside `operator==`, and `y` is known as `rhs`.

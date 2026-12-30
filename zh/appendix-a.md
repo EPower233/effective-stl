@@ -38,12 +38,11 @@ std::lexicographical_compare(x.begin(), x.end(), y.begin(), y.end()).
 为了实现忽略大小写的字符比较操作，一般的思路是先把两个字符都转换成大写字符，然后再比较这两个大写字符。下面的C++函数对象实现了这种思路，它使用了标准C库中的一个知名函数toupper：
 
 ```cpp
-struct lt_nocase
-    : public std::binary_function<char, char, bool> {
-    bool operator()(char x, char y) const {
-        return std::toupper(static_cast<unsigned char>(x)) <
-               std::toupper(static_cast<unsigned char>(y));
-    }
+struct lt_nocase : public std::binary_function<char, char, bool> {
+  bool operator()(char x, char y) const {
+    return std::toupper(static_cast<unsigned char>(x))
+           < std::toupper(static_cast<unsigned char>(y));
+  }
 };
 ```
 
@@ -52,14 +51,14 @@ struct lt_nocase
 通过下面的例子，你就可以看到问题所在了：
 
 ```cpp
-int main()
-{
-    const char* s1 = "GEW\334RZTRAMINER";
-    const char* s2 = "gew\374rztraminer";
-    printf("s1 = %s, s2 = %s\n", s1, s2);
-    printf("s1 < s2: %s\n",
-           std::lexicographical_compare(s1, s1+14, s2, s2+14, lt_nocase())
-           ? "true" : "false");
+int main() {
+  const char* s1 = "GEW\334RZTRAMINER";
+  const char* s2 = "gew\374rztraminer";
+  printf("s1 = %s, s2 = %s\n", s1, s2);
+  printf("s1 < s2: %s\n",
+         std::lexicographical_compare(s1, s1 + 14, s2, s2 + 14, lt_nocase())
+             ? "true"
+             : "false");
 }
 ```
 
@@ -124,8 +123,8 @@ std::locale L("de");
 C++中的地域被划分成多个平面（facet），每个平面对应于国际化过程中的某一个方面，函数`std::use_facet`可以从一个地域对象中提取出一个特定的平面[^2]。ctype平面处理字符的类别，包括大小写转换情况。所以，如果c1和c2都是`char`类型的对象，那么下面的代码片断将按照适合于地域L的方式对c1和c2进行忽略大小写的比较：
 
 ```cpp
-const std::ctype<char>& ct = std::use_facet<std::ctype<char> >(L);
-bool result = ct.toupper(c1) < ct.toupper(c2);
+const std::ctype<char>& ct     = std::use_facet<std::ctype<char> >(L);
+bool                    result = ct.toupper(c1) < ct.toupper(c2);
 ```
 
 下面是一种特殊的缩写方式：
@@ -157,24 +156,25 @@ std::use_facet<std::ctype<char> >(L).toupper(c)
 利用ctype，你可以通过忽略大小写的字符比较操作，来实现忽略大小写的字符串比较操作，这是非常直接的。这样的实现方式并不是最优的，但是至少这样做是正确的。从本质上来讲，这种技术等同于以前所用的技术：使用`lexicographical_compare`来比较两个字符串，通过将两个字符都转换为大写的方式来比较它们的先后顺序。但这一次，我们小心翼翼地使用了一个地域对象，而不是一个全局变量。（不过，先将两个字符都转换为大写再进行比较所得到的结果，可能与先将两个字符都转换为小写再进行比较所得到的结果不一致：因为这两个操作并不是可逆的。例如，在法语中，大写字符常常省略重音号，这是一种语言习惯。于是，在French这个地域中，toupper可能是一个有损转换，这在法语环境中是合理的，'é'和'e'可能被转换到同一个字母'E'。因此，在这样的地域中，如果使用toupper来实现忽略大小写的比较操作，则会得出这样的结论：'é'和'E'是等价的字符；而如果使用tolower来实现忽略大小写的比较操作，则认为这两个字符是不等价的。到底哪一个是正确的呢？可能是前者，但是这要取决于你所用的语言，取决于该语言的习惯，取决于你的应用。）
 
 ```cpp
-struct lt_str_1
-    : public std::binary_function<std::string, std::string, bool> {
-    struct lt_char {
-        const std::ctype<char>& ct;
-        lt_char(const std::ctype<char>& c) : ct(c) { }
-        bool operator()(char x, char y) const {
-            return ct.toupper(x) < ct.toupper(y);
-        }
-    };
-    std::locale loc;
+struct lt_str_1 : public std::binary_function<std::string, std::string, bool> {
+  struct lt_char {
     const std::ctype<char>& ct;
-    lt_str_1(const std::locale& L = std::locale::classic())
-        : loc(L), ct(std::use_facet<std::ctype<char> >(loc)) { }
-    bool operator()(const std::string& x, const std::string& y) const {
-        return std::lexicographical_compare(x.begin(), x.end(),
-                                            y.begin(), y.end(),
-                                            lt_char(ct));
+    lt_char(const std::ctype<char>& c) : ct(c) {}
+    bool operator()(char x, char y) const {
+      return ct.toupper(x) < ct.toupper(y);
     }
+  };
+  std::locale             loc;
+  const std::ctype<char>& ct;
+  lt_str_1(const std::locale& L = std::locale::classic())
+      : loc(L), ct(std::use_facet<std::ctype<char> >(loc)) {}
+  bool operator()(const std::string& x, const std::string& y) const {
+    return std::lexicographical_compare(x.begin(),
+                                        x.end(),
+                                        y.begin(),
+                                        y.end(),
+                                        lt_char(ct));
+  }
 };
 ```
 
@@ -191,27 +191,27 @@ const char* ctype<char>::toupper(char* f, char* l) const
 另一种解决方案是，为每一个字符做一次大小写转换，并且将结果缓存起来。这并不是一个完全通用的方案——比如，当你正在使用32位的UCS-4字符的时候，这种方案是完全不可行的。但如果你正在使用的是`char`（在大多数机器上是8位），那么在比较函数对象的内部维护一份256字节的大小写转换信息，这样做也没有什么不合理的。
 
 ```cpp
-struct lt_str_2 :
-    public std::binary_function<std::string, std::string, bool> {
-    struct lt_char {
-        const char* tab;
-        lt_char(const char* t) : tab(t) { }
-        bool operator()(char x, char y) const {
-            return tab[x - CHAR_MIN] < tab[y - CHAR_MIN];
-        }
-    };
-    char tab[CHAR_MAX - CHAR_MIN + 1];
-    lt_str_2(const std::locale& L = std::locale::classic()) {
-        const std::ctype<char>& ct = std::use_facet<std::ctype<char> >(L);
-        for (int i = CHAR_MIN; i <= CHAR_MAX; ++i)
-            tab[i - CHAR_MIN] = (char)i;
-        ct.toupper(tab, tab + (CHAR_MAX - CHAR_MIN + 1));
+struct lt_str_2 : public std::binary_function<std::string, std::string, bool> {
+  struct lt_char {
+    const char* tab;
+    lt_char(const char* t) : tab(t) {}
+    bool operator()(char x, char y) const {
+      return tab[x - CHAR_MIN] < tab[y - CHAR_MIN];
     }
-    bool operator()(const std::string& x, const std::string& y) const {
-        return std::lexicographical_compare(x.begin(), x.end(),
-                                            y.begin(), y.end(),
-                                            lt_char(tab));
-    }
+  };
+  char tab[CHAR_MAX - CHAR_MIN + 1];
+  lt_str_2(const std::locale& L = std::locale::classic()) {
+    const std::ctype<char>& ct = std::use_facet<std::ctype<char> >(L);
+    for (int i = CHAR_MIN; i <= CHAR_MAX; ++i) tab[i - CHAR_MIN] = (char)i;
+    ct.toupper(tab, tab + (CHAR_MAX - CHAR_MIN + 1));
+  }
+  bool operator()(const std::string& x, const std::string& y) const {
+    return std::lexicographical_compare(x.begin(),
+                                        x.end(),
+                                        y.begin(),
+                                        y.end(),
+                                        lt_char(tab));
+  }
 };
 ```
 

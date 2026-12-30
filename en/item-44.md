@@ -5,14 +5,16 @@ Some containers have member functions with the same names as STL algorithms. The
 We’ll begin with an examination of the associative containers. Suppose you have a `set<int>` holding a million values and you’d like to find the first occurrence of the value 727, if there is one. Here are the two most obvious ways to perform the search:
 
 ```cpp
-set<int> s;                                                // create set, put
-...                                                        // 1,000,000 values
-                                                           // into it
+set<int> s;  // create set, put
+...          // 1,000,000 values
+             // into it
 
-set<int>::iterator i = s.find(727);                        // use find member
-if (i != s.end()) ...                                      // function
+set<int>::iterator i = s.find(727);  // use find member
+if (i != s.end())
+  ...  // function
 
-set<int>::iterator i = find(s.begin(), s.end(), 727);      // use find algorithm
+      set<int>::iterator i
+      = find(s.begin(), s.end(), 727);  // use find algorithm
 if (i != s.end()) ...
 ```
 

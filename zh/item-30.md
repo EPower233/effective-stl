@@ -5,14 +5,15 @@
 当程序员希望向容器中添加新的对象，却未能选用正确的方法来表达他们的愿望的时候，问题就来了。这里有一个非常常见的例子：
 
 ```cpp
-int transmogrify(int x);                // 该函数根据x生成一个新的值
+int transmogrify(int x);  // 该函数根据x生成一个新的值
 
 vector<int> values;
-...                                     // 在values中存入一些值
-vector<int> results;                    // 将transmogrify作用在values
-transform(values.begin(), values.end(), // 的每个对象上，并把返回值追加在
-          results.end(),                // results的末尾。
-          transmogrify);                // 这段代码有一个错误！
+...                   // 在values中存入一些值
+vector<int> results;  // 将transmogrify作用在values
+transform(values.begin(),
+          values.end(),   // 的每个对象上，并把返回值追加在
+          results.end(),  // results的末尾。
+          transmogrify);  // 这段代码有一个错误！
 ```
 
 在这个例子中，`transform`的任务是，对values的每个元素调用transmogrify，并且将结果写到从results.`end()`开始的目标区间中。与其他使用目标区间的算法类似，`transform`通过赋值操作将结果写到目标区间中。于是，`transform`首先以values\[0\]为参数调用transmogrify，并将结果赋给\*result.`end()`。然后，再以values\[1\]为参数调用transmogrify，并将结果赋给\*(results.`end()`+1)。这可能会引起灾难性的后果！因为在\*results.`end()`中并没有对象，\*(results.`end()`+1）就更没有对象了。这种`transform`调用是错误的，因为它导致了对无效对象的赋值操作。（[第50条](item-50.md)将会解释调试版本的STL实现是如何在运行时检测到这种问题的。）
@@ -20,9 +21,10 @@ transform(values.begin(), values.end(), // 的每个对象上，并把返回值�
 犯这种错误的程序员总是希望它们所调用的算法的结果会被插入到目标容器中。如果这正是你所希望的，那么你必须向STL明确表达你的意图。STL只是个类库而已，它可不是你肚子里的蛔虫。在上面的例子中，如果你希望告诉STL“请将`transform`的结果添加到results容器的末尾”，那么你就需要通过调用`back_inserter`生成一个迭代器来指定目标区间的起始位置：
 
 ```cpp
-vector<int> results;                    // 将transmogrify作用在values
-transform(values.begin(), values.end(), // 的每个对象上，并将返回值插入到
-          back_inserter(results),       // results的末尾
+vector<int> results;  // 将transmogrify作用在values
+transform(values.begin(),
+          values.end(),            // 的每个对象上，并将返回值插入到
+          back_inserter(results),  // results的末尾
           transmogrify);
 ```
 

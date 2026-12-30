@@ -45,9 +45,7 @@ for (int i = 1; i <= 1000; ++i) v.push_back(i);
 ```cpp
 string s;
 ...
-if (s.size() < s.capacity()) {
-    s.push_back('x');
-}
+if (s.size() < s.capacity()) { s.push_back('x'); }
 ```
 
 对`push_back`的调用不会使`string`中的迭代器、指针和引用无效，因为`string`的容量肯定大于它的大小。如果这里的操作不是`push_back`，而是在`string`的任意位置上做一个`insert`操作，那么我们仍能保证在插入过程中不会发生重新分配，但是按照一般性的规则“`string`的插入操作总是伴随着迭代器失效”，则从插入点到`string`末尾的所有迭代器／指针／引用都将失效。

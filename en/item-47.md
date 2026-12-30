@@ -4,16 +4,16 @@ Suppose you have a `vector<int>`, and you’d like to get rid of all the element
 
 ```cpp
 vector<int> v;
-int x, y;
+int         x, y;
 
 ...
 
 v.erase(
-  remove_if(find_if(v.rbegin(), v.rend(),
-                    bind2nd(greater_equal<int>(), y)).base(),
-             v.end(),
-             bind2nd(less<int>(), x)),
-  v.end());
+    remove_if(
+        find_if(v.rbegin(), v.rend(), bind2nd(greater_equal<int>(), y)).base(),
+        v.end(),
+        bind2nd(less<int>(), x)),
+    v.end());
 ```
 
 One statement, and the job is done. Clear and straightforward. No problem. Right?
@@ -39,8 +39,8 @@ typedef vector<int>::iterator VecIntIter;
 // occurrence of a value greater than or equal to y.  If there is no such
 // value, initialize rangeBegin to v.begin().  If the last occurrence of the
 // value is the last element in v, initialize rangeBegin to v.end().
-VecIntIter rangeBegin = find_if(v.rbegin(), v.rend(),
-                               bind2nd(greater_equal<int>(), y)).base();
+VecIntIter rangeBegin
+    = find_if(v.rbegin(), v.rend(), bind2nd(greater_equal<int>(), y)).base();
 
 // from rangeBegin to v.end(), erase everything with a value less than x
 v.erase(remove_if(rangeBegin, v.end(), bind2nd(less<int>(), x)), v.end());

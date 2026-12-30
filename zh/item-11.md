@@ -6,7 +6,7 @@
 
 ```cpp
 void* mallocShared(size_t bytesNeeded);
-void freeShared(void* ptr);
+void  freeShared(void* ptr);
 ```
 
 而你想把STL容器的内容放到这块共享内存中去。没问题：
@@ -45,14 +45,14 @@ typedef
 紧接在v的定义后面的注释文字很重要。v在使用SharedMemoryAllocator，所以，v所分配的用来容纳其元素的内存将来自共享内存。而v自己——包括它所有的数据成员——几乎肯定不会位于共享内存中。v只是普通的基于栈（`stack`）的对象，所以，像所有基于栈的对象一样，它将会被运行时系统放在任意可能的位置上。这个位置几乎肯定不是共享内存。为了把v的内容和v自身都放到共享内存中，你得这样做：
 
 ```cpp
-void *pVectorMemory =                        // 为SharedDoubleVec对象分配
-    mallocShared(sizeof(SharedDoubleVec));   // 足够的内存
-SharedDoubleVec *pv =                        // 使用“placement new”在内存
-    new (pVectorMemory) SharedDoubleVec;     // 中创建一个SharedDoubleVec
-                                             // 对象；见下文
-...                                          // 使用对象（通过pv）
-pv->~SharedDoubleVec();                      // 析构共享内存中的对象
-freeShared(pVectorMemory);                   // 释放最初分配的那一块共享内存
+void* pVectorMemory =                       // 为SharedDoubleVec对象分配
+    mallocShared(sizeof(SharedDoubleVec));  // 足够的内存
+SharedDoubleVec* pv =                       // 使用“placement new”在内存
+    new (pVectorMemory) SharedDoubleVec;    // 中创建一个SharedDoubleVec
+                                            // 对象；见下文
+...                                         // 使用对象（通过pv）
+pv->~SharedDoubleVec();                     // 析构共享内存中的对象
+freeShared(pVectorMemory);                  // 释放最初分配的那一块共享内存
 ```
 
 但愿上面的注释能解释清楚这是如何工作的。大致是这样：先获取一块共享内存，然后在其中构造一个将共享内存作为自己内部内存使用的`vector`。当用完了该`vector`之后，调用它的析构函数，然后释放它所占用的内存。这段代码并不复杂，但它比前面的仅声明一个局部变量的做法要复杂一些。除非你确实需要一个位于共享内存中的容器（而不是仅把它的元素放到共享内存中），否则，我的建议是避免这种手工的“分配／构造／析构／释放”（allocate/construct/destroy/deallocate）四步曲。
@@ -64,12 +64,14 @@ freeShared(pVectorMemory);                   // 释放最初分配的那一块�
 ```cpp
 class Heap1 {
 public:
-    ...
-    static void *alloc(size_t numBytes, const void *memoryBlockToBeNear);
-    static void dealloc(void *ptr);
-    ...
+  ...
+  static void* alloc(size_t numBytes, const void* memoryBlockToBeNear);
+  static void  dealloc(void* ptr);
+  ...
 };
-class Heap2 { ... };                          // 有同样的alloc/dealloc接口
+class Heap2 {
+  ...
+};  // 有同样的alloc/dealloc接口
 ```
 
 再假设你想把一些STL容器的内容放在不同的堆中。同样地，这没有任何问题。首先你编写一个分配子，它可以使用像Heap1和Heap2这样的类来完成实际的内存管理：

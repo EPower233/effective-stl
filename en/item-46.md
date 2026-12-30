@@ -15,9 +15,7 @@ sort(v.begin(), v.end(), greater<double>());
 If you’re wary of the abstraction penalty, you might decide to eschew the function object in favor of a real function, a function that’s not only real, it’s `inline`:
 
 ```cpp
-inline
-bool doubleGreater(double d1, double d2)
-{
+inline bool doubleGreater(double d1, double d2) {
   return d1 > d2;
 }
 
@@ -39,9 +37,9 @@ sort(v.begin(), v.end(), doubleGreater);
 doesn’t pass `doubleGreater` to `sort`, it passes a pointer to `doubleGreater`. When the `sort` template is instantiated, this is the declaration for the function that is generated:
 
 ```cpp
-void sort( vector<double>::iterator first,       // beginning of range
-          vector<double>::iterator last,         // end of range
-          bool (*comp)(double, double));         // comparison function
+void sort(vector<double>::iterator first,  // beginning of range
+          vector<double>::iterator last,   // end of range
+          bool (*comp)(double, double));   // comparison function
 ```
 
 Because `comp` is a pointer to a function, each time it’s used inside `sort`, compilers make an indirect function call — a call through a pointer. Most compilers won’t try to inline calls to functions that are invoked through function pointers, even if, as in this example, such functions have been declared `inline` and the optimization appears to be straightforward. Why not? Probably because compiler vendors have never felt that it was worthwhile to implement the optimization. You have to have a little sympathy for compiler vendors. They have lots of demands on their time, and they can’t do everything. Not that this should stop you from asking them for it.
@@ -55,25 +53,23 @@ set<string> s;
 
 ...
 
-transform( s.begin(), s.end(),
-           ostream_iterator<string::size_type>(cout, "\n"),
-           mem_fun_ref(&string::size));
+transform(s.begin(),
+          s.end(),
+          ostream_iterator<string::size_type>(cout, "\n"),
+          mem_fun_ref(&string::size));
 ```
 
 The cause of the problem is that this particular STL platform has a bug in its handling of `const` member functions (such as `string::size`). A workaround is to use a function object instead:
 
 ```cpp
-struct StringSize:
-  public unary_function<string, string::size_type> {       // see Item 40
+struct StringSize
+    : public unary_function<string, string::size_type> {  // see Item 40
 
-  string::size_type operator()(const string& s) const
-  {
-    return s.size();
-  }
-
+  string::size_type operator()(const string& s) const { return s.size(); }
 };
 
-transform(s.begin(), s.end(),
+transform(s.begin(),
+          s.end(),
           ostream_iterator<string::size_type>(cout, "\n"),
           StringSize());
 ```
@@ -83,23 +79,26 @@ There are other workarounds for this problem, but this one does more than just c
 Another reason to prefer function objects to functions is that they can help you avoid subtle language pitfalls. Occasionally, source code that looks reasonable is rejected by compilers for legitimate, but obscure, reasons. There are situations, for example, when the name of an instantiation of a function template is not equivalent to the name of a function. Here’s one such situation:
 
 ```cpp
-template<typename FPType>                                     // return the average
-FPType average(FPType val1, FPType val2)                      // of 2 floating point
-{                                                             // numbers
+template <typename FPType>                // return the average
+FPType average(FPType val1, FPType val2)  // of 2 floating point
+{                                         // numbers
   return (val1 + val2) / 2;
 }
 
-template<typename InputIter1,
+template <typename InputIter1,
           typename InputIter2>
-void writeAverages( InputIter1 begin1,                        // write the pairwise
-                    InputIter1 end1,                          // averages of 2
-                    InputIter2 begin2,                        // sequences to a
-                    ostream& s)                               // stream
+void writeAverages(InputIter1 begin1,  // write the pairwise
+                   InputIter1 end1,    // averages of 2
+                   InputIter2 begin2,  // sequences to a
+                   ostream&   s)       // stream
 {
   transform(
-    begin1, end1, begin2,
-    ostream_iterator<typename iterator_traits<InputIter1>::value_type>(s, "\n"),
-    average<typename iterator_traits<InputIter1>::value_type> // error?
+      begin1,
+      end1,
+      begin2,
+      ostream_iterator<typename iterator_traits<InputIter1>::value_type>(s,
+                                                                         "\n"),
+      average<typename iterator_traits<InputIter1>::value_type>  // error?
   );
 }
 ```
@@ -107,26 +106,27 @@ void writeAverages( InputIter1 begin1,                        // write the pairw
 Many compilers accept this code, but the C++ Standard appears to forbid it.† The reasoning is that there could, in theory, be another function template named `average` that takes a single type parameter. If there were, the expression `average<typename iterator_traits<InputIter1>:: value_type>` would be ambiguous, because it would not be clear which template to instantiate. In this particular example, no ambiguity is present, but some compilers reject the code anyway, and they are allowed to do that. No matter. The solution to the problem is to fall back on a function object:
 
 ```cpp
-template<typename FPType>
-struct Average:
-  public binary_function<FPType, FPType, FPType> {      // see Item 40
+template <typename FPType>
+struct Average
+    : public binary_function<FPType, FPType, FPType> {  // see Item 40
 
-  FPType operator()(FPType val1, FPType val2) const
-  {
+  FPType operator()(FPType val1, FPType val2) const {
     return average(val1, val2);
   }
-
 };
 
-template<typename InputIter1, typename InputIter2>
-void writeAverages(InputIter1 begin1, InputIter1 end1,
-                   InputIter2 begin2, ostream& s)
-{
+template <typename InputIter1, typename InputIter2>
+void writeAverages(InputIter1 begin1,
+                   InputIter1 end1,
+                   InputIter2 begin2,
+                   ostream&   s) {
   transform(
-    begin1, end1, begin2,
-    ostream_iterator<typename iterator_traits<InputIter1>::value_type>(s, "\n"),
-    Average<typename iterator_traits<InputIter1>::value_type>()
-  );
+      begin1,
+      end1,
+      begin2,
+      ostream_iterator<typename iterator_traits<InputIter1>::value_type>(s,
+                                                                         "\n"),
+      Average<typename iterator_traits<InputIter1>::value_type>());
 }
 ```
 

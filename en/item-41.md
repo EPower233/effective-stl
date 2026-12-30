@@ -7,34 +7,34 @@ Calm yourself. The names are less than inspired, but `ptr_fun`, `mem_fun`, and `
 If I have a function `f` and an object `x`, I wish to invoke `f` on `x`, and I’m outside `x`’s member functions, C++ gives me three different syntaxes for making the call:
 
 ```cpp
-f(x);                                // Syntax #1: When f is a
-                                     // non-member function
+f(x);  // Syntax #1: When f is a
+       // non-member function
 
-x.f();                               // Syntax #2: When f is a member
-                                     // function and x is an object or
-                                     // a reference to an object
+x.f();  // Syntax #2: When f is a member
+        // function and x is an object or
+        // a reference to an object
 
-p->f();                              // Syntax #3: When f is a member
-                                     // function and p is a pointer to x
+p->f();  // Syntax #3: When f is a member
+         // function and p is a pointer to x
 ```
 
 Now, suppose I have a function that can test `Widget`s,
 
 ```cpp
-void test(Widget& w);               // test w and mark it as "failed" if
-                                    // it doesn't pass the test
+void test(Widget& w);  // test w and mark it as "failed" if
+                       // it doesn't pass the test
 ```
 
 and I have a container of `Widget`s:
 
 ```cpp
-vector<Widget> vw;                // vw holds widgets
+vector<Widget> vw;  // vw holds widgets
 ```
 
 To test every `Widget` in `vw`, I can use `for_each` in the obvious manner:
 
 ```cpp
-for_each(vw.begin(), vw.end(), test);   // Call #1 (compiles)
+for_each(vw.begin(), vw.end(), test);  // Call #1 (compiles)
 ```
 
 But imagine that `test` is a member function of `Widget` instead of a non-member function, i.e., that `Widget` supports self-testing:
@@ -43,8 +43,8 @@ But imagine that `test` is a member function of `Widget` instead of a non-member
 class Widget {
 public:
   ...
-  void test();                       // perform a self-test; mark *this
-  ...                                // as "failed" if it doesn't pass
+  void test();  // perform a self-test; mark *this
+  ...           // as "failed" if it doesn't pass
 };
 ```
 
@@ -52,16 +52,17 @@ In a perfect world, I’d also be able to use `for_each` to invoke `Widget::test
 
 ```cpp
 for_each(vw.begin(), vw.end(),
-         &Widget::test);             // Call #2 (won't compile)
+         &Widget::test);  // Call #2 (won't compile)
 ```
 
 In fact, if the world were really perfect, I’d be able to use `for_each` to invoke `Widget::test` on a container of `Widget*` pointers, too:
 
 ```cpp
-list<Widget*> lpw;                    // lpw holds pointers to widgets
+list<Widget*> lpw;  // lpw holds pointers to widgets
 
-for_each( lpw.begin(), lpw.end(),
-          &Widget::test);             // Call #3 (also won't compile)
+for_each(lpw.begin(),
+         lpw.end(),
+         &Widget::test);  // Call #3 (also won't compile)
 ```
 
 But think of what would have to happen in this perfect world. Inside the `for_each` function in Call &#35;1, we’d be calling a non-member function with an object, so we’d have to use Syntax &#35;1. Inside the `for_each` function in Call &#35;2, we’d have to use Syntax &#35;2, because we’d have an object and a member function. And inside the `for_each` function in Call &#35;3, we’d need to use Syntax &#35;3, because we’d be dealing with a member function and a pointer to an object. We’d therefore need three different versions of `for_each`, and how perfect would that world be?
@@ -69,9 +70,8 @@ But think of what would have to happen in this perfect world. Inside the `for_ea
 In the world we do have, we possess only one version of `for_each`. It’s not hard to envision an implementation:
 
 ```cpp
-template<typename InputIterator, typename Function>
-Function for_each(InputIterator begin, InputIterator end, Function f)
-{
+template <typename InputIterator, typename Function>
+Function for_each(InputIterator begin, InputIterator end, Function f) {
   while (begin != end) f(*begin++);
 }
 ```
@@ -83,22 +83,23 @@ Perhaps it’s now clear why `mem_fun` and `mem_fun_ref` exist. They arrange for
 The way `mem_fun` and `mem_fun_ref` do this is simple, though it’s a little clearer if you take a look at a declaration for one of these functions. They’re really function templates, and several variants of the `mem_fun` and `mem_fun_ref` templates exist, corresponding to different numbers of parameters and the `const`ness (or lack thereof) of the member functions they adapt. Seeing one declaration is enough to understand how things are put together:
 
 ```cpp
-template<typename R, typename C>      // declaration for mem_fun for
-mem_fun_t<R,C>                        // non-const member functions
-mem_fun(R (C::*pmf)());               // taking no parameters. C is the
-                                      // class, R is the return type of the
-                                      // pointed-to member function
+template <typename R, typename C>  // declaration for mem_fun for
+mem_fun_t<R, C>                    // non-const member functions
+    mem_fun(R (C::*pmf)());        // taking no parameters. C is the
+                                   // class, R is the return type of the
+                                   // pointed-to member function
 ```
 
 `mem_fun` takes a pointer to a member function, `pmf`, and returns an object of type `mem_fun_t`. This is a functor class that holds the member function pointer and offers an `operator()` that invokes the pointed-to member function on the object passed to `operator()`. For example, in this code,
 
 ```cpp
-list<Widget*> lpw;                      // same as above
+list<Widget*> lpw;  // same as above
 
 ...
 
-for_each(lpw.begin(), lpw.end(),
-         mem_fun(&Widget::test));       // this will now compile
+for_each(lpw.begin(),
+         lpw.end(),
+         mem_fun(&Widget::test));  // this will now compile
 ```
 
 `for_each` receives an object of type `mem_fun_t` holding a pointer to `Widget::test`. For each `Widget*` pointer in `lpw`, `for_each` “calls” the `mem_fun_t` object using Syntax &#35;1, and that object immediately invokes `Widget::test` on the `Widget*` pointer using Syntax &#35;3.
@@ -108,25 +109,25 @@ Overall, `mem_fun` adapts Syntax &#35;3, which is what `Widget::test` requires w
 The objects produced by `mem_fun` and `mem_fun_ref` do more than allow STL components to assume that all functions are called using a single syntax. They also provide important typedefs, just like the objects produced by `ptr_fun`. The story behind these typedefs is told in [Item 40](./item-40.md), so I won’t repeat it here. However, this puts us in a position to understand why this call compiles,
 
 ```cpp
-for_each(vw.begin(), vw.end(), test);              // as above, Call #1;
-                                                   // this compiles
+for_each(vw.begin(), vw.end(), test);  // as above, Call #1;
+                                       // this compiles
 ```
 
 while these do not:
 
 ```cpp
-for_each(vw.begin(), vw.end(), &Widget::test);      // as above, Call #2;
-                                                    // doesn't compile
+for_each(vw.begin(), vw.end(), &Widget::test);  // as above, Call #2;
+                                                // doesn't compile
 
-for_each(lpw.begin(), lpw.end(), &Widget::test);    // as above, Call #3;
-                                                    // doesn't compile
+for_each(lpw.begin(), lpw.end(), &Widget::test);  // as above, Call #3;
+                                                  // doesn't compile
 ```
 
 The first call (Call &#35;1) passes a real function, so there’s no need to adapt its calling syntax for use by `for_each`; the algorithm will inherently call it using the proper syntax. Furthermore, `for_each` makes no use of the typedefs that `ptr_fun` adds, so it’s not necessary to use `ptr_fun` when passing `test` to `for_each`. On the other hand, adding the typedefs can’t hurt anything, so this will do the same thing as the call above:
 
 ```cpp
-for_each(vw.begin(), vw.end(), ptr_fun(test));    // compiles and behaves
-                                                  // like Call #1 above
+for_each(vw.begin(), vw.end(), ptr_fun(test));  // compiles and behaves
+                                                // like Call #1 above
 ```
 
 If you get confused about when to use `ptr_fun` and when not to, consider using it every time you pass a function to an STL component. The STL won’t care, and there is no runtime penalty. About the worst that can be said is that some people reading your code might raise an eyebrow when they see an unnecessary use of `ptr_fun`. How much that bothers you depends, I suppose, on your sensitivity to raised eyebrows.

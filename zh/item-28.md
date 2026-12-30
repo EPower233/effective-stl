@@ -4,15 +4,15 @@
 
 ```cpp
 vector<int> v;
-v.reserve(5);                         // 见第14条
+v.reserve(5);  // 见第14条
 
-for (int i = 1; i <= 5; ++i) {        // 插入1到5
-    v.push_back(i);
+for (int i = 1; i <= 5; ++i) {  // 插入1到5
+  v.push_back(i);
 }
 
-vector<int>::reverse_iterator ri =    // 使ri指向3
+vector<int>::reverse_iterator ri =  // 使ri指向3
     find(v.rbegin(), v.rend(), 3);
-vector<int>::iterator i(ri.base());   // 使i与ri的基相同
+vector<int>::iterator i(ri.base());  // 使i与ri的基相同
 ```
 
 在执行了上述代码之后，该`vector`和相应迭代器的状态如下图所示：
@@ -55,9 +55,9 @@ vector<int>::iterator i(ri.base());   // 使i与ri的基相同
 
 ```cpp
 vector<int> v;
-...                                   // 同上，插入1到5
-vector<int>::reverse_iterator ri =
-    find(v.rbegin(), v.rend(), 3);    // 同上，使ri指向3
+...  // 同上，插入1到5
+vector<int>::reverse_iterator ri
+    = find(v.rbegin(), v.rend(), 3);  // 同上，使ri指向3
 v.erase(--ri.base());                 // 试图删除ri.base()前面位置上的元素；
                                       // 对于vector，往往编译通不过
 ```
@@ -67,8 +67,8 @@ v.erase(--ri.base());                 // 试图删除ri.base()前面位置上的
 C和C++都规定了从函数返回的指针不应该被修改，所以，如果在你的STL平台上`string`和`vector`的`iterator`是指针的话，那么，类似--ri.`base()`这样的表达式就无法通过编译。因此，出于通用性和可移植性的考虑，要想在一个`reverse_iterator`指定的位置上删除一个元素，你应该避免直接修改`base()`的返回值。这没有问题。既然不能对`base()`的结果做递减操作，那么只要先递增`reverse_iterator`，然后再调用`base()`函数即可！
 
 ```cpp{2}
-...                       // 同上
-v.erase((++ri).base());   // 删除ri所指的元素；这下编译没问题了！
+...                      // 同上
+v.erase((++ri).base());  // 删除ri所指的元素；这下编译没问题了！
 ```
 
 因为这种方法对于所有的标准容器都是适用的，所以，当需要删除一个由`reverse_iterator`指定的元素时，应该首选这种技术。

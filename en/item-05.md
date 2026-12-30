@@ -17,14 +17,14 @@ This quiz is designed to do two things. First, it affords me an opportunity to r
 The second reason for the quiz is to demonstrate why range member functions are superior to their single-element alternatives. A <em>range member function</em> is a member function that, like STL algorithms, uses two iterator parameters to specify a range of elements over which something should be done. Without using a range member function to solve this Item’s opening problem, you’d have to write an explicit loop, probably something like this:
 
 ```cpp
-vector<Widget> v1, v2;              // assume v1 and v2 are vectors
-                                    // of Widgets
+vector<Widget> v1, v2;  // assume v1 and v2 are vectors
+                        // of Widgets
 ...
 
 v1.clear();
 for (vector<Widget>::const_iterator ci = v2.begin() + v2.size() / 2;
-    ci != v2.end();
-    ++ci)
+     ci != v2.end();
+     ++ci)
   v1.push_back(*ci);
 ```
 
@@ -60,14 +60,14 @@ Alas, some will dismiss these arguments as matters of programming style, and dev
 For example, suppose you’d like to copy an array of `int`s into the front of a `vector`. (The data might be in an array instead of a `vector` in the first place, because the data came from a legacy C API. For a discussion of the issues that arise when mixing STL containers and C APIs, see [Item 16](./item-16.md).) Using the `vector` range `insert` function, it’s honestly trivial:
 
 ```cpp
-int data[numValues];                              // assume numValues is
-                                                  // defined elsewhere
+int data[numValues];  // assume numValues is
+                      // defined elsewhere
 vector<int> v;
 
 ...
 
-v.insert(v.begin(), data, data + numValues);      // insert the ints in data
-                                                  // into v at the front
+v.insert(v.begin(), data, data + numValues);  // insert the ints in data
+                                              // into v at the front
 ```
 
 Using iterative calls to `insert` in an explicit loop, it would probably look more or less like this:
@@ -125,8 +125,8 @@ Having droned on this long about the wonder of range member functions, it seems 
 - <strong>Range construction</strong>. All standard containers offer a constructor of this form:
 
 ```cpp
-  container::container(InputIterator begin,   // beginning of range
-                      InputIterator end);     // end of range
+container::container(InputIterator begin,  // beginning of range
+                     InputIterator end);   // end of range
 ```
 
 When the iterators passed to this constructor are `istream_iterator`s or `istreambuf_iterator`s (see [Item 29](./item-29.md)), you may encounter C++’s most astonishing parse, one that causes your compilers to interpret this construct as a function declaration instead of as the definition of a new container object. [Item 6](./item-06.md) tells you everything you need to know about that parse, including how to defeat it.
@@ -134,7 +134,7 @@ When the iterators passed to this constructor are `istream_iterator`s or `istrea
 - <strong>Range insertion</strong>. All standard sequence containers offer this form of `insert`:
 
 ```cpp
-  void container::insert(iterator position,     // where to insert the range
+void container::insert(iterator      position,  // where to insert the range
                        InputIterator begin,     // start of range to insert
                        InputIterator end);      // end of range to insert
 ```
@@ -142,7 +142,7 @@ When the iterators passed to this constructor are `istream_iterator`s or `istrea
 Associative containers use their comparison function to determine where elements go, so they offer a signature that omits the position parameter:
 
 ```cpp
-  void container::insert(InputIterator begin, InputIterator end);
+void container::insert(InputIterator begin, InputIterator end);
 ```
 
 When looking for ways to replace single-element `insert`s with range versions, don’t forget that some single-element variants camouflage themselves by adopting different function names. For example, `push_front` and `push_back` both insert single elements into containers, even though they’re not called `insert`. If you see a loop calling `push_front` or `push_back`, or if you see an algorithm such as `copy` being passed `front_inserter` or `back_inserter` as a parameter, you’ve discovered a place where a range form of `insert` is likely to be a superior strategy.
@@ -150,13 +150,13 @@ When looking for ways to replace single-element `insert`s with range versions, d
 - <strong>Range erasure</strong>. Every standard container offers a range form of `erase`, but the return types differ for sequence and associative containers. Sequence containers provide this,
 
 ```cpp
-  iterator container::erase(iterator begin, iterator end);
+iterator container::erase(iterator begin, iterator end);
 ```
 
 while associative containers offer this:
 
 ```cpp
-  void container::erase(iterator begin, iterator end);
+void container::erase(iterator begin, iterator end);
 ```
 
 Why the difference? The claim is that having the associative container version of `erase` return an iterator (to the element following the one that was erased) would incur an unacceptable performance penalty. I’m one of many who find this claim specious, but the Standard says what the Standard says, and what the Standard says is that sequence and associative container versions of `erase` have different return types.
@@ -170,7 +170,7 @@ One particularly important manifestation of range `erase` is the `erase-remove` 
 - <strong>Range assignment</strong>. As I noted at the beginning of this Item, all standard sequence containers offer a range form of `assign`:
 
 ```cpp
-  void container::assign(InputIterator begin, InputIterator end);
+void container::assign(InputIterator begin, InputIterator end);
 ```
 
 So there you have it, three solid arguments for preferring range member functions to their single-element counterparts. Range member functions are easier to write, they express your intent more clearly, and they exhibit higher performance. That’s a troika that’s hard to beat.

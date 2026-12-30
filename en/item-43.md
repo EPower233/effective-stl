@@ -20,16 +20,15 @@ list<Widget> lw;
 
 ...
 
-for (list<Widget>::iterator i = lw.begin(); i != lw.end(); ++i) {
-  i->redraw();
-}
+for (list<Widget>::iterator i = lw.begin(); i != lw.end(); ++i) { i->redraw(); }
 ```
 
 but you could also do it with the `for_each` algorithm:
 
 ```cpp
-for_each(lw.begin(), lw.end(),                  // see Item 41 for info
-         mem_fun_ref(&Widget::redraw));         // on mem_fun_ref
+for_each(lw.begin(),
+         lw.end(),                       // see Item 41 for info
+         mem_fun_ref(&Widget::redraw));  // on mem_fun_ref
 ```
 
 For many C++ programmers, writing the loop is more natural than calling the algorithm, and reading the loop is more comfortable than making sense of `mem_fun_ref` and the taking of `Widget::redraw`’s address. Yet this Item argues that the algorithm call is preferable. In fact, this Item argues that calling an algorithm is usually preferable to <em>any</em> hand-written loop. Why?
@@ -47,16 +46,15 @@ The remainder of this Item lays out the case for algorithms.
 From an efficiency perspective, algorithms can beat explicit loops in three ways, two major, one minor. The minor way involves the elimination of redundant computations. Look again at the loop we just saw:
 
 ```cpp
-for (list<Widget>::iterator i = lw.begin(); i != lw.end(); ++i) {
-  i->redraw();
-}
+for (list<Widget>::iterator i = lw.begin(); i != lw.end(); ++i) { i->redraw(); }
 ```
 
 I’ve highlighted the loop termination test to emphasize that each time around the loop, `i` will be checked against `lw.end()`. That means that each time around the loop, the function `list::end` will be invoked. But we don’t need to call `end` more than once, because we’re not modifying the list. A single call to `end` would suffice, and, if we look again at the algorithm invocation, we’ll see that that’s exactly how many times `end` is evaluated:
 
 ```cpp
-for_each(lw.begin(), lw.end(),                  // this call evaluates
-         mem_fun_ref(&Widget::redraw));         // lw.end() exactly once
+for_each(lw.begin(),
+         lw.end(),                       // this call evaluates
+         mem_fun_ref(&Widget::redraw));  // lw.end() exactly once
 ```
 
 To be fair, STL implementers understand that `begin` and `end` (and similar functions, such as `size`) are used frequently, so they’re likely to design them for maximal efficiency. They’ll almost certainly `inline` them and strive to code them so that most compilers will be able to avoid repeated computations by hoisting their results out of loops like the one above. Experience shows that implementers don’t always succeed, however, and when they don’t, the avoidance of repeated computations is enough to give the algorithm a performance edge over the hand-written loop.
@@ -72,21 +70,20 @@ If the efficiency argument for algorithms doesn’t persuade you, perhaps you’
 ```cpp
 // C API: this function takes a pointer to an array of at most arraySize
 // doubles and writes data to it. It returns the number of doubles written.
-size_t fillArray(double *pArray, size_t arraySize);
+size_t fillArray(double* pArray, size_t arraySize);
 
-double data[maxNumDoubles];                        // create local array of
-                                                   // max possible size
+double data[maxNumDoubles];  // create local array of
+                             // max possible size
 
-deque<double> d;                                   // create deque, put
-...                                                // data into it
+deque<double> d;  // create deque, put
+...               // data into it
 
-size_t numDoubles =
-  fillArray(data, maxNumDoubles);                  // get array data from API
+size_t numDoubles = fillArray(data, maxNumDoubles);  // get array data from API
 
-for (size_t i = 0; i < numDoubles; ++i) {          // for each i in data,
-  d.insert(d.begin(), data[i] + 41);               // insert data[i]+41 at the
-}                                                  // front of d; this code
-                                                   // has a bug!
+for (size_t i = 0; i < numDoubles; ++i) {  // for each i in data,
+  d.insert(d.begin(), data[i] + 41);       // insert data[i]+41 at the
+}  // front of d; this code
+// has a bug!
 ```
 
 This works, as long as you’re happy with a result where the newly inserted elements are in the reverse order of the corresponding elements in `data`. Because each insertion location is `d.begin()`, the last element inserted will go at the front of the deque!
@@ -97,11 +94,11 @@ If that’s not what you wanted (and admit it, it’s not), you might think to f
 deque<double>::iterator insertLocation = d.begin();  // remember d's
                                                      // begin iterator
 
-for (size_t i = 0; i < numDoubles; ++i) {            // insert data[i]+41
-  d.insert(insertLocation++, data[i] + 41);          // at insertLocation, then
-}                                                    // increment
-                                                     // insertLocation; this
-                                                     // code is also buggy!
+for (size_t i = 0; i < numDoubles; ++i) {    // insert data[i]+41
+  d.insert(insertLocation++, data[i] + 41);  // at insertLocation, then
+}  // increment
+// insertLocation; this
+// code is also buggy!
 ```
 
 This looks like a double win, because it not only increments the iterator specifying the insertion position, it also eliminates the need to call `begin` each time around the loop; that eliminates the minor efficiency hit we discussed earlier. Alas, this approach runs into a different problem: it yields undefined results. Each time `deque::insert` is called, it invalidates all iterators into the `deque`, and that includes `insertLocation`. After the first call to `insert`, `insertLocation` is invalidated, and subsequent loop iterations are allowed to head straight to looneyland.
@@ -109,22 +106,22 @@ This looks like a double win, because it not only increments the iterator specif
 Once you puzzle this out (possibly with the aid of STLport’s debug mode, which is described in [Item 50](./item-50.md)), you might come up with the following:
 
 ```cpp
-deque<double>::iterator insertLocation =
-  d.begin();                                       // as before
+deque<double>::iterator insertLocation = d.begin();  // as before
 
-for (size_t i = 0; i < numDoubles; ++i) {          // update insertLocation
-  insertLocation =                                 // each time insert is
-    d.insert(insertLocation, data[i] + 41);        // called to keep the
-  ++insertLocation;                                // iterator valid, then
-}                                                  // increment it
+for (size_t i = 0; i < numDoubles; ++i) {      // update insertLocation
+  insertLocation =                             // each time insert is
+      d.insert(insertLocation, data[i] + 41);  // called to keep the
+  ++insertLocation;                            // iterator valid, then
+}  // increment it
 ```
 
 This code finally does what you want, but think about how much work it took to get here! Compare that to the following call to `transform`:
 
 ```cpp
-transform(data, data + numDoubles,              // copy all elements
-          inserter(d, d.begin()),               // from data to the front
-          bind2nd(plus<double>(), 41));         // of d, adding 41 to each
+transform(data,
+          data + numDoubles,             // copy all elements
+          inserter(d, d.begin()),        // from data to the front
+          bind2nd(plus<double>(), 41));  // of d, adding 41 to each
 ```
 
 The “`bind2nd(plus<double>(), 41)`” might take you a couple of minutes to get right (especially if you don’t use STL’s binders very often), but the only iterator-related worries you have are specifying the beginning and end of the source range (which was never a problem) and being sure to use `inserter` as the beginning of the destination range (see [Item 30](./item-30.md)). In practice, figuring out the correct initial iterators for source and destination ranges is usually easy, or at least a lot easier than making sure the body of a loop doesn’t inadvertently invalidate an iterator you need to keep using.
@@ -147,26 +144,27 @@ Algorithm names are more meaningful than bare loops, it’s true, but specifying
 
 ```cpp
 vector<int> v;
-int x, y;
+int         x, y;
 ...
 
-vector<int>::iterator i = v.begin();      // iterate from v.begin() until an
-for( ; i != v.end(); ++i) {               // appropriate value is found or
-  if (*i > x && *i < y) break;            // v.end() is reached
+vector<int>::iterator i = v.begin();  // iterate from v.begin() until an
+for (; i != v.end(); ++i) {           // appropriate value is found or
+  if (*i > x && *i < y) break;        // v.end() is reached
 }
-...                                       // i now points to the value or is
-                                          // the same as v.end()
+...  // i now points to the value or is
+     // the same as v.end()
 ```
 
 It is possible to pass this same logic to `find_if`, but it requires that you use a nonstandard function object adapter like SGI’s `compose2` (see [Item 50](./item-50.md)):
 
 ```cpp
-vector<int>::iterator i =
-  find_if(v.begin(), v.end(),                     // find the first value val
-         compose2(logical_and<bool>(),            // where the "and" of
-                    bind2nd(greater<int>(), x),   // val > x and
-                    bind2nd(less<int>(), y)));    // val < y
-                                                  // is true
+vector<int>::iterator i
+    = find_if(v.begin(),
+              v.end(),                              // find the first value val
+              compose2(logical_and<bool>(),         // where the "and" of
+                       bind2nd(greater<int>(), x),  // val > x and
+                       bind2nd(less<int>(), y)));   // val < y
+                                                    // is true
 ```
 
 Even if this didn’t use nonstandard components, many programmers would object that it’s nowhere near as clear as the loop, and I have to admit to being sympathetic to that view (see [Item 47](./item-47.md)).
@@ -174,18 +172,18 @@ Even if this didn’t use nonstandard components, many programmers would object 
 The `find_if` call can be made less imposing by moving the test logic into a separate functor class,
 
 ```cpp
-template<typename T>
-class BetweenValues:
-  public unary_function<T, bool> {                // see Item 40
+template <typename T>
+class BetweenValues : public unary_function<T, bool> {  // see Item 40
 public:
   BetweenValues(const T& lowValue,
-                  const T& highValue)             // have the ctor save the
-  : lowVal(lowValue), highVal(highValue)          // values to be between
+                const T& highValue)  // have the ctor save the
+      : lowVal(lowValue),
+        highVal(highValue)  // values to be between
   {}
 
-  bool operator()(const T& val) const             // return whether
-  {                                               // val is between the
-    return val > lowVal && val < highVal;         // saved values
+  bool operator()(const T& val) const      // return whether
+  {                                        // val is between the
+    return val > lowVal && val < highVal;  // saved values
   }
 
 private:
@@ -195,39 +193,41 @@ private:
 
 ...
 
-vector<int>::iterator i = find_if(v.begin(), v.end(),
-                              BetweenValues<int>(x, y));
+vector<int>::iterator i = find_if(v.begin(), v.end(), BetweenValues<int>(x, y));
 ```
 
 but this has its own drawbacks. First, creating the `BetweenValues` template is a lot more work than writing the loop body. Just count the lines. Loop body: one; `BetweenValues` template: fourteen.  Not a very good ratio. Second, the details of what `find_if` is looking for are now physically separate from the call. To really understand the call to `find_if`, one must look up the definition of `BetweenValues`, but `BetweenValues` must be defined outside the function containing the call to `find_if`. If you try to declare `BetweenValues` <em>inside</em> the function containing the call to `find_if`, like this,
 
 ```cpp
-{                                           // beginning of function
+{  // beginning of function
   ...
 
   template <typename T>
-  class BetweenValues: public unary_function<T, bool> { ... };
+  class BetweenValues : public unary_function<T, bool> {
+    ...
+  };
 
-  vector<int>::iterator i = find_if(v.begin(), v.end(),
-                                BetweenValues<int>(x, y));
+  vector<int>::iterator i
+      = find_if(v.begin(), v.end(), BetweenValues<int>(x, y));
 
   ...
-}                                           // end of function
+}  // end of function
 ```
 
 you’ll discover that it won’t compile, because templates can’t be declared inside functions. If you try to avoid that restriction by making `BetweenValues` a class instead of a template,
 
 ```cpp
-{                                           // beginning of function
+{  // beginning of function
   ...
 
-  class BetweenValues: public unary_function<int, bool> { ... };
+  class BetweenValues : public unary_function<int, bool> {
+    ...
+  };
 
-  vector<int>::iterator i = find_if(v.begin(), v.end(),
-                                BetweenValues(x, y));
+  vector<int>::iterator i = find_if(v.begin(), v.end(), BetweenValues(x, y));
 
   ...
-}                                           // end of function
+}  // end of function
 ```
 
 you’ll find that you’re still out of luck, because classes defined inside functions are known as <em>local classes</em>, and local class types can’t be bound to template type arguments (such as the type of the functor taken by `find_if`). Sad as it may seem, functor classes and functor class templates are not allowed to be defined inside functions, no matter how convenient it would be to be able to do it.

@@ -11,20 +11,20 @@ STL程序员用了STL一段时间后就会想，“`vector`、`list`、`map`，�
 散列容器是关联容器，所以你不应该惊讶它们也像关联容器一样，需要知道存储在容器中的对象的类型、用于这种对象的比较函数，以及用于这些对象的分配子。另外，散列容器也要求指定一个散列函数。这意味着，散列容器的声明应该如下：
 
 ```cpp{5}
-template<typename T,
-         typename HashFunction,
-         typename CompareFunction,
-         typename Allocator = allocator<T> >
+template <typename T,
+          typename HashFunction,
+          typename CompareFunction,
+          typename Allocator = allocator<T> >
 class hash_container;
 ```
 
 这与SGI的散列容器声明很接近，主要的区别是，SGI为HashFunction和CompareFunction提供了默认类型。SGI的`hash_set`的声明看起来基本上像这样（为简明起见，我把它稍微改变了一下）：
 
 ```cpp{2,3}
-template<typename T,
-         typename HashFunction = hash<T>,
-         typename CompareFunction = equal_to<T>,
-         typename Allocator = allocator<T> >
+template <typename T,
+          typename HashFunction    = hash<T>,
+          typename CompareFunction = equal_to<T>,
+          typename Allocator       = allocator<T> >
 class hash_set;
 ```
 
@@ -35,11 +35,11 @@ Dinkumware散列容器的设计采用了一种不同的策略。你仍然可以�
 比如，下面是Dinkumware的`hash_set`声明（同样地，为了便于讲解略有修改）：
 
 ```cpp{1,2,4}
-template<typename T, typename CompareFunction>
+template <typename T, typename CompareFunction>
 class hash_compare;
-template<typename T,
-         typename HashingInfo = hash_compare<T, less<T> >,
-         typename Allocator = allocator<T> >
+template <typename T,
+          typename HashingInfo = hash_compare<T, less<T> >,
+          typename Allocator   = allocator<T> >
 class hash_set;
 ```
 
@@ -48,18 +48,18 @@ class hash_set;
 为便于讲解而做过一些修改之后，`hash_compare`（HashingInfo的默认值）看起来多少有点像这样：
 
 ```cpp
-template<typename T, typename CompareFunction = less<T> >
+template <typename T, typename CompareFunction = less<T> >
 class hash_compare {
 public:
-    enum {
-        bucket_size = 4,                 // 元素个数与桶个数的最大比率
-        min_buckets = 8                  // 最小的桶数目
-    };
-    size_t operator()(const T&) const;    // 散列函数
-    bool operator()(const T&,             // 比较函数
+  enum {
+    bucket_size = 4,  // 元素个数与桶个数的最大比率
+    min_buckets = 8   // 最小的桶数目
+  };
+  size_t operator()(const T&) const;  // 散列函数
+  bool   operator()(const T&,         // 比较函数
                     const T&) const;
-    ...                                  // 省略了其他细节，包括对
-};                                       // CompareFunction的使用
+  ...  // 省略了其他细节，包括对
+};  // CompareFunction的使用
 ```
 
 重载`operator()`的做法（在这种情况下，同时实现了散列函数和比较函数）是一个策略。你可能意想不到，这种策略会经常使用。基于同样思想的另一个应用，见[第23条](item-23.md)。
@@ -69,7 +69,7 @@ Dinkumware的设计方案允许你编写自己的类似于`hash_compare`这样�
 注意，无论是SGI设计方案，还是Dinkumware设计方案，你都可以让散列实现来决定所有的策略。你可以简单地这样写：
 
 ```cpp
-hash_set<int> intTable;    // 创建一个int类型的散列集合
+hash_set<int> intTable;  // 创建一个int类型的散列集合
 ```
 
 为了能够通过编译，散列表必须包含整数类型（比如`int`），因为默认的散列函数通常局限于整数类型。（SGI的默认散列函数要更为灵活一些。[第50条](item-50.md)将告诉你从哪里可以找到所有这些细节。）

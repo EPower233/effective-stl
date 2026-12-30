@@ -81,5 +81,5 @@ Given the instability of Internet URLs, I hesitated before including them in thi
 &#91;29&#93; The <em>More Effective C++</em> `auto_ptr` Update page,
 
 ```cpp
-    http://www.aristeia.com/BookErrata/auto_ptr-update.html
+http:  //www.aristeia.com/BookErrata/auto_ptr-update.html
 ```

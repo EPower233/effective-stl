@@ -6,7 +6,7 @@ Suppose you have a file of `int`s and you’d like to copy those ints into a `li
 ifstream dataFile("ints.dat");
 
 list<int> data(istream_iterator<int>(dataFile),  // warning! this doesn't do
-              istream_iterator<int>());          // what you think it does
+               istream_iterator<int>());         // what you think it does
 ```
 
 The idea here is to pass a pair of `istream_iterator`s to `list`’s range constructor (see [Item 5](./item-05.md)), thus copying the ints in the file into the list.
@@ -22,13 +22,13 @@ int f(double d);
 This next line does the same thing. The parentheses around the parameter name `d` are superfluous and are ignored:
 
 ```cpp
-int f(double (d));         // same as above; parens around d are ignored
+int f(double(d));  // same as above; parens around d are ignored
 ```
 
 The line below declares the same function. It simply omits the parameter name:
 
 ```cpp
-int f(double);            // same as above; parameter name is omitted
+int f(double);  // same as above; parameter name is omitted
 ```
 
 Those three declaration forms should be familiar to you, though the ability to put parentheses around a parameter name may have been new. (It wasn’t long ago that it was new to me.)
@@ -36,19 +36,19 @@ Those three declaration forms should be familiar to you, though the ability to p
 Let’s now look at three more function declarations. The first one declares a function `g` taking a parameter that’s a pointer to a function taking nothing and returning a `double`:
 
 ```cpp
-int g(double (*pf)());      // g takes a pointer to a function as a parameter
+int g(double (*pf)());  // g takes a pointer to a function as a parameter
 ```
 
 Here’s another way to say the same thing. The only difference is that `pf` is declared using non-pointer syntax (a syntax that’s valid in both C and C++):
 
 ```cpp
-int g(double pf());        // same as above; pf is implicitly a pointer
+int g(double pf());  // same as above; pf is implicitly a pointer
 ```
 
 As usual, parameter names may be omitted, so here’s a third declaration for `g`, one where the name `pf` has been eliminated:
 
 ```cpp
-int g(double ());          // same as above; parameter name is omitted
+int g(double());  // same as above; parameter name is omitted
 ```
 
 Notice the difference between parentheses <em>around a parameter name</em> (such as `d` in the second declaration for `f`) and <em>standing by themselves</em> (as in this example). Parentheses around a parameter name are ignored, but parentheses standing by themselves indicate the existence of a parameter list; they announce the presence of a parameter that is itself a pointer to a function.
@@ -56,8 +56,7 @@ Notice the difference between parentheses <em>around a parameter name</em> (such
 Having warmed ourselves up with these declarations for `f` and `g`, we are ready to examine the code that began this Item. Here it is again:
 
 ```cpp
-list<int> data(istream_iterator<int>(dataFile),
-              istream_iterator<int>());
+list<int> data(istream_iterator<int>(dataFile), istream_iterator<int>());
 ```
 
 Brace yourself. This declares a <em>function</em>, `data`, whose return type is `list<int>`. The function `data` takes two parameters:
@@ -69,9 +68,11 @@ Brace yourself. This declares a <em>function</em>, `data`, whose return type is 
 Amazing, huh? But it’s consistent with a universal rule in C++, which says that pretty much anything that can be parsed as a function declaration will be. If you’ve been programming in C++ for a while, you’ve almost certainly encountered another manifestation of this rule. How many times have you seen this mistake?
 
 ```cpp
-class Widget { ... };            // assume Widget has a default constructor
+class Widget {
+  ...
+};  // assume Widget has a default constructor
 
-Widget w();                      // uh oh...
+Widget w();  // uh oh...
 ```
 
 This doesn’t declare a `Widget` named `w`, it declares a function named `w` that takes nothing and returns a `Widget`. Learning to recognize this <em>faux pas</em> is a veritable rite of passage for C++ programmers.
@@ -80,7 +81,7 @@ All of which is interesting (in its own twisted way), but it doesn’t help us s
 
 ```cpp
 list<int> data((istream_iterator<int>(dataFile)),  // note new parens
-              istream_iterator<int>());            // around first argument
+               istream_iterator<int>());           // around first argument
                                                    // to list's constructor
 ```
 

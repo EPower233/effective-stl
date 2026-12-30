@@ -5,25 +5,26 @@
 ```cpp
 class Widget {
 public:
-    ...
-    bool isCertified() const;        // 该Widget是否已被验证过
-    ...
+  ...
+  bool isCertified() const;  // 该Widget是否已被验证过
+  ...
 };
-vector<Widget*> v;                   // 创建一个vector，并用一些
-...                                  // 指向动态分配的Widget对象
-v.push_back(new Widget);             // 的指针来填充该vector
+vector<Widget*> v;        // 创建一个vector，并用一些
+...                       // 指向动态分配的Widget对象
+v.push_back(new Widget);  // 的指针来填充该vector
 ...
 ```
 
 在对v做了一些工作之后，你决定剔除那些没有被验证过的`Widget`，因为你不再需要这些`Widget`了。[第43条](item-43.md)给出了一条警告——应该尽量使用算法而不是编写显式的循环，[第32条](item-32.md)讨论了`remove`和`erase`之间的关系，基于这样的认识，你会很自然地使用`erase`-`remove`习惯用法。在本例的情形中，当然应该使用`remove_if`：
 
 ```cpp
-v.erase(remove_if(v.begin(), v.end(),                // 删除那些指向
-                  not1(mem_fun(&Widget::isCertified))), // 未被验证过的
-        v.end());                                    // Widget对象的
-                                                     // 指针；关于
-                                                     // mem_fun请参
-                                                     // 阅第41条
+v.erase(remove_if(v.begin(),
+                  v.end(),                               // 删除那些指向
+                  not1(mem_fun(&Widget::isCertified))),  // 未被验证过的
+        v.end());                                        // Widget对象的
+                                                         // 指针；关于
+                                                         // mem_fun请参
+                                                         // 阅第41条
 ```
 
 突然，你开始担心这里的`erase`调用，因为你隐约记起了[第7条](item-07.md)中关于“删除容器中的指针并不能删除该指针所指的对象”的讨论。这的确值得担心。但对于本例来讲，这种担心为时已晚。在`erase`被调用之前，你很可能已经造成资源泄漏了。担心`erase`调用是正确的，但是你首先要担心的是`remove_if`调用。
@@ -61,20 +62,22 @@ v.erase(remove_if(v.begin(), v.end(),                // 删除那些指向
 如果无法避免对这种容器使用`remove`，那么一种可以消除该问题的做法是，在进行`erase`-`remove`习惯用法之前，先把那些指向未被验证过的`Widget`的指针删除并置成空，然后清除该容器中所有的空指针。
 
 ```cpp
-void delAndNullifyUncertified(Widget*& pWidget)   // 如果*pWidget是一个
-{                                                 // 未被验证的Widget，
-    if (!pWidget->isCertified()) {                // 则删除该指针，
-        delete pWidget;                           // 并把它置成空
-        pWidget = 0;
-    }
+void delAndNullifyUncertified(Widget*& pWidget)  // 如果*pWidget是一个
+{                                                // 未被验证的Widget，
+  if (!pWidget->isCertified()) {                 // 则删除该指针，
+    delete pWidget;                              // 并把它置成空
+    pWidget = 0;
+  }
 }
-for_each(v.begin(), v.end(),                      // 将所有指向未被验证的
-         delAndNullifyUncertified);               // Widget对象的指针删除
-                                                  // 并置成空
-v.erase(remove(v.begin(), v.end(),                // 删除v中的空指针；必须将
-               static_cast<Widget*>(0)),          // 0 转换成一个指针，这样C++
-        v.end());                                 // 才能正确推断出remove的
-                                                  // 第3个参数的类型
+for_each(v.begin(),
+         v.end(),                    // 将所有指向未被验证的
+         delAndNullifyUncertified);  // Widget对象的指针删除
+                                     // 并置成空
+v.erase(remove(v.begin(),
+               v.end(),                   // 删除v中的空指针；必须将
+               static_cast<Widget*>(0)),  // 0 转换成一个指针，这样C++
+        v.end());                         // 才能正确推断出remove的
+                                          // 第3个参数的类型
 ```
 
 当然，这种做法的前提是，你不希望该矢量中保留任何空指针。如果你希望它保留空指针的话，你可能只好自己写循环来删除那些满足条件的指针了。当你遍历一个容器并从该容器中删除元素的时候，有一些微妙的细节值得注意，所以，如果你要采取这种办法的话，最好先阅读一下[第9条](item-09.md)的内容。

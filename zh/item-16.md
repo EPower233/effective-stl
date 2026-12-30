@@ -66,11 +66,11 @@ void doSomething(const char* pString);
 ```cpp
 // C API：该函数以一个指向最多有arraySize个double类型数据的数组的指针为参数，并
 // 向该数组中写入数据。它返回已被写入的double数据的个数，这个数不会超过arraySize。
-size_t fillArray(double* pArray, size_t arraySize);
-vector<double> vd(maxNumDoubles);            // 创建大小为maxNumDoubles的vector
-vd.resize(fillArray(&vd[0], vd.size()));     // 使用fillArray向vd中写入数据，
-                                             // 然后把vd的大小改为fillArray
-                                             // 所写入的元素的个数
+size_t         fillArray(double* pArray, size_t arraySize);
+vector<double> vd(maxNumDoubles);         // 创建大小为maxNumDoubles的vector
+vd.resize(fillArray(&vd[0], vd.size()));  // 使用fillArray向vd中写入数据，
+                                          // 然后把vd的大小改为fillArray
+                                          // 所写入的元素的个数
 ```
 
 这一技术只对`vector`有效，因为只有`vector`才保证和数组有同样的内存布局。不过，如果你想用来自C API中的数据初始化一个`string`，你也很容易就能做到。只要让API把数据放到一个`vector<char>`中，然后把数据从该矢量复制到相应字符串中：
@@ -78,34 +78,34 @@ vd.resize(fillArray(&vd[0], vd.size()));     // 使用fillArray向vd中写入数
 ```cpp
 // C API：该函数以一个指向最多有arraySize个char类型数据的数组的指针为参数，并
 // 向该数组中写入数据。它返回已被写入的char数据的个数，这个数不会超过arraySize。
-size_t fillString(char* pArray, size_t arraySize);
-vector<char> vc(maxNumChars);                  // 创建大小为maxNumChars的vector
-size_t charsWritten = fillString(&vc[0], vc.size());
-                                               // 使用fillString向vc中写入数据
+size_t       fillString(char* pArray, size_t arraySize);
+vector<char> vc(maxNumChars);  // 创建大小为maxNumChars的vector
+size_t       charsWritten = fillString(&vc[0], vc.size());
+// 使用fillString向vc中写入数据
 string s(vc.begin(), vc.begin() + charsWritten);
-                                               // 通过区间构造函数，把数据从vc
-                                               // 复制到s中（见第 5 条）
+// 通过区间构造函数，把数据从vc
+// 复制到s中（见第 5 条）
 ```
 
 实际上，先让C API把数据写入到一个`vector`中，然后把数据复制到期望最终写入的STL容器中，这一思想总是可行的：
 
 ```cpp
-size_t fillArray(double *pArray, size_t arraySize);
-vector<double> vd(maxNumDoubles);                 // 同上
+size_t         fillArray(double* pArray, size_t arraySize);
+vector<double> vd(maxNumDoubles);  // 同上
 vd.resize(fillArray(&vd[0], vd.size()));
-deque<double> d(vd.begin(), vd.end());            // 把数据复制到deque中
-list<double> l(vd.begin(), vd.end());             // 把数据复制到list中
-set<double> s(vd.begin(), vd.end());              // 把数据复制到set中
+deque<double> d(vd.begin(), vd.end());  // 把数据复制到deque中
+list<double>  l(vd.begin(), vd.end());  // 把数据复制到list中
+set<double>   s(vd.begin(), vd.end());  // 把数据复制到set中
 ```
 
 而且这意味着，除了`vector`和`string`以外的其他STL容器也能把它们的数据传递给C API。你只需把每个容器的元素复制到一个`vector`中，然后传给该API：
 
 ```cpp
-void doSomething(const int* pInts, size_t numInts);  // C API（见上）
-set<int> intSet;                                     // 存储要传给API的数据的set
+void     doSomething(const int* pInts, size_t numInts);  // C API（见上）
+set<int> intSet;  // 存储要传给API的数据的set
 ...
-vector<int> v(intSet.begin(), intSet.end());         // 把set的数据复制到vector
-if (!v.empty()) doSomething(&v[0], v.size());        // 把数据传给API
+vector<int> v(intSet.begin(), intSet.end());   // 把set的数据复制到vector
+if (!v.empty()) doSomething(&v[0], v.size());  // 把数据传给API
 ```
 
 你也可以把数据复制到一个数组中，然后把该数组传给C API。但为什么要这样做呢？除非你在编译时知道容器的大小，否则就要动态地分配数组，而[第13条](item-13.md)已经解释了为什么你应该优先选用`vector`而不是动态分配的数组。

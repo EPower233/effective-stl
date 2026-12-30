@@ -15,14 +15,16 @@
 你还在欣赏标准化的这种怪异之处吧？我再给你介绍一个。分配子是对象，这意味着它可以有成员函数、嵌套类型和类型定义（如pointer和reference），等等，但C++标准说，STL的实现可以假定所有属于同一种类型的分配子对象都是等价的，并且相互比较的结果总是相等的。乍看之下，这并不是很糟糕，而且显然有它特定的理由。看下面的代码：
 
 ```cpp
-template<typename T>
-class SpecialAllocator { ... };           // 用户定义的分配子模板
-typedef SpecialAllocator<Widget> SAW;     // SAW=“针对Widget的
-                                          // SpecialAllocator”
+template <typename T>
+class SpecialAllocator {
+  ...
+};                                     // 用户定义的分配子模板
+typedef SpecialAllocator<Widget> SAW;  // SAW=“针对Widget的
+                                       // SpecialAllocator”
 list<Widget, SAW> L1;
 list<Widget, SAW> L2;
 ...
-L1.splice(L1.begin(), L2);                // 把L2 的节点移动到L1 前面
+L1.splice(L1.begin(), L2);  // 把L2 的节点移动到L1 前面
 ```
 
 请回忆一下，当`list`的元素从一个`list`链接到另一个时，并没复制任何东西。只有一些指针被调整，先前在一个`list`中的一些节点到了另一个当中。这使得链接操作既快速又是异常安全的。在上例中，链接前在L2中的节点在链接后到了L1中。
@@ -44,9 +46,9 @@ L1.splice(L1.begin(), L2);                // 把L2 的节点移动到L1 前面
 在前面我曾提到分配子在分配原始内存这一点上就像`new`操作符，但它们的接口是不同的。如果你看一下最常见的`operator` `new`和`allocator<T>::allocate`的声明形式，就会很清楚这一点：
 
 ```cpp
-void* operator new(size_t bytes);
+void*   operator new(size_t bytes);
 pointer allocator<T>::allocate(size_type numObjects);
-                // 请记住“pointer”是个类型定义，它实际上总是T*
+// 请记住“pointer”是个类型定义，它实际上总是T*
 ```
 
 二者都带参数指明要分配多少内存。但是对于`operator` `new`，该参数指明的是一定数量的字节，而对于`allocator<T>::allocate`，它指明的则是内存中要容纳多少个T对象。比如，在一个sizeof(`int`)＝4的平台上，如果要申请可容纳一个`int`的内存，那么传给`operator` `new`的值应该为4，而传给`allocator<T>::allocate`的值在应是1。（该参数的类型，对于`operator` `new`是`size_t`，而对于allocate则是`allocator<T>::size_type`。在这两种情况下，它都是一个无符号整数值；而在通常情况下，`allocator<T>`:`size_type`是`size_t`的一个类型定义。）这种差异并没有什么不对的，但是由于`operator` `new`和`allocator<T>::allocate`的不同约定，使得把编写自定义版本的`operator` `new`的经验应用到编写自定义的分配子上时，事情变得复杂了。
@@ -56,10 +58,10 @@ pointer allocator<T>::allocate(size_type numObjects);
 这把我们带到STL分配子的最后一个令人好奇的地方，即，大多数标准容器从来没有单独调用过对应的分配子（也就是它们自己被实例化的分配子）。下面是两个例子：
 
 ```cpp
-list<int> L;                // 等同于list<int, allocator<int> >，
-                            // 从未要求allocator<int>分配内存！
-set<Widget, SAW> s;         // 记住SAW是对SpecialAllocator<Widget>的
-                            // 类型定义，并没有通过SAW分配内存！
+list<int> L;         // 等同于list<int, allocator<int> >，
+                     // 从未要求allocator<int>分配内存！
+set<Widget, SAW> s;  // 记住SAW是对SpecialAllocator<Widget>的
+                     // 类型定义，并没有通过SAW分配内存！
 ```
 
 这一奇怪的现象对于`list`和所有的标准关联容器（`set`、`multiset`、`map`和`multimap`）都存在。这是因为，它们是基于节点的容器，即，每当新的值被存入到容器中时，新的节点中的数据结构是被动态分配的。对于`list`的情形，容器节点是`list`节点。对于标准关联容器的情形，容器节点通常是树节点，因为标准关联容器通常被实现为平衡二叉搜索树。
@@ -67,17 +69,17 @@ set<Widget, SAW> s;         // 记住SAW是对SpecialAllocator<Widget>的
 考虑一下`list<T>`的一个可能实现。`list`本身是由节点构成的，而每个节点除了包含有T对象之外，也包含了指向`list`中前一个和后一个节点的指针：
 
 ```cpp{6,7,8,9,10}
-template<typename T,
-         typename Allocator = allocator<T> >     // list的可能实现
+template <typename T,
+          typename Allocator = allocator<T> >  // list的可能实现
 class list {
 private:
-    Allocator alloc;                             // 类型为T的对象的分配子
-    struct ListNode {                            // 链表中的节点
-        T data;
-        ListNode *prev;
-        ListNode *next;
-    };
-    ...
+  Allocator alloc;   // 类型为T的对象的分配子
+  struct ListNode {  // 链表中的节点
+    T         data;
+    ListNode* prev;
+    ListNode* next;
+  };
+  ...
 };
 ```
 
@@ -88,14 +90,14 @@ private:
 不用去细想上面几句话。看看下面的代码，然后直接跳过去看随后的解释：
 
 ```cpp{4,5,6,7}
-template<typename T>              // 标准的分配子是这样声明的，
-class allocator {                 // 但这同样也可以是一个用户所写的分配子模板
+template <typename T>  // 标准的分配子是这样声明的，
+class allocator {      // 但这同样也可以是一个用户所写的分配子模板
 public:
-    template<typename U>
-    struct rebind {
-        typedef allocator<U> other;
-    };
-    ...
+  template <typename U>
+  struct rebind {
+    typedef allocator<U> other;
+  };
+  ...
 };
 ```
 

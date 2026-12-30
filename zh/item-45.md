@@ -13,13 +13,13 @@
 假设你仅仅想知道一个`list`容器中是否存在某个特定的`Widget`对象值w。如果使用`count`，则代码如下：
 
 ```cpp{4}
-list<Widget> lw;                                    // list容器
-Widget w;                                           // 特定的Widget值
+list<Widget> lw;  // list容器
+Widget       w;   // 特定的Widget值
 ...
 if (count(lw.begin(), lw.end(), w)) {
-    ...                                             // w在lw中
+  ...  // w在lw中
 } else {
-    ...                                             // w不在lw中
+  ...  // w不在lw中
 }
 ```
 
@@ -35,9 +35,9 @@ if (count(lw.begin(), lw.end(), w) != 0) ...
 
 ```cpp{1}
 if (find(lw.begin(), lw.end(), w) != lw.end()) {
-    ...
+  ...
 } else {
-    ...
+  ...
 }
 ```
 
@@ -48,9 +48,9 @@ if (find(lw.begin(), lw.end(), w) != lw.end()) {
 ```cpp{1,2}
 list<Widget>::iterator i = find(lw.begin(), lw.end(), w);
 if (i != lw.end()) {
-    ...                                  // 找到了，i指向第一个满足条件的对象
+  ...  // 找到了，i指向第一个满足条件的对象
 } else {
-    ...                                  // 没有找到
+  ...  // 没有找到
 }
 ```
 
@@ -63,15 +63,15 @@ if (i != lw.end()) {
 下面是一个`binary_search`的例子，它被应用在一个排序的矢量上。（关于排序矢量的优势，请参阅[第23条](item-23.md)。）
 
 ```cpp{6}
-vector<Widget> vw;                       // 创建vector，并加入数据
+vector<Widget> vw;  // 创建vector，并加入数据
 ...
-sort(vw.begin(), vw.end());              // 对vector进行排序
-Widget w;                                // 待查找的值
+sort(vw.begin(), vw.end());  // 对vector进行排序
+Widget w;                    // 待查找的值
 ...
 if (binary_search(vw.begin(), vw.end(), w)) {
-    ...                                  // w在vw中
+  ...  // w在vw中
 } else {
-    ...                                  // w不在vw中
+  ...  // w不在vw中
 }
 ```
 
@@ -83,12 +83,12 @@ if (binary_search(vw.begin(), vw.end(), w)) {
 
 ```cpp{1,2}
 vector<Widget>::iterator i = lower_bound(vw.begin(), vw.end(), w);
-if (i != vw.end() && *i == w) {          // 确保i指向一个对象；并且确保该
-                                         // 对象有正确的值；这里有一个错误！
-    ...                                  // 找到了该值，i指向第一个具有
-                                         // 该值的对象
+if (i != vw.end() && *i == w) {  // 确保i指向一个对象；并且确保该
+                                 // 对象有正确的值；这里有一个错误！
+  ...                            // 找到了该值，i指向第一个具有
+                                 // 该值的对象
 } else {
-    ...                                  // 没有找到
+  ...  // 没有找到
 }
 ```
 
@@ -110,16 +110,16 @@ if (i != vw.end() && *i == w) ...
 vector<Widget> vw;
 ...
 sort(vw.begin(), vw.end());
-typedef vector<Widget>::iterator VWIter;     // 用类型定义提供方便
-typedef pair<VWIter, VWIter> VWIterPair;
-VWIterPair p = equal_range(vw.begin(), vw.end(), w);
-if (p.first != p.second) {                  // 如果equal_range返回非空区间……
-    ...                                     // 找到了特定值，p.first指向第一个
-                                            // 与w等价的对象，p.second指向最
-                                            // 后一个与w等价的对象的下一个位置
+typedef vector<Widget>::iterator VWIter;  // 用类型定义提供方便
+typedef pair<VWIter, VWIter>     VWIterPair;
+VWIterPair                       p = equal_range(vw.begin(), vw.end(), w);
+if (p.first != p.second) {  // 如果equal_range返回非空区间……
+  ...                       // 找到了特定值，p.first指向第一个
+                            // 与w等价的对象，p.second指向最
+                            // 后一个与w等价的对象的下一个位置
 } else {
-    ...                                     // 没有找到特定值，p.first和
-                                            // p.second都指向w的插入位置
+  ...  // 没有找到特定值，p.first和
+       // p.second都指向w的插入位置
 }
 ```
 
@@ -136,12 +136,14 @@ cout << "There are" << distance(p.first, p.second)
 到目前为止，我们的讨论总是假设我们要在一个区间中查找某一个特定的值，但有时我们对于找到区间中的某一个位置更感兴趣。例如，假设我们有一个Timestamp类和一个存放Timestamp的`vector`，并且这个`vector`已经排过序，其中老的时间戳排在前面：
 
 ```cpp
-class Timestamp { ... };
-bool operator<(const Timestamp& lhs,       // 判断lhs是否在rhs之前
-               const Timestamp& rhs);
-vector<Timestamp> vt;                     // 创建vector
-...                                       // 填充数据
-sort(vt.begin(), vt.end());               // 按时间先后排序
+class Timestamp {
+  ...
+};
+bool              operator<(const Timestamp& lhs,  // 判断lhs是否在rhs之前
+                            const Timestamp& rhs);
+vector<Timestamp> vt;        // 创建vector
+...                          // 填充数据
+sort(vt.begin(), vt.end());  // 按时间先后排序
 ```
 
 现在假设有一个特殊的时间戳，ageLimit，我们希望从vt中删除所有在ageLimit之前的Timestamp对象。在这种情况下，我们并不想找到该区间中与ageLimit等价的Timestamp对象，因为该区间中可能根本就没有与它等价的对象。我们其实是想在vt中找到一个位置：第一个不比ageLimit老的对象的位置。这是非常容易做到的，因为`lower_bound`会给我们一个精确的答案：
@@ -167,22 +169,21 @@ vt.erase(vt.begin(), upper_bound(vt.begin(),   // 从vt中删除所有
 ```cpp
 class Person {
 public:
-    ...
-    const string& name() const;
-    ...
+  ...
+  const string& name() const;
+  ...
 };
 
-struct PersonNameLess:
-    public binary_function<Person, Person, bool> {  // 见第40条
-    bool operator()(const Person& lhs, const Person& rhs) const
-    {
-        return lhs.name() < rhs.name();
-    }
+struct PersonNameLess
+    : public binary_function<Person, Person, bool> {  // 见第40条
+  bool operator()(const Person& lhs, const Person& rhs) const {
+    return lhs.name() < rhs.name();
+  }
 };
 
 list<Person> lp;
 ...
-lp.sort(PersonNameLess());                         // 用PersonNameLess对lp排序
+lp.sort(PersonNameLess());  // 用PersonNameLess对lp排序
 ```
 
 为了让链表保持我们所期望的顺序（按名字排序，如果有名字等价，则按照插入顺序排列），我们可以用`upper_bound`来指定插入位置：
@@ -204,14 +205,14 @@ lp.insert(upper_bound(lp.begin(),         // 把newPerson插入到lp中，
 但对于标准关联容器（`set`、`multiset`、`map`和`multimap`）情形就不同了，因为它们提供了一些用于查找的成员函数，而且这些成员函数往往比STL算法还要好。[第44条](item-44.md)详细说明了为什么它们比STL算法更好，简而言之，这是因为它们速度更快，而且行为方式更为自然。幸运的是，这些成员函数的名称一般都与对应的算法的名称相同，所以，凡是在前面的讨论中建议你选择算法`count`、`find`、`equal_range`、`lower_bound`、`upper_bound`的地方，针对关联容器的情形，你只需选择同名的成员函数即可。只有`binary_search`是个例外，因为在关联容器中并没有与之对应的成员函数。要在`set`或者`map`中测试一个值是否存在，可以按照成员关系测试的习惯用法来使用`count`：
 
 ```cpp{5}
-set<Widget> s;                           // 创建一个set，并加入数据
+set<Widget> s;  // 创建一个set，并加入数据
 ...
-Widget w;                                // w是待查找的值
+Widget w;  // w是待查找的值
 ...
 if (s.count(w)) {
-    ...                                  // 存在与w等价的值
+  ...  // 存在与w等价的值
 } else {
-    ...                                  // 不存在这样的值
+  ...  // 不存在这样的值
 }
 ```
 

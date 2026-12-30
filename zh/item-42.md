@@ -5,35 +5,34 @@
 ```cpp
 class Widget {
 public:
-    ...
-    size_t weight() const;
-    size_t maxSpeed() const;
-    ...
+  ...
+  size_t weight() const;
+  size_t maxSpeed() const;
+  ...
 };
 ```
 
 通常情况下，按重量对`Widget`进行排序是最自然的方式。`Widget`的`operator<`反映了这一点：
 
 ```cpp
-bool operator<(const Widget& lhs, const Widget& rhs)
-{
-    return lhs.weight() < rhs.weight();
+bool operator<(const Widget& lhs, const Widget& rhs) {
+  return lhs.weight() < rhs.weight();
 }
 ```
 
 但是在某种特殊情况下，我们需要创建一个按照最大速度进行排序的`multiset<Widget>`容器。我们知道，`multiset<Widget>`的默认比较函数是`less<Widget>`，而`less<Widget>`在默认情况下会调用`operator<`来完成它自己的工作。既然这样，为了让`multiset<Widget>`按最大速度进行排序，一种显而易见的实现方式是：特化`less<Widget>`，切断`less<Widget>`和`operator<`之间的关系，让它只考虑`Widget`的最大速度：
 
 ```cpp
-template<>                                      // 这是std::less针对Widget
-struct std::less<Widget>:                       // 的特化版本；
-    public                                      // 这也是一种很不好的做法
-    std::binary_function<Widget,
-                         Widget,                // 关于基类binary_function
-                         bool> {                // 的信息，请参阅第40条
-    bool operator()(const Widget& lhs, const Widget& rhs) const
-    {
-        return lhs.maxSpeed() < rhs.maxSpeed();
-    }
+template <>  // 这是std::less针对Widget
+struct std::less<Widget>
+    :          // 的特化版本；
+       public  // 这也是一种很不好的做法
+       std::binary_function<Widget,
+                            Widget,  // 关于基类binary_function
+                            bool> {  // 的信息，请参阅第40条
+  bool operator()(const Widget& lhs, const Widget& rhs) const {
+    return lhs.maxSpeed() < rhs.maxSpeed();
+  }
 };
 ```
 
@@ -42,19 +41,19 @@ struct std::less<Widget>:                       // 的特化版本；
 作为一般性的规则，对std名字空间的组件进行修改确实是被禁止的（通常这样做将会导致未定义的行为）。但是在某些特定的情况下，有些对std名字空间的修补工作仍然是允许的，特别是，程序员可以针对用户定义的类型，特化std中的模板。大多数情况下你应该有比特化std模板更好的选择，但是在偶尔的情形下，这样做也是合理的。例如，智能指针类的作者通常希望他们的类能够像C++内置指针一样进行排序，所以，针对智能指针类的`std::less`特化版本并不少见。例如，下面的例子就是在[第7条](item-07.md)和[第50条](item-50.md)中提到的Boost库的智能指针`shared_ptr`的部分实现：
 
 ```cpp
-namespace std{
-    template<typename T>                            // 针对boost::shared_
-    struct less<boost::shared_ptr<T> >:             // ptr<T>的std::less特
-        public                                      // 化(boost是名字空间)
-        binary_function<boost::shared_ptr<T>,
-                        boost::shared_ptr<T>,       // 这是一个很常用的基类
-                        bool>{                      // （见第40条）
-        bool operator()(const boost::shared_ptr<T>& a,
-                        const boost::shared_ptr<T>& b) const
-        {
-            return less<T*>()(a.get(), b.get());    // shared_ptr::get返回
-        }                                           // shared_ptr对象的内置
-    };                                              // 指针
+namespace std {
+template <typename T>  // 针对boost::shared_
+struct less<boost::shared_ptr<T> >
+    :          // ptr<T>的std::less特
+       public  // 化(boost是名字空间)
+       binary_function<boost::shared_ptr<T>,
+                       boost::shared_ptr<T>,  // 这是一个很常用的基类
+                       bool> {                // （见第40条）
+  bool operator()(const boost::shared_ptr<T>& a,
+                  const boost::shared_ptr<T>& b) const {
+    return less<T*>()(a.get(), b.get());  // shared_ptr::get返回
+  }  // shared_ptr对象的内置
+};  // 指针
 }
 ```
 
@@ -67,12 +66,10 @@ C++允许程序员做出一些合理的假设，比如说，他们可以假设�
 而且，我们也没有理由这样做。在STL中，凡是使用了`less`的地方你都可以指定另外一个不同的比较类型。回到本条款开始时那个按照最大速度对`multiset<Widget>`容器进行排序的例子上来，你只需创建一个函数子类（它的名字叫什么都无所谓，只要不是`less`就行），然后让这个函数子类完成你所期望的比较操作：
 
 ```cpp
-struct MaxSpeedCompare:
-    public binary_function<Widget, Widget, bool> {
-    bool operator()(const Widget& lhs, const Widget& rhs) const
-    {
-        return lhs.maxSpeed() < rhs.maxSpeed();
-    }
+struct MaxSpeedCompare : public binary_function<Widget, Widget, bool> {
+  bool operator()(const Widget& lhs, const Widget& rhs) const {
+    return lhs.maxSpeed() < rhs.maxSpeed();
+  }
 };
 ```
 

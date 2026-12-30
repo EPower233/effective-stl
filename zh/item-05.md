@@ -17,13 +17,13 @@ v1.assign(v2.begin() + v2.size() / 2, v2.end());
 设计该小测验的第二个目的是为了揭示为什么区间成员函数（range member function）优先于与之对应的单元素成员函数。区间成员函数是指这样的一类成员函数，它们像STL算法一样，使用两个迭代器参数来确定该成员操作所执行的区间。如果不使用区间成员函数来解决本条款开篇时提出的问题，你就得写一个显式的循环，或许像这样：
 
 ```cpp
-vector<Widget> v1, v2;                         // 假定v1 和v2 是Widget的vector
+vector<Widget> v1, v2;  // 假定v1 和v2 是Widget的vector
 ...
 v1.clear();
 for (vector<Widget>::const_iterator ci = v2.begin() + v2.size() / 2;
      ci != v2.end();
      ++ci)
-    v1.push_back(*ci);
+  v1.push_back(*ci);
 ```
 
 [第43条](item-43.md)中详细解释了为什么要尽量避免写显式的循环，但不需要读那一条你就能认识到，写这样的代码比调用`assign`多做了很多工作。稍后我们将会看到，这个循环在一定程度上影响了效率，但我们先不讨论这个问题。
@@ -57,10 +57,10 @@ v1.insert(v1.end(), v2.begin() + v2.size() / 2, v2.end());
 比如，假定你要把一个`int`数组复制到一个`vector`的前端。（首先，数据可能来自数组而不是`vector`，因为数据来自遗留的C代码。关于STL容器和C API混合使用时导致的问题，见[第16条](item-16.md)。）使用`vector`的区间`insert`函数，非常简单：
 
 ```cpp
-int data[numValues];                           // 假定numValues在别处定义
+int         data[numValues];  // 假定numValues在别处定义
 vector<int> v;
 ...
-v.insert(v.begin(), data, data + numValues);   // 把整数插入到v的前端
+v.insert(v.begin(), data, data + numValues);  // 把整数插入到v的前端
 ```
 
 而通过显式地循环调用`insert`，或多或少可能像这样：
@@ -68,8 +68,8 @@ v.insert(v.begin(), data, data + numValues);   // 把整数插入到v的前端
 ```cpp
 vector<int>::iterator insertLoc(v.begin());
 for (int i = 0; i < numValues; ++i) {
-    insertLoc = v.insert(insertLoc, data[i]);
-    ++insertLoc;
+  insertLoc = v.insert(insertLoc, data[i]);
+  ++insertLoc;
 }
 ```
 
@@ -118,8 +118,8 @@ copy(data, data + numValues, inserter(v, v.begin()));
 - <strong>区间创建</strong>。所有的标准容器都提供了如下形式的构造函数：
 
 ```cpp
-container::container(InputIterator begin,    // 区间开始
-                     InputIterator end);     // 区间结束
+container::container(InputIterator begin,  // 区间开始
+                     InputIterator end);   // 区间结束
 ```
 
 当传给这种构造函数的迭代器是`istream_iterator`或`istreambuf_iterator`时（见[第29条](item-29.md)），你可能会遇到C++最烦人的分析（parse）机制，它使编译器把这条语句解释为函数声明，而不是定义新的容器对象。[第6条](item-06.md)将向你解释这一分析的细节，包括你如何避免这一问题。
@@ -127,9 +127,9 @@ container::container(InputIterator begin,    // 区间开始
 - <strong>区间插入</strong>。所有的标准序列容器都提供了如下形式的`insert`：
 
 ```cpp
-void container::insert(iterator position,      // 在何处插入区间
-                       InputIterator begin,    // 区间开始
-                       InputIterator end);     // 区间结束
+void container::insert(iterator      position,  // 在何处插入区间
+                       InputIterator begin,     // 区间开始
+                       InputIterator end);      // 区间结束
 ```
 
 关联容器利用比较函数来决定元素该插入何处，它们提供了一个省去position参数的函数原型：

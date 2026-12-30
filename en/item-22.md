@@ -7,12 +7,12 @@ It’s especially simple for `map` and `multimap`, because programs that attempt
 ```cpp
 map<int, string> m;
 ...
-m.begin()->first = 10;               // error! map keys can't be changed
+m.begin()->first = 10;  // error! map keys can't be changed
 
 multimap<int, string> mm;
 ...
-mm.begin()->first = 20;              // error! multimap keys can't
-                                     // be changed, either
+mm.begin()->first = 20;  // error! multimap keys can't
+                         // be changed, either
 ```
 
 That’s because the elements in an object of type `map<K, V>` or `multimap<K, V>` are of type `pair<const K, V>`. Because the type of the key is `const` `K`, it can’t be changed. (Well, you can probably change it if you employ a `const_cast`, as we’ll see below. Believe it or not, sometimes that’s what you <em>want</em> to do.)
@@ -25,13 +25,13 @@ Let us begin with an understanding of why the elements in a `set` or `multiset` 
 class Employee {
 public:
   ...
-  const string& name() const;                  // get employee name
-  void setName(const string& name);            // set employee name
+  const string& name() const;                 // get employee name
+  void          setName(const string& name);  // set employee name
 
-  const string& title() const;                 // get employee title
-  void setTitle(const string& title);          // set employee title
+  const string& title() const;                  // get employee title
+  void          setTitle(const string& title);  // set employee title
 
-  int idNumber() const;                        // get employee ID number
+  int idNumber() const;  // get employee ID number
   ...
 };
 ```
@@ -39,35 +39,32 @@ public:
 As you can see, there are various bits of information we can get about employees. Let us make the reasonable assumption, however, that each employee has a unique ID number, a number that is returned by the `idNumber` function. To create a `set` of employees, then, it could easily make sense to order the set by ID number only, like this:
 
 ```cpp
-struct IDNumberLess:
-  public binary_function<Employee, Employee, bool> {    // see Item 40
+struct IDNumberLess
+    : public binary_function<Employee, Employee, bool> {  // see Item 40
 
-  bool operator()(const Employee& lhs,
-                  const Employee& rhs) const
-  {
+  bool operator()(const Employee& lhs, const Employee& rhs) const {
     return lhs.idNumber() < rhs.idNumber();
   }
-
 };
 
 typedef set<Employee, IDNumberLess> EmpIDSet;
 
-EmpIDSet se;                                            // se is a set of employees
-                                                        // sorted by ID number
+EmpIDSet se;  // se is a set of employees
+              // sorted by ID number
 ```
 
 Practically speaking, the employee ID number is the <em>key</em> for the elements in this `set`. The rest of the employee data is just along for the ride. That being the case, there’s no reason why we shouldn’t be able to change the title of a particular employee to something interesting. Like so:
 
 ```cpp
-Employee selectedID;                         // variable to hold employee
-                                             // with selected ID number
+Employee selectedID;  // variable to hold employee
+                      // with selected ID number
 ...
 
 EmpIDSet::iterator i = se.find(selectedID);
 if (i != se.end()) {
-  i->setTitle("Corporate Deity");            // give employee new title;
-}                                            // this shouldn't compile —
-                                             // see next page for why
+  i->setTitle("Corporate Deity");  // give employee new title;
+}  // this shouldn't compile —
+// see next page for why
 ```
 
 Because all we’re doing here is changing an aspect of an employee that is unrelated to the way the set is sorted (a <em>non-key</em> part of the employee), this code can’t corrupt the set. That’s why it’s reasonable. But such reasonable code precludes having the elements of a `set`/`multiset` be `const`. And that’s why they aren’t.
@@ -85,18 +82,18 @@ Even if `set` and `multiset` elements aren’t `const`, there are ways for imple
 Are such implementations legal? Arguably yes. And arguably no. The Standard is inconsistent in this area, and in accord with Murphy’s Law, different implementers have interpreted it in different ways. The result is that it’s not uncommon to find STL implementations where this code compiles and others where it does not:
 
 ```cpp
-EmpIDSet se;                           // as before, se is a set of employees
-                                       // sorted by ID number
+EmpIDSet se;  // as before, se is a set of employees
+              // sorted by ID number
 
-Employee selectedID;                   // as before, selectedID is a dummy
-                                       // employee with the selected ID
-                                       // number
+Employee selectedID;  // as before, selectedID is a dummy
+                      // employee with the selected ID
+                      // number
 ...
 
 EmpIDSet::iterator i = se.find(selectedID);
 if (i != se.end()) {
-  i->setTitle("Corporate Deity");      // some STL implementations
-}                                      // accept this line, others reject it
+  i->setTitle("Corporate Deity");  // some STL implementations
+}  // accept this line, others reject it
 ```
 
 Because of the equivocal state of the Standard and the differing interpretations it has engendered, code that attempts to modify elements in a `set` or `multiset` isn’t portable.†
@@ -112,16 +109,16 @@ Ah, casts. We’ve seen that it can be entirely reasonable to change a non-key p
 ```cpp
 EmpIDSet::iterator i = se.find(selectedID);
 if (i != se.end()) {
-  i->setTitle("Corporate Deity");       // some STL implementations will
-}                                       // reject this line because *i is const
+  i->setTitle("Corporate Deity");  // some STL implementations will
+}  // reject this line because *i is const
 ```
 
 To get this to compile and behave correctly, we must cast away the constness of `*i`. Here’s the correct way to do it:
 
 ```cpp
-if (i != se.end()) {                                        // cast away
-  const_cast<Employee&>(*i).setTitle("Corporate Deity");    // constness
-}                                                           // of *i
+if (i != se.end()) {                                      // cast away
+  const_cast<Employee&>(*i).setTitle("Corporate Deity");  // constness
+}  // of *i
 ```
 
 This takes the object pointed to by `i`, tells your compilers to treat the result of the cast as a reference to a (non-`const`) `Employee`, then invoke `setTitle` on the reference. Rather than explain why this works, I’ll explain why an alternative approach fails to behave the way people often expect it to.
@@ -129,26 +126,26 @@ This takes the object pointed to by `i`, tells your compilers to treat the resul
 Many people come up with this code,
 
 ```cpp
-if (i != se.end()) {                                          // cast *i
-  static_cast<Employee>(*i).setTitle("Corporate Deity");      // to an
-}                                                             // Employee
+if (i != se.end()) {                                      // cast *i
+  static_cast<Employee>(*i).setTitle("Corporate Deity");  // to an
+}  // Employee
 ```
 
 which is equivalent to the following:
 
 ```cpp
-if (i != se.end()) {                                      // same as above,
-  ((Employee)(*i)).setTitle("Corporate Deity");           // but using C
-}                                                         // cast syntax
+if (i != se.end()) {                             // same as above,
+  ((Employee)(*i)).setTitle("Corporate Deity");  // but using C
+}  // cast syntax
 ```
 
 Both of these compile, and because these are equivalent, they’re wrong for the same reason. At runtime, they don’t modify `*i`! In both cases, the result of the cast is a temporary anonymous object that is a <em>copy</em> of `*i`, and `setTitle` is invoked on the anonymous object, not on `*i`! `*i` isn’t modified, because `setTitle` is never invoked on that object, it’s invoked on a <em>copy</em> of that object. Both syntactic forms are equivalent to this:
 
 ```cpp
-  if (i != se.end()) {
-    Employee tempCopy(*i);                    // copy *i into tempCopy
-    tempCopy.setTitle("Corporate Deity");     // modify tempCopy
-  }
+if (i != se.end()) {
+  Employee tempCopy(*i);                 // copy *i into tempCopy
+  tempCopy.setTitle("Corporate Deity");  // modify tempCopy
+}
 ```
 
 Now the importance of a cast to a reference should be clear. By casting to a reference, we avoid creating a new object. Instead, the result of the cast is a reference to an <em>existing</em> object, the object pointed to by `i`. When we invoke `setTitle` on the object indicated by the reference, we’re invoking `setTitle` on `*i`, and that’s exactly what we want.
@@ -172,28 +169,27 @@ Most casts can be avoided, and that includes the ones we’ve just considered. I
 Here’s the same tired employee example, this time written in a safe, portable manner:
 
 ```cpp
-EmpIDSet se;                       // as before, se is a set of employees
-                                   // sorted by ID number
+EmpIDSet se;  // as before, se is a set of employees
+              // sorted by ID number
 
-Employee selectedID;               // as before, selectedID is a dummy
-                                   // employee with the desired ID number
+Employee selectedID;  // as before, selectedID is a dummy
+                      // employee with the desired ID number
 ...
 
-EmpIDSet::iterator i =
-  se.find(selectedID);             // Step 1: find element to change
+EmpIDSet::iterator i = se.find(selectedID);  // Step 1: find element to change
 
 if (i != se.end()) {
-  Employee e(*i);                  // Step 2: copy the element
+  Employee e(*i);  // Step 2: copy the element
 
-  e.setTitle("Corporate Deity");   // Step 3: modify the copy
+  e.setTitle("Corporate Deity");  // Step 3: modify the copy
 
-  se.erase(i++);                   // Step 4: remove the element;
-                                   // increment the iterator to maintain
-                                   // its validity (see Item 9)
+  se.erase(i++);  // Step 4: remove the element;
+                  // increment the iterator to maintain
+                  // its validity (see Item 9)
 
-  se.insert(i, e);                 // Step 5: insert new value; hint that its
-                                   // location is the same as that of the
-}                                  // original element
+  se.insert(i, e);  // Step 5: insert new value; hint that its
+                    // location is the same as that of the
+}  // original element
 ```
 
 You’ll excuse my putting it this way, but the <em>key</em> thing to remember is that with `set` and `multiset`, if you perform any in-place modifications of container elements, you are responsible for making sure that the container remains sorted.

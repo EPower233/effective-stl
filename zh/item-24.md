@@ -5,10 +5,10 @@
 ```cpp
 class Widget {
 public:
-    Widget();
-    Widget(double weight);
-    Widget& operator=(double weight);
-    ...
+  Widget();
+  Widget(double weight);
+  Widget& operator=(double weight);
+  ...
 };
 ```
 
@@ -59,15 +59,15 @@ m[1] = 1.50;
 在功能上等同于：
 
 ```cpp
-typedef map<int, Widget> IntWidgetMap;             // typedef是为了
-                                                  // 方便而使用的
-pair<IntWidgetMap::iterator, bool> result =        // 用键值1和默认构造
-    m.insert(IntWidgetMap::value_type(1, Widget())); // 的值对象创建一个新
-                                                  // 的map条目；对
-                                                  // value_type的解释
-                                                  // 见下文
-result.first->second = 1.50;                       // 为新构造的值对象
-                                                  // 赋值
+typedef map<int, Widget> IntWidgetMap;                // typedef是为了
+                                                      // 方便而使用的
+pair<IntWidgetMap::iterator, bool> result =           // 用键值1和默认构造
+    m.insert(IntWidgetMap::value_type(1, Widget()));  // 的值对象创建一个新
+                                                      // 的map条目；对
+                                                      // value_type的解释
+                                                      // 见下文
+result.first->second = 1.50;                          // 为新构造的值对象
+                                                      // 赋值
 ```
 
 现在应该明白为什么这种方式会降低性能了。我们先默认构造了一个`Widget`，然后立刻赋给它新的值。如果“直接使用我们所需要的值构造一个`Widget`”比“先默认构造一个`Widget`再赋值”效率更高，那么，我们最好把对`operator[]`的使用（包括与之相伴的构造和赋值）换成对`insert`的直接调用：
@@ -83,11 +83,11 @@ m.insert(IntWidgetMap::value_type(1, 1.50));
 我前面已经提到过，`operator[]`的设计目的是为了提供“添加和更新”的功能，现在我们已经知道，当作为“添加”操作时，`insert`比`operator[]`效率更高。当我们做更新操作时，即，当一个等价的键（见[第19条](item-19.md)）已经在映射表中时，形势恰好反过来了。为了看清楚为什么会这样，请看一下做更新操作时我们的选择：
 
 ```cpp
-m[k] = v;                                   // 使用operator[]把
-                                            // k的值更新为v
+m[k] = v;  // 使用operator[]把
+           // k的值更新为v
 m.insert(IntWidgetMap::value_type(k, v)).first->second = v;
-                                            // 使用insert把k的值
-                                            // 更新为v
+// 使用insert把k的值
+// 更新为v
 ```
 
 仅仅从语法形式本身来考虑，或许已经会促使你选择`operator[]`了，但现在我们要讲的是效率问题，所以我们将忽略这个因素。
@@ -99,35 +99,32 @@ m.insert(IntWidgetMap::value_type(k, v)).first->second = v;
 最好STL能提供一个函数，它兼具以上两种操作的优点，即在一个语法包内提供高效的添加和更新功能。比如，不难想象类似下面的调用接口：
 
 ```cpp{2}
-iterator affectedPair =              // 如果k不在map m中，则高效地把
-    efficientAddOrUpdate(m, k, v);   // pair(k, v)添加到m中；不然就高效地
-                                     // 把与k相关联的值更新为v。返回一个迭代
-                                     // 器，指向刚刚添加的或更新的pair
+iterator affectedPair =             // 如果k不在map m中，则高效地把
+    efficientAddOrUpdate(m, k, v);  // pair(k, v)添加到m中；不然就高效地
+                                    // 把与k相关联的值更新为v。返回一个迭代
+                                    // 器，指向刚刚添加的或更新的pair
 ```
 
 尽管STL中没有这样的函数，但是，正如下面的代码所示，自己写一个这样的函数并不太困难。代码中的注释总结了每一行所做的事情，而代码之后的段落又提供了进一步的解释。
 
 ```cpp
-template<typename MapType,                 // map的类型
-         typename KeyArgType,              // KeyArgType和ValueArgType
-         typename ValueArgType>            // 为什么是类型参数，请参见下文
-typename MapType::iterator
-efficientAddOrUpdate(MapType& m,
-                     const KeyArgType& k,
-                     const ValueArgType& v)
-{
-    typename MapType::iterator lb =        // 确定k在什么位置或应在什么位置；
-        m.lower_bound(k);                  // 此处为何需要“typename”，请参见
-                                           // 本书“引言”的“代码例子”部分
-    if (lb != m.end() &&                   // 如果lb指向的pair的键与k等价，
-        !(m.key_comp()(k, lb->first))) {
-        lb->second = v;                    // 则更新pair的值并返回指向该
-        return lb;                         // pair的迭代器
-    }
-    else {
-        typedef typename MapType::value_type MVT;
-        return m.insert(lb, MVT(k, v));    // 把pair<k, v>添加到m中，并
-    }                                      // 返回一个指向该新元素的迭代器
+template <typename MapType,       // map的类型
+          typename KeyArgType,    // KeyArgType和ValueArgType
+          typename ValueArgType>  // 为什么是类型参数，请参见下文
+typename MapType::iterator efficientAddOrUpdate(MapType&            m,
+                                                const KeyArgType&   k,
+                                                const ValueArgType& v) {
+  typename MapType::iterator lb =  // 确定k在什么位置或应在什么位置；
+      m.lower_bound(k);            // 此处为何需要“typename”，请参见
+                                   // 本书“引言”的“代码例子”部分
+  if (lb != m.end() &&             // 如果lb指向的pair的键与k等价，
+      !(m.key_comp()(k, lb->first))) {
+    lb->second = v;  // 则更新pair的值并返回指向该
+    return lb;       // pair的迭代器
+  } else {
+    typedef typename MapType::value_type MVT;
+    return m.insert(lb, MVT(k, v));  // 把pair<k, v>添加到m中，并
+  }  // 返回一个指向该新元素的迭代器
 }
 ```
 
@@ -138,17 +135,17 @@ efficientAddOrUpdate(MapType& m,
 关于这一实现，有趣的一点是，KeyArgType和ValueArgType不必是存储在映射表中的类型。只要它们能够转换成存储在映射表中的类型就可以了。另一种选择是去掉类型参数KeyArgType和ValueArgType，而用`MapType::key_type`和`MapType::mapped_type`来代替。然而，如果这样做的话，在函数被调用时可能会导致不必要的类型转换。比如，再看一下本条款的例子中所用的映射表定义：
 
 ```cpp
-map<int, Widget> m;              // 同前
+map<int, Widget> m;  // 同前
 ```
 
 前面说过，`Widget`接受来自`double`的赋值：
 
 ```cpp
-class Widget {                   // 同前
+class Widget {  // 同前
 public:
-    ...
-    Widget& operator=(double weight);
-    ...
+  ...
+  Widget& operator=(double weight);
+  ...
 };
 ```
 

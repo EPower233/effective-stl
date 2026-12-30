@@ -7,55 +7,55 @@
 如果有一个函数f和一个对象x，现在希望在x上调用f，而我们在x的成员函数之外，那么为了执行这个调用，C++提供了3种不同的语法：
 
 ```cpp{1,3,6}
-f(x);                                      // 语法#1：f为一个非成员函数
+f(x);  // 语法#1：f为一个非成员函数
 
-x.f();                                     // 语法#2：f是成员函数，并且x
-                                           // 是一个对象或对象的引用
+x.f();  // 语法#2：f是成员函数，并且x
+        // 是一个对象或对象的引用
 
-p->f();                                    // 语法#3：f是成员函数，并且p
-                                           // 是一个指向对象x的指针
+p->f();  // 语法#3：f是成员函数，并且p
+         // 是一个指向对象x的指针
 ```
 
 现在假设有一个可用于测试`Widget`对象的函数：
 
 ```cpp
-void test(Widget& w);                      // 测试w，如果它不能通过测试，
-                                           // 则将它标记为“失败”
+void test(Widget& w);  // 测试w，如果它不能通过测试，
+                       // 则将它标记为“失败”
 ```
 
 另有一个存放`Widget`对象的容器：
 
 ```cpp
-vector<Widget> vw;                         // vw存储widget
+vector<Widget> vw;  // vw存储widget
 ```
 
 为了测试vw中的每一个`Widget`对象，自然可以用如下的方式来调用`for_each`：
 
 ```cpp{1}
-for_each(vw.begin(), vw.end(), test);      // 调用#1（可以通过编译）
+for_each(vw.begin(), vw.end(), test);  // 调用#1（可以通过编译）
 ```
 
 但是，假如test是`Widget`的成员函数，即`Widget`支持自测：
 
 ```cpp
-class Widget{
+class Widget {
 public:
-    ...
-    void test();                           // 执行自测，如果不通过，
-    ...                                    // 则把*this标记为“失败”
+  ...
+  void test();  // 执行自测，如果不通过，
+  ...           // 则把*this标记为“失败”
 };
 ```
 
 那么在理想情况下，应该也可以用`for_each`在vw中的每个对象上调用`Widget::test`成员函数：
 
 ```cpp{1}
-for_each(vw.begin(), vw.end(), &Widget::test);    // 调用#2（不能通过编译）
+for_each(vw.begin(), vw.end(), &Widget::test);  // 调用#2（不能通过编译）
 ```
 
 实际上，如果真的很理想的话，那么对于一个存放`Widget*`指针的容器，应该也可以通过`for_each`来调用`Widget::test`：
 
 ```cpp
-list<Widget *> lpw;
+list<Widget*> lpw;
 for_each(lpw.begin(), lpw.end(), &Widget::test);  // 调用#3（也不能通过编译）
 ```
 
@@ -78,18 +78,18 @@ Function for_each(InputIterator begin, InputIterator end, Function f)
 `mem_fun`、`mem_fun_ref`的做法其实很简单，只要看一看其中任意一个函数的声明就很清楚了。它们是真正的函数模板，针对它们所配接的成员函数的原型的不同（包括参数个数的不同以及常数属性的不同），有几种变化形式。我们来看其中一个声明，以便了解它是如何工作的：
 
 ```cpp{3}
-template<typename R, typename C>            // 该mem_fun声明针对不带参数的
-mem_fun_t<R,C>                             // 非const成员函数；C是类，R是
-mem_fun(R(C::*pmf)());                     // 所指向的成员函数的返回类型
+template <typename R, typename C>  // 该mem_fun声明针对不带参数的
+mem_fun_t<R, C>                    // 非const成员函数；C是类，R是
+    mem_fun(R (C::*pmf)());        // 所指向的成员函数的返回类型
 ```
 
 `mem_fun`带一个指向某个成员函数的指针参数pmf，并且返回一个`mem_fun_t`类型的对象。`mem_fun_t`是一个函数子类，它拥有该成员函数的指针，并提供了`operator()`函数，在`operator()`中调用了通过参数传递进来的对象上的该成员函数。例如，请看下面一段代码：
 
 ```cpp{4}
-list<Widget *> lpw;                        // 同前面一样
+list<Widget*> lpw;  // 同前面一样
 ...
 for_each(lpw.begin(), lpw.end(),
-         mem_fun(&Widget::test));          // 现在可以通过编译了
+         mem_fun(&Widget::test));  // 现在可以通过编译了
 ```
 
 `for_each`接收到一个类型为`mem_fun_t`的对象，该对象中保存了一个指向`Widget::test`的指针。对于lpw中的每一个`Widget*`指针，`for_each`将会使用语法#1来调用`mem_fun_t`对象，然后，该对象立即用语法#3调用`Widget*`指针的`Widget::test()`。
@@ -99,22 +99,22 @@ for_each(lpw.begin(), lpw.end(),
 其实，这些由`mem_fun`和`mem_fun_ref`产生的对象不仅使得STL组件可以通过同一种语法形式来调用所有的函数，而且它们还提供了一些重要的类型定义，就像`fun_ptr`所产生的对象一样。关于这些类型定义的来龙去脉请参阅[第40条](item-40.md)，这里我不再重复。不过，现在我们来理解一下为什么下面的语句可以通过编译：
 
 ```cpp
-for_each(vw.begin(), vw.end(), test);      // 同上，调用#1；可以通过编译
+for_each(vw.begin(), vw.end(), test);  // 同上，调用#1；可以通过编译
 ```
 
 而下面的代码却不能：
 
 ```cpp
-for_each(vw.begin(), vw.end(), & Widget::test);  // 同上，调用#2；
-                                                 // 不能通过编译
-for_each(lpw.begin(),lpw.end(), &Widget::test);  // 同上，调用#3；
-                                                 // 不能通过编译
+for_each(vw.begin(), vw.end(), &Widget::test);    // 同上，调用#2；
+                                                  // 不能通过编译
+for_each(lpw.begin(), lpw.end(), &Widget::test);  // 同上，调用#3；
+                                                  // 不能通过编译
 ```
 
 第一个调用（调用#1)传入了一个真正的函数，所以没有必要为`for_each`调整语法形式。`for_each`算法只要用正常的语法形式进行调用即可。而且`for_each`也不需要`ptr_fun`所引入的那些类型定义，所以当我们将test传给`for_each`的时候，并不需要使用`ptr_fun`。不过，如果我们加上了类型定义也无妨，所以下面的代码其实与上面的调用#1是一样的：
 
 ```cpp{1}
-for_each(vw.begin(), vw.end(), ptr_fun(test));   // 与调用#1的行为一样
+for_each(vw.begin(), vw.end(), ptr_fun(test));  // 与调用#1的行为一样
 ```
 
 如果你对什么时候该使用`ptr_fun`，什么时候不该使用`ptr_fun`感到困惑，那么你可以在每次将一个函数传递给一个STL组件的时候总是使用它。STL不会在意的，而且这样做也不会带来运行时的性能损失。最糟糕的顶多是，在其他人阅读你的代码时，如果看到了不必要的`ptr_fun`可能会皱起眉头。所以，我可以这样认为，你是否选择这种做法完全取决于你对于皱眉现象的承受能力。

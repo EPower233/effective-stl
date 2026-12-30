@@ -13,20 +13,20 @@ vector<Widget> vw1, vw2;
 
 ...
 
-vw1.insert(vw1.end(), vw2.begin(), vw2.end());   // append to vw1 a copy
-                                                 // of the Widgets in vw2
+vw1.insert(vw1.end(), vw2.begin(), vw2.end());  // append to vw1 a copy
+                                                // of the Widgets in vw2
 ```
 
 If you have a `vector` and a `deque`, you do the same thing:
 
 ```cpp
 vector<Widget> vw;
-deque<Widget> dw;
+deque<Widget>  dw;
 
 ...
 
-vw.insert(vw.end(), dw.begin(), dw.end());       // append to vw a copy
-                                                 // of the Widgets in dw
+vw.insert(vw.end(), dw.begin(), dw.end());  // append to vw a copy
+                                            // of the Widgets in dw
 ```
 
 In fact, you can do this no matter what the type of the container holding the objects to be copied. Even custom containers work:
@@ -38,24 +38,26 @@ vector<Widget> vw;
 list<Widget> lw;
 ...
 
-vw.insert(vw.begin(), lw.begin(), lw.end());       // prepend to vw a copy
-                                                   // of the Widgets in lw
+vw.insert(vw.begin(), lw.begin(), lw.end());  // prepend to vw a copy
+                                              // of the Widgets in lw
 
 set<Widget> sw;
 ...
 
-vw.insert(vw.begin(), sw.begin(), sw.end());       // prepend to vw a copy
-                                                   // of the Widgets in sw
+vw.insert(vw.begin(), sw.begin(), sw.end());  // prepend to vw a copy
+                                              // of the Widgets in sw
 
-template<typename T,                               // template for a custom
-          typename Allocator = allocator<T> >      // STL-compatible
-class SpecialContainer { ... };                    // container
+template <typename T,                          // template for a custom
+          typename Allocator = allocator<T> >  // STL-compatible
+class SpecialContainer {
+  ...
+};  // container
 
 SpecialContainer<Widget> scw;
 ...
 
-vw.insert(vw.end(), scw.begin(), scw.end());       // append to vw a copy
-                                                   // of the Widgets in scw
+vw.insert(vw.end(), scw.begin(), scw.end());  // append to vw a copy
+                                              // of the Widgets in scw
 ```
 
 This flexibility is possible because `vector`’s range `insert` function isn’t a function at all. Rather, it’s a <em>member function template</em> that can be instantiated with <em>any iterator type</em> to generate a specific range `insert` function. For `vector`, the Standard declares the `insert` template like this:
@@ -64,14 +66,12 @@ This flexibility is possible because `vector`’s range `insert` function isn’
 template <class T, class Allocator = allocator<T> >
 class vector {
 public:
-
   ...
 
   template <class InputIterator>
   void insert(iterator position, InputIterator first, InputIterator last);
 
   ...
-
 };
 ```
 
@@ -84,32 +84,33 @@ Unfortunately, the STL implementation that ships with MSVC versions 4–6 declar
 Because the STL implementation shipping with MSVC4–6 was designed for a compiler lacking member function templates, the library’s authors approximated the functionality of such templates by replacing each template with a specific function, one that accepted only iterators from the same container type. For `insert`, for example, the member function template was replaced with this:
 
 ```cpp
-void insert( iterator position,                     // "iterator" is the
-           iterator first, iterator last);          // container's iterator type
+void insert(iterator position,  // "iterator" is the
+            iterator first,
+            iterator last);  // container's iterator type
 ```
 
 This restricted form of range member functions makes it possible to perform a range `insert` from a `vector<Widget>` to a `vector<Widget>` or from a `list<int>` to a `list<int>`, but not from a `vector<Widget>` to a `list<Widget>` or from a `set<int>` to a `deque<int>`. It’s not even possible to do a range `insert` (or `assign` or construction) from a `vector<long>` to a `vector<int>`, because `vector<long>::iterator` is not the same type as a `vector<int>::iterator`. As a result, the following perfectly valid code fails to compile using MSVC4–6:
 
 ```cpp
-istream_iterator<Widget> begin(cin), end;       // create begin and end
-                                                // iterators for reading
-                                                // Widgets from cin
-                                                // (see Item 6)
+istream_iterator<Widget> begin(cin), end;  // create begin and end
+                                           // iterators for reading
+                                           // Widgets from cin
+                                           // (see Item 6)
 
-vector<Widget> vw(begin, end);                  // read cin's Widgets into vw
-                                                // (again, see Item 6); won't
-                                                // compile with MSVC4–6
+vector<Widget> vw(begin, end);  // read cin's Widgets into vw
+                                // (again, see Item 6); won't
+                                // compile with MSVC4–6
 
 list<Widget> lw;
 ...
-lw.assign(vw.rbegin(), vw.rend());              // assign vw's contents to lw
-                                                // (in reverse order); won't
-                                                // compile with MSVC4–6
+lw.assign(vw.rbegin(), vw.rend());  // assign vw's contents to lw
+                                    // (in reverse order); won't
+                                    // compile with MSVC4–6
 SpecialContainer<Widget> scw;
 ...
-scw.insert(scw.end(), lw.begin(), lw.end());    // insert at the end of scw a
-                                                // copy of the Widgets in lw;
-                                                // won't compile with
+scw.insert(scw.end(), lw.begin(), lw.end());  // insert at the end of scw a
+                                              // copy of the Widgets in lw;
+                                              // won't compile with
 MSVC4–6
 ```
 
@@ -120,16 +121,16 @@ So what do you do if you must use MSVC4–6? That depends on the MSVC version yo
 Look again at the valid code examples that fail to compile with the STL that accompanies MSVC4–6:
 
 ```cpp
-vector<Widget> vw(begin, end);                  // rejected by the MSVC4-6
-                                                // STL implementation
+vector<Widget> vw(begin, end);  // rejected by the MSVC4-6
+                                // STL implementation
 
 list<Widget> lw;
 ...
-lw.assign(vw.rbegin(), vw.rend());              //also rejected
+lw.assign(vw.rbegin(), vw.rend());  //also rejected
 
 SpecialContainer<Widget> scw;
 ...
-scw.insert(scw.end(), lw.begin(), lw.end());    // ditto
+scw.insert(scw.end(), lw.begin(), lw.end());  // ditto
 ```
 
 These calls look rather different, but they all fail for the same reason: missing member function templates in the STL implementation. There’s a single cure for all of them: use `copy` and an insert iterator (see [Item 30](./item-30.md)) instead. Here, for example, are the workarounds for the examples above:
@@ -137,9 +138,9 @@ These calls look rather different, but they all fail for the same reason: missin
 ```cpp
 istream_iterator<Widget> begin(cin), end;
 
-vector<Widget> vw;                                // default-construct vw;
-copy(begin, end, back_inserter(vw));              // then copy the
-                                                  // Widgets in cin into it
+vector<Widget> vw;                    // default-construct vw;
+copy(begin, end, back_inserter(vw));  // then copy the
+                                      // Widgets in cin into it
 
 list<Widget> lw;
 ...
@@ -150,8 +151,9 @@ copy(vw.rbegin(), vw.rend(), back_inserter(lw));  // Widgets; copy over
 
 SpecialContainer<Widget> scw;
 ...
-copy(lw.begin(), lw.end(),                        // copy lw's Widgets to
-      inserter(scw, scw.end()));                  // the end of scw
+copy(lw.begin(),
+     lw.end(),                   // copy lw's Widgets to
+     inserter(scw, scw.end()));  // the end of scw
 ```
 
 I encourage you to use these `copy`-based workarounds with the library that ships with MSVC4–5, but beware! Don’t fall into the trap of becoming so comfortable with the workarounds, you forget that they are <em>workarounds</em>. As [Item 5](./item-05.md) explains, using the `copy` algorithm is almost always inferior to using a range member function, so as soon as you have a chance to upgrade your STL platform to one that supports member function templates, stop using `copy` in places where range member functions are the proper approach.

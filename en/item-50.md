@@ -33,19 +33,22 @@ Under the hood, `rope`s are implemented as trees of reference-counted substrings
 - A variety of <strong>nonstandard function objects and adapters</strong>. The original HP STL implementation included more functor classes than made it into standard C++. Two of the more widely missed by old-time STL hackers are `select1st` and `select2nd`, because they are so useful for working with `map`s and `multimap`s. Given a `pair`, `select1st` returns its first component and `select2nd` returns its second. These nonstandard functor class templates can be used as follows:
 
 ```cpp
-  map<int, string> m;
+map<int, string> m;
 
-  ...
+...
 
-  // write all the map keys to cout
-  transform(m.begin(), m.end(),
-            ostream_iterator<int>(cout, "\n"),
-            select1st<map<int, string>::value_type>());
+// write all the map keys to cout
+transform(m.begin(),
+          m.end(),
+          ostream_iterator<int>(cout, "\n"),
+          select1st<map<int, string>::value_type>());
 
-  // create a vector and copy all the values in the map into it
-  vector<string> v;
-  transform(m.begin(), m.end(), back_inserter(v),
-            select2nd<map<int, string>::value_type>());
+// create a vector and copy all the values in the map into it
+vector<string> v;
+transform(m.begin(),
+          m.end(),
+          back_inserter(v),
+          select2nd<map<int, string>::value_type>());
 ```
 
 As you can see, `select1st` and `select2nd` make it easy to use algorithm calls in places where you might otherwise have to write your own loops (see [Item 43](./item-43.md)), but, if you use these functors, the fact that they are nonstandard leaves you open to the charge that you are writing unportable and unmaintainable code (see [Item 47](./item-47.md)). Diehard STL aficionados don’t care. They consider it an injustice that `select1st` and `select2nd` didn’t make it into the Standard in the first place.
@@ -61,17 +64,18 @@ STLport’s primary selling point is that it offers a modified version of SGI’
 Most of STLport’s modifications to SGI’s code base focus on improved portability, but STLport’s STL is also the only implementation I know that offers a “debug mode” to help detect improper use of the STL — uses that compile but lead to undefined runtime behavior. For example, [Item 30](./item-30.md) uses this example in its discussion of the common mistake of writing beyond the end of a container:
 
 ```cpp
-int transmogrify(int x);                      // this function produces
-                                              // some new value from x
+int transmogrify(int x);  // this function produces
+                          // some new value from x
 
 vector<int> values;
 
-...                                           // put data into values
+...  // put data into values
 
 vector<int> results;
-transform(values.begin(), values.end(),       // this will attempt to
-          results.end(),                      // write beyond the
-          transmogrify);                      // end of results!
+transform(values.begin(),
+          values.end(),   // this will attempt to
+          results.end(),  // write beyond the
+          transmogrify);  // end of results!
 ```
 
 This will compile, but when run, it yields undefined results. If you’re lucky, something horrible will happen inside the call to `transform`, and debugging the problem will be relatively straightforward. If you’re not lucky, the call to `transform` will trash data somewhere in your address space, but you won’t discover that until later. At that point, determining the cause of the memory corruption will be — shall we say? — <em>challenging</em>.
@@ -107,19 +111,20 @@ Boost’s second attraction for STL fans is its bevy of STL-related function obj
 class Widget {
 public:
   ...
-  int readStream(istream& stream);               // readStream takes
-  ...                                            // its parameter by
-};                                               // reference
+  int readStream(istream& stream);  // readStream takes
+  ...                               // its parameter by
+};  // reference
 
 vector<Widget*> vw;
 
 ...
-for_each(                                        // most STL platforms
-  vw.begin(), vw.end(),                          // try to generate a
-  bind2nd(mem_fun(&Widget::readStream), cin)     // reference to a
-);                                               // reference in this
-                                                 // call; such code
-                                                 // won't compile
+for_each(  // most STL platforms
+    vw.begin(),
+    vw.end(),                                   // try to generate a
+    bind2nd(mem_fun(&Widget::readStream), cin)  // reference to a
+);                                              // reference in this
+                                                // call; such code
+                                                // won't compile
 ```
 
 Boost’s function objects avoid this and other issues, plus they expand the expressiveness of function objects considerably.

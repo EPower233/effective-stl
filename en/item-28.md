@@ -4,16 +4,16 @@ Invoking the `base` member function on a `reverse_iterator` yields the “corres
 
 ```cpp
 vector<int> v;
-v.reserve(5);                              // see Item 14
+v.reserve(5);  // see Item 14
 
-for (int i = 1; i <= 5; ++i) {             // put 1-5 in the vector
+for (int i = 1; i <= 5; ++i) {  // put 1-5 in the vector
   v.push_back(i);
 }
 
-vector<int>::reverse_iterator ri =         // make ri point to the 3
-  find(v.rbegin(), v.rend(), 3);
+vector<int>::reverse_iterator ri =  // make ri point to the 3
+    find(v.rbegin(), v.rend(), 3);
 
-vector<int>::iterator i(ri.base());        // make i the same as ri's base
+vector<int>::iterator i(ri.base());  // make i the same as ri's base
 ```
 
 After executing this code, things can be thought of as looking like this:
@@ -57,14 +57,14 @@ It’s worth looking at the code to perform such an erasure, because it holds a 
 ```cpp
 vector<int> v;
 
-...                                     // as above, put 1-5 in v
+...  // as above, put 1-5 in v
 
-vector<int>::reverse_iterator ri =      // as above, make ri point to the 3
-  find(v.rbegin(), v.rend(), 3);
+vector<int>::reverse_iterator ri =  // as above, make ri point to the 3
+    find(v.rbegin(), v.rend(), 3);
 
-v.erase(--ri.base());                   // attempt to erase at the position
-                                        // preceding ri.base(); for a vector,
-                                        // this will typically not compile
+v.erase(--ri.base());  // attempt to erase at the position
+                       // preceding ri.base(); for a vector,
+                       // this will typically not compile
 ```
 
 There’s nothing wrong with this design. The expression `--ri.base()` correctly specifies the element we’d like to erase. Furthermore, this code will work with every standard container except `vector` and `string`. It might work with `vector` and `string`, too, but for many `vector` and `string` implementations, it won’t compile. In such implementations, `iterator`s (and `const_iterator`s) are implemented as built-in pointers, so the result of `ri.base()` is a pointer.
@@ -72,10 +72,10 @@ There’s nothing wrong with this design. The expression `--ri.base()` correctly
 Both C and C++ dictate that pointers returned from functions shall not be modified, so for STL platforms where `string` and `vector` `iterator`s are pointers, expressions like `--ri.base()` won’t compile. To portably erase something at a position specified by a `reverse_iterator`, then, you must take pains to avoid modifying `base`’s return value. No problem. If you can’t decrement the result of calling `base`, just increment the `reverse_iterator` and <em>then</em> call `base`!
 
 ```cpp
-...                                    // as above
+...  // as above
 
-v.erase((++ri).base());                // erase the element pointed to by
-                                       // ri; this should always compile
+v.erase((++ri).base());  // erase the element pointed to by
+                         // ri; this should always compile
 ```
 
 Because this approach works with every standard container, it is the preferred technique for erasing an element pointed to by a `reverse_iterator`.

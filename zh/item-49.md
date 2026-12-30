@@ -3,13 +3,13 @@
 STL允许在定义一个`vector`容器的同时指定它的大小：
 
 ```cpp
-vector<int> v(10);                       // 创建一个size为10的vector
+vector<int> v(10);  // 创建一个size为10的vector
 ```
 
 `string`的行为与`vector`非常相似，所以你可能期望写出这样的语句来：
 
 ```cpp
-string s(10);                            // 试图创建一个size为10的string
+string s(10);  // 试图创建一个size为10的string
 ```
 
 遗憾的是，它不能通过编译。`string`没有这样的带单个`int`实参的构造函数。下面是我的一个STL平台针对此错误给出的诊断消息：
@@ -44,7 +44,9 @@ std::basic_string<char, std::char_traits<char>, std::allocator<char> >
 这与前面的编译器诊断信息中用到的类型已经非常接近了，但不同编译器的输出信息可能会有一些变化。我所使用的另外一个STL平台按下面的方式来表示`string`：
 
 ```cpp
-basic_string<char, string_char_traits<char>, __default_alloc_template<false,0> >
+basic_string<char,
+             string_char_traits<char>,
+             __default_alloc_template<false, 0> >
 ```
 
 名称`string_char_traits`和＿`default_alloc_template`不属于C++标准，但这就是现实。有些STL实现会偏离C++标准。如果你不喜欢自己所使用的STL实现偏离C++标准，那么可以考虑换用其他的STL实现。[第50条](item-50.md)中介绍了一些可供你选择的STL实现。
@@ -52,7 +54,9 @@ basic_string<char, string_char_traits<char>, __default_alloc_template<false,0> >
 不管一条诊断信息用什么方式来引用`string`，简化诊断信息的技术都是一样的：用全程替换的办法，将`basic_string`长长的类型名替换为文本“`string`”。如果正在使用的是一个命令行编译器，那么通过像sed这样的程序或者像perl、python或ruby这样的脚本语言，很容易就可以做到这一点。（你可以在Zolman的文章“An STL Error Message Decryptor for Visual C++”<sup>[［26］](references.md#ref-26)</sup>中找到这样的脚本例子。）对于前面提到的编译器诊断信息，我们使用全程替换，将以下字符串替换为`string`：
 
 ```cpp
-std::basic_string<char, struct std::char_traits<char>, class std::allocator<char> >
+std::basic_string<char,
+                  struct std::char_traits<char>,
+                  class std::allocator<char> >
 ```
 
 则最终得到的结果如下：
@@ -74,11 +78,11 @@ std::allocator<char> &)' : cannot convert parameter 1 from 'const int' to
 ```cpp
 class NiftyEmailProgram {
 private:
-    typedef map<string, string> NicknameMap;
-    NicknameMap nicknames;                  // 从昵称到邮件地址的映射
+  typedef map<string, string> NicknameMap;
+  NicknameMap                 nicknames;  // 从昵称到邮件地址的映射
 public:
-    ...
-    void showEmailAddress(const string& nickname) const;
+  ...
+  void showEmailAddress(const string& nickname) const;
 };
 ```
 
@@ -211,17 +215,18 @@ void NiftyEmailProgram::showEmailAddress(const string& nickname) const
 - 输出迭代器［如`ostream_iterator`、`ostreambuf_iterator`（见[第29条](item-29.md)），以及那些由`back_inserter`、`front_inserter`和inserter函数返回的迭代器］在赋值操作符内部完成其输出或者插入工作，所以，如果在使用这些迭代器的时候犯了错误，那么你所看到的错误消息中可能会提到与赋值操作符有关的内容。为了直观地看到这种情况，你可以试着编译以下的代码：
 
 ```cpp
-vector<string*> v;                         // 试图将string *指针的容器
-copy(v.begin(), v.end(),                   // 按照string对象进行输出
+vector<string*> v;  // 试图将string *指针的容器
+copy(v.begin(),
+     v.end(),  // 按照string对象进行输出
      ostream_iterator<string>(cout, "\n"));
 ```
 
 - 如果你得到的错误消息来源于某一个STL算法的内部实现（例如，引起错误的源代码在&lt;algorithm&gt;中），那也许是你在调用算法的时候使用了错误的类型。例如，你可能使用了不恰当的迭代器类型。为了看清楚这样的用法错误是如何被报告的，你可以试着编译以下的代码：
 
 ```cpp
-list<int>::iterator i1, i2;                // 将一个双向迭代器传递给
-sort(i1, i2);                              // 一个需要随机访问迭代器
-                                           // 的算法
+list<int>::iterator i1, i2;  // 将一个双向迭代器传递给
+sort(i1, i2);                // 一个需要随机访问迭代器
+                             // 的算法
 ```
 
 - 如果你正在使用一个很常见的STL组件，比如`vector`、`string`或者`for_each`算法，但是从错误消息来看，编译器好像对此一无所知，那么可能是你没有包含相应的头文件。正如[第48条](item-48.md)中所述，在一个STL平台上能够顺利编译的代码，在移植到一个新的STL平台上时可能会出现这样的问题。

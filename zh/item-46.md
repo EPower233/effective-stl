@@ -35,9 +35,9 @@ sort(v.begin(), v.end(), doubleGreater);
 并不是将doubleGreater传递给`sort`，相反，它传递的是一个指向doubleGreater的指针。当`sort`模板被实例化的时候，编译器生成的函数声明如下所示：
 
 ```cpp{3}
-void sort(vector<double>::iterator first,   // 区间的开始
-          vector<double>::iterator last,    // 区间的末尾
-          bool (*comp)(double, double));    // 比较函数
+void sort(vector<double>::iterator first,  // 区间的开始
+          vector<double>::iterator last,   // 区间的末尾
+          bool (*comp)(double, double));   // 比较函数
 ```
 
 由于参数comp只是一个指向函数的指针，所以在`sort`内部每次comp被用到的时候，编译器都会产生一个间接的函数调用，即通过指针发出的调用。大多数编译器不会试图对通过函数指针执行的函数调用进行内联优化，即使像本例中那样，函数已经被声明为`inline`并且优化看起来也是直截了当的。为什么不试图对它们进行优化呢？可能是编译器厂商觉得这种优化不值得去做。设身处地地为编译器厂商想一想，他们有许多需求要完成，他们不可能什么事情都做。你要能这样想的话就不会苛求他们了。
@@ -49,7 +49,8 @@ void sort(vector<double>::iterator first,   // 区间的开始
 ```cpp
 set<string> s;
 ...
-transform(s.begin(), s.end(),
+transform(s.begin(),
+          s.end(),
           ostream_iterator<string::size_type>(cout, "\n"),
           mem_fun_ref(&string::size));
 ```

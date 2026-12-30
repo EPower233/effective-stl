@@ -11,7 +11,7 @@ Of the several available implementations for hashed containers, the two most com
 Hashed containers are associative containers, so it should not surprise you that, like all associative containers, they need to know the type of objects stored in the container, the comparison function for such objects, and the allocator for these objects. In addition, hashed containers require specification of a hashing function. That suggests the following declaration for hashed containers:
 
 ```cpp
-template<typename T,
+template <typename T,
           typename HashFunction,
           typename CompareFunction,
           typename Allocator = allocator<T> >
@@ -21,10 +21,10 @@ class hash_container;
 This is quite close to the SGI declaration for hashed containers, the primary difference being that SGI provides default types for `HashFunction` and `CompareFunction`. The SGI declaration for `hash_set` looks essentially like this (I’ve tweaked it a bit for presentation purposes):
 
 ```cpp
-template<typename T,
-          typename HashFunction = hash<T>,
+template <typename T,
+          typename HashFunction    = hash<T>,
           typename CompareFunction = equal_to<T>,
-          typename Allocator = allocator<T> >
+          typename Allocator       = allocator<T> >
 class hash_set;
 ```
 
@@ -35,12 +35,12 @@ The Dinkumware design for hashed containers adopts some different strategies. It
 For example, here’s the Dinkumware `hash_set` declaration (again, tweaked for presentation):
 
 ```cpp
-template<typename T, typename CompareFunction>
+template <typename T, typename CompareFunction>
 class hash_compare;
 
-template<typename T,
+template <typename T,
           typename HashingInfo = hash_compare<T, less<T> >,
-          typename Allocator = allocator<T> >
+          typename Allocator   = allocator<T> >
 class hash_set;
 ```
 
@@ -49,22 +49,21 @@ The interesting part of this interface design is the use of `HashingInfo`. The c
 After some tweaks for presentation, `hash_compare` (the default value for `HashingInfo`) looks more or less like this:
 
 ```cpp
-template<typename T, typename CompareFunction = less<T> >
+template <typename T, typename CompareFunction = less<T> >
 class hash_compare {
 public:
-
   enum {
-    bucket_size = 4,                    // max ratio of elements to buckets
-    min_buckets = 8                     // minimum number of buckets
+    bucket_size = 4,  // max ratio of elements to buckets
+    min_buckets = 8   // minimum number of buckets
 
   };
-  size_t operator()(const T&) const;    // hash function
+  size_t operator()(const T&) const;  // hash function
 
-  bool operator()(const T&,             // comparison function
+  bool operator()(const T&,  // comparison function
                   const T&) const;
 
-  ...                                   // a few things omitted, including
-};                                      // the use of CompareFunction
+  ...  // a few things omitted, including
+};  // the use of CompareFunction
 ```
 
 The overloading of `operator()` (in this case, to implement both the hashing and comparison functions) is a strategy that crops up more frequently than you might imagine. For another application of the same idea, take a look at [Item 23](./item-23.md).
@@ -74,7 +73,7 @@ The Dinkumware design allows you to write your own `hash_compare`-like class (po
 Notice that with both the SGI and the Dinkumware designs, you can leave all the decision-making to the implementations and simply write something like this:
 
 ```cpp
-hash_set<int> intTable;              // create a hashed set of ints
+hash_set<int> intTable;  // create a hashed set of ints
 ```
 
 For this to compile, the hash table must hold an integral type (such as `int`), because the default hashing functions are generally limited to integral types. (SGI’s default hashing function is slightly more flexible. [Item 50](./item-50.md) will tell you where to find all the details.)

@@ -7,16 +7,16 @@
 让我们看看你想出来的类型转换主意到底怎么样。下面的代码试图把一个`const_iterator`强制转换为`iterator`：
 
 ```cpp
-typedef deque<int> IntDeque;                  // 类型定义，简化代码
-typedef IntDeque::iterator Iter;
+typedef deque<int>               IntDeque;  // 类型定义，简化代码
+typedef IntDeque::iterator       Iter;
 typedef IntDeque::const_iterator ConstIter;
 
-ConstIter ci;                                 // ci是一个const_iterator
+ConstIter ci;  // ci是一个const_iterator
 ...
-Iter i(ci);                                   // 编译错误！从const_iterator到
-                                              // iterator没有隐式转换途径
-Iter i(const_cast<Iter>(ci));                 // 仍然是编译错误！不能将
-                                              // const_iterator强制转换为iterator
+Iter i(ci);                    // 编译错误！从const_iterator到
+                               // iterator没有隐式转换途径
+Iter i(const_cast<Iter>(ci));  // 仍然是编译错误！不能将
+                               // const_iterator强制转换为iterator
 ```
 
 这里只是以`deque`为例，但是用其他容器类（`list`、`set`、`multiset`、`map`、`multimap`，甚至[第25条](item-25.md)介绍的散列容器）得到的结果也是一样的。也许在`vector`或`string`类的情形下，强制转换的代码行能够通过编译，但这是非常特殊的情形，我们稍后再考虑。
@@ -28,15 +28,15 @@ Iter i(const_cast<Iter>(ci));                 // 仍然是编译错误！不能�
 如果你得到了一个`const_iterator`并且可以访问它所在的容器，那么这里有一条安全的、可移植的途径能得到对应的`iterator`[^1]，而且用不着涉及类型系统的强制转换。下面是这种方案的本质，不过，这段代码还需要稍做修改才能通过编译。
 
 ```cpp{8}
-typedef deque<int> IntDeque;                  // 同前
-typedef IntDeque::iterator Iter;
+typedef deque<int>               IntDeque;  // 同前
+typedef IntDeque::iterator       Iter;
 typedef IntDeque::const_iterator ConstIter;
-IntDeque d;
-ConstIter ci;
-...                                           // 使ci指向d
-Iter i(d.begin());                            // 使i指向d的起始位置
-advance(i, distance(i, ci));                  // 移动i，使它指向ci所指的位置
-                                              // （下面说明了为什么需要修改才能编译）
+IntDeque                         d;
+ConstIter                        ci;
+...                           // 使ci指向d
+Iter i(d.begin());            // 使i指向d的起始位置
+advance(i, distance(i, ci));  // 移动i，使它指向ci所指的位置
+                              // （下面说明了为什么需要修改才能编译）
 ```
 
 这种方法看上去非常简单和直接，也很令人惊奇。为了得到一个与`const_iterator`指向同一位置的`iterator`，首先创建一个新的`iterator`，将它指向容器的起始位置，然后取得`const_iterator`距离容器起始位置的偏移量，并将`iterator`向前移动相同的偏移量即可。这项任务是通过&lt;`iterator`&gt;中声明的两个函数模板来实现的：`distance`用以取得两个迭代器（它们指向同一个容器）之间的距离；`advance`则用于将一个迭代器移动指定的距离。如果i和ci指向同一个容器，则表达式`advance`(i,`distance`(i,ci))会使i和ci指向容器中相同的位置。
@@ -44,9 +44,10 @@ advance(i, distance(i, ci));                  // 移动i，使它指向ci所指�
 好，如果这段代码能够通过编译，那么它就能完成迭代器转换的任务。但它并不能通过编译。为了看清楚这是为什么，先来看`distance`的声明：
 
 ```cpp
-template<typename InputIterator>
-typename iterator_traits<InputIterator>::difference_type
-distance(InputIterator first, InputIterator last);
+template <typename InputIterator>
+typename iterator_traits<InputIterator>::difference_type distance(
+    InputIterator first,
+    InputIterator last);
 ```
 
 不必为长达56个字符的返回类型操心，也不用理会返回类型中的`difference_type`到底是什么。请仔细看看类型参数InputIterator的用法：
@@ -60,7 +61,7 @@ distance(InputIterator first, InputIterator last);
 当编译器看到一个`distance`调用的时候，它必须根据该调用的参数来推断出InputIterator所代表的类型。再来看看前面我说的不能通过编译的代码中的`distance`调用：
 
 ```cpp{1}
-advance(i, distance(i, ci));     // 移动i，使它指向ci所指的位置
+advance(i, distance(i, ci));  // 移动i，使它指向ci所指的位置
 ```
 
 i和ci分别是传递给`distance`函数的两个参数。i的类型为Iter，Iter是一个类型定义，代表了`deque<int>::iterator`。对于编译器而言，这意味着`distance`调用中的InputIterator是`deque<int>::iterator`。然而，ci的类型是ConstIter，而ConstIter也是一个类型定义，代表了`deque<int>::const_iterator`，这意味着InputIterator又是`deque<int>::const_iterator`类型。而要让InputIterator同时代表两种不同的类型是不可能的，所以，`distance`调用会失败，通常会产生一条长长的错误消息，可能会告诉你编译器无法推断出InputIterator的类型，也可能不会。
@@ -68,7 +69,7 @@ i和ci分别是传递给`distance`函数的两个参数。i的类型为Iter，It
 要想让`distance`调用顺利地通过编译，你需要排除这里的二义性。最简单的办法是显式地指明`distance`所使用的类型参数，从而避免让编译器来推断该类型参数。
 
 ```cpp{1}
-advance(i, distance<ConstIter>(i, ci));   // 将i和ci都当作const_iterator，
+advance(i, distance<ConstIter>(i, ci));  // 将i和ci都当作const_iterator，
                                          // 计算出它们之间的距离，然后将i移动
                                          // 这段距离
 ```

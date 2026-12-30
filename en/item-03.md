@@ -10,8 +10,8 @@ It may interest you to know how all this copying is accomplished. That’s easy.
 class Widget {
 public:
   ...
-  Widget(const Widget&);                 // copy constructor
-  Widget& operator=(const Widget&);      // copy assignment operator
+  Widget(const Widget&);             // copy constructor
+  Widget& operator=(const Widget&);  // copy assignment operator
   ...
 };
 ```
@@ -25,14 +25,16 @@ In the presence of inheritance, of course, copying leads to slicing. That is, if
 ```cpp
 vector<Widget> vw;
 
-class SpecialWidget:                    // SpecialWidget inherits from
-  public Widget { ... };                // Widget above
+class SpecialWidget :  // SpecialWidget inherits from
+                       public Widget {
+  ...
+};  // Widget above
 
 SpecialWidget sw;
 
-vw.push_back(sw);                       // sw is copied as a base class
-                                        // object into vw. Its specialness
-                                        // is lost during the copying
+vw.push_back(sw);  // sw is copied as a base class
+                   // object into vw. Its specialness
+                   // is lost during the copying
 ```
 
 The slicing problem suggests that inserting a derived class object into a container of base class objects is almost always an error. If you want the resulting object to <em>act</em> like a derived class object, e.g., invoke derived class virtual functions, etc., it <em>is</em> always an error. (For more background on the slicing problem, consult <em>Effective C++</em>, [Item 22](./item-22.md). For another example of where it arises in the STL, see [Item 38](./item-38.md).)
@@ -49,8 +51,8 @@ Widget w[maxNumWidgets];  // create an array of maxNumWidgets
 This constructs `maxNumWidgets Widget` objects, even if we normally expect to use only a few of them or we expect to immediately overwrite each default-constructed value with values we get from someplace else (e.g., a file). Using the STL instead of an array, we can use a `vector` that grows when it needs to:
 
 ```cpp
-vector<Widget> vw;             // create a vector with zero Widget
-                               // objects that will expand as needed
+vector<Widget> vw;  // create a vector with zero Widget
+                    // objects that will expand as needed
 ```
 
 We can also create an empty vector that contains enough space for `maxNumWidgets Widget`s, but where zero `Widget`s have been constructed:
@@ -58,7 +60,7 @@ We can also create an empty vector that contains enough space for `maxNumWidgets
 ```cpp
 vector<Widget> vw;
 
-vw.reserve(maxNumWidgets);    // see Item 14 for details on reserve
+vw.reserve(maxNumWidgets);  // see Item 14 for details on reserve
 ```
 
 Compared to arrays, STL containers are much more civilized. They create (by copying) only as many objects as you ask for, they do it only when you direct them to, and they use a default constructor only when you say they should. Yes, STL containers make copies, and yes, you need to understand that, but don’t lose sight of the fact that they’re still a big step up from arrays.

@@ -52,9 +52,7 @@ string s;
 
 ...
 
-if (s.size() < s.capacity()) {
-  s.push_back('x');
-}
+if (s.size() < s.capacity()) { s.push_back('x'); }
 ```
 
 the call to `push_back` can’t invalidate iterators (other than to `s`’s end), pointers, or references into the string, because the string’s capacity is guaranteed to be greater than its size. If, instead of performing a `push_back`, the code did an `insert` into an arbitrary location in the string, we’d still be guaranteed that no reallocation would take place during the insertion, but, in accord with the usual rule for iterator invalidation accompanying a `string` insertion, all iterators/pointers/references from the insertion point to the end of the string would be invalidated.

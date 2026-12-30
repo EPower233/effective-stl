@@ -3,7 +3,9 @@
 Neither C nor C++ allows you to truly pass functions as parameters to other functions. Instead, you must pass <em>pointers</em> to functions. For example, here’s a declaration for the standard library function `qsort`:
 
 ```cpp
-void qsort( void *base, size_t nmemb, size_t size,
+void qsort(void*  base,
+           size_t nmemb,
+           size_t size,
            int (*cmpfcn)(const void*, const void*));
 ```
 
@@ -12,24 +14,23 @@ void qsort( void *base, size_t nmemb, size_t size,
 STL function objects are modeled after function pointers, so the convention in the STL is that function objects, too, are passed by value (i.e., copied) when passed to and from functions. This is perhaps best demonstrated by the Standard’s declaration of `for_each`, an algorithm which both takes and returns a function object by value:
 
 ```cpp
-template<class InputIterator,
+template <class InputIterator,
           class Function>
-Function                              // note return-by-value
-for_each( InputIterator first,
-          InputIterator last,
-          Function f);                // note pass-by-value
+Function  // note return-by-value
+for_each(InputIterator first,
+         InputIterator last,
+         Function      f);  // note pass-by-value
 ```
 
 In truth, the pass-by-value case is not quite this iron-clad, because `for_each`’s caller could explicitly specify the parameter types at the point of the call. For example, the following would cause `for_each` to pass and return its functor by reference:
 
 ```cpp
-class DoSomething:
-  public unary_function<int, void> {        // Item 40 explains base class
+class DoSomething
+    : public unary_function<int, void> {  // Item 40 explains base class
 public:
-  void operator()(int x) { ... }
+  void operator()(int x){...}
 
   ...
-
 };
 
 typedef deque<int>::iterator DequeIntIter;  // convenience typedef
@@ -37,15 +38,15 @@ typedef deque<int>::iterator DequeIntIter;  // convenience typedef
 deque<int> di;
 ...
 
-DoSomething d;                              // create a function object
+DoSomething d;  // create a function object
 ...
 
-for_each<DequeIntIter,                      // call for_each with type
-          DoSomething&>(di.begin(),         // parameters of DequeIntIter
-                           di.end(),        // and DoSomething&;
-                           d);              // this forces d to be
-                                            // passed and returned
-                                            // by reference
+for_each<DequeIntIter,              // call for_each with type
+         DoSomething&>(di.begin(),  // parameters of DequeIntIter
+                       di.end(),    // and DoSomething&;
+                       d);          // this forces d to be
+                                    // passed and returned
+                                    // by reference
 ```
 
 Users of the STL almost never do this kind of thing, however, and some implementations of some STL algorithms won’t even compile if function objects are passed by reference. For the remainder of this Item, I’m going to pretend that function objects are always passed by value. In practice, that’s virtually always true.
@@ -59,51 +60,51 @@ The prohibition on polymorphic functors is equally unrealistic. C++ supports inh
 There is. Take the data and/or the polymorphism you’d like to put in your functor class, and move it into a different class. Then give your functor class a pointer to this new class. For example, if you’d like to create a polymorphic functor class containing lots of data,
 
 ```cpp
-template<typename T>
-class BPFC:                                      // BPFC = " Big Polymorphic
-  public                                         // Functor Class"
-    unary_function<T, void> {                    // Item 40 explains this
-                                                 // base class
+template <typename T>
+class BPFC :                             // BPFC = " Big Polymorphic
+              public                     // Functor Class"
+              unary_function<T, void> {  // Item 40 explains this
+                                         // base class
 
 private:
-  Widget w;                                      // this class has lots of data,
-  int x;                                         // so it would be inefficient
-  ...                                            // to pass it by value
+  Widget w;  // this class has lots of data,
+  int    x;  // so it would be inefficient
+  ...        // to pass it by value
 
 public:
-   virtual void operator()(const T& val) const;  // this is a virtual function,
-  ...                                            // so slicing would be bad
+  virtual void operator()(const T& val) const;  // this is a virtual function,
+  ...                                           // so slicing would be bad
 };
 ```
 
 create a small, monomorphic class that contains a pointer to an implementation class, and put all the data and virtual functions in the implementation class:
 
 ```cpp
-template<typename T>                          // new implementation class
-class BPFCImpl:                               // for modified BPFC
-  public unary_function<T, void> {
+template <typename T>  // new implementation class
+class BPFCImpl :       // for modified BPFC
+                  public unary_function<T, void> {
 private:
-  Widget w;                                   // all the data that used to
-  int x;                                      // be in BPFC are now here
+  Widget w;  // all the data that used to
+  int    x;  // be in BPFC are now here
   ...
 
-  virtual ~BPFCImpl();                        // polymorphic classes need
-                                              // virtual destructors
+  virtual ~BPFCImpl();  // polymorphic classes need
+                        // virtual destructors
 
   virtual void operator()(const T& val) const;
 
-friend class BPFC<T>;                         // let BPFC access the data
+  friend class BPFC<T>;  // let BPFC access the data
 };
 
-template<typename T>
-class BPFC:                                   // small, monomorphic
-  public unary_function<T, void> {            // version of BPFC
+template <typename T>
+class BPFC :                                    // small, monomorphic
+              public unary_function<T, void> {  // version of BPFC
 private:
-  BPFCImpl<T> *pImpl;                         // this is BPFC's only data
+  BPFCImpl<T>* pImpl;  // this is BPFC's only data
 
 public:
-  void operator()(const T& val) const         // this is now nonvirtual;
-  {                                           // it forwards to BPFCImpl
+  void operator()(const T& val) const  // this is now nonvirtual;
+  {                                    // it forwards to BPFCImpl
     pImpl->operator()(val);
   }
   ...

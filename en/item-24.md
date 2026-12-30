@@ -62,20 +62,20 @@ m[1] = 1.50;
 is functionally equivalent to this:
 
 ```cpp
-typedef map<int, Widget> IntWidgetMap;             // convenience
-                                                   // typedef
+typedef map<int, Widget> IntWidgetMap;  // convenience
+                                        // typedef
 
-pair<IntWidgetMap::iterator, bool> result =        // create new map
-  m.insert(IntWidgetMap::value_type(1, Widget())); // entry with key 1
-                                                   // and a default-
-                                                   // constructed value
-                                                   // object; see below
-                                                   // for a comment on
-                                                   // value_type
+pair<IntWidgetMap::iterator, bool> result =           // create new map
+    m.insert(IntWidgetMap::value_type(1, Widget()));  // entry with key 1
+                                                      // and a default-
+                                                      // constructed value
+                                                      // object; see below
+                                                      // for a comment on
+                                                      // value_type
 
-result.first->second = 1.50;                       // assign to the
-                                                   // newly-constructed
-                                                   // value object
+result.first->second = 1.50;  // assign to the
+                              // newly-constructed
+                              // value object
 ```
 
 Now it should be clear why this approach may degrade performance. We first default-construct a `Widget`, then we immediately assign it a new value. If it’s measurably more efficient to construct a `Widget` with the value we want instead of default-constructing the `Widget` and then doing the assignment, we’d be better off replacing our use of `operator[]` (including its attendant construction plus assignment) with a straightforward call to `insert`:
@@ -91,13 +91,13 @@ The code above takes advantage of the `value_type` typedef that’s provided by 
 I remarked earlier that `operator[]` is designed to facilitate “add or update” functionality, and we now understand that when an “add” is performed, `insert` is more efficient than `operator[]`. The situation is reversed when we do an update, i.e., when an equivalent key (see [Item 19](./item-19.md)) is already in the map. To see why that is the case, look at our update options:
 
 ```cpp
-m[k] = v;                                                   // use operator[]
-                                                            // to update k's
-                                                            // value to be v
+m[k] = v;  // use operator[]
+           // to update k's
+           // value to be v
 
-m.insert(IntWidgetMap::value_type(k, v)).first->second = v; // use insert to
-                                                            // update k's
-                                                            // value to be v
+m.insert(IntWidgetMap::value_type(k, v)).first->second = v;  // use insert to
+                                                             // update k's
+                                                             // value to be v
 ```
 
 The syntax alone is probably enough to convince you to favor `operator[]`, but we’re focusing on efficiency here, so we’ll overlook that.
@@ -109,43 +109,40 @@ Efficiency considerations thus lead us to conclude that `insert` is preferable t
 It would be nice if the STL provided a function that offered the best of both worlds, i.e., efficient add-or-update functionality in a syntactically attractive package. For example, it’s not hard to envision a calling interface such as this:
 
 ```cpp
-iterator affectedPair =               // if key k isn't in map m, efficiently
-  efficientAddOrUpdate(m, k, v);      // add pair (k,v) to m; otherwise
-                                      // efficiently update to v the value
-                                      // associated with k. Return an
-                                      // iterator to the added or
-                                      // modified pair
+iterator affectedPair =             // if key k isn't in map m, efficiently
+    efficientAddOrUpdate(m, k, v);  // add pair (k,v) to m; otherwise
+                                    // efficiently update to v the value
+                                    // associated with k. Return an
+                                    // iterator to the added or
+                                    // modified pair
 ```
 
 There’s no function like this in the STL, but, as the code below demonstrates, it’s not terribly hard to write yourself. The comments summarize what’s going on, and the paragraphs that follow provide some additional explanation.
 
 ```cpp
-template< typename MapType,                     // type of map
-           typename KeyArgType,                 // see below for why
-           typename ValueArgType>               // KeyArgType and
-                                                // ValueArgType are type
-typename MapType::iterator                      // parameters
-efficientAddOrUpdate(MapType& m,
-                      const KeyArgType& k,
-                      const ValueArgType& v)
-{
-  typename MapType::iterator lb =               // find where k is or should
-    m.lower_bound(k);                           // be; see page 7B for why
-                                                // "typename" is needed
-                                                // here
+template <typename MapType,       // type of map
+          typename KeyArgType,    // see below for why
+          typename ValueArgType>  // KeyArgType and
+                                  // ValueArgType are type
+typename MapType::iterator        // parameters
+efficientAddOrUpdate(MapType& m, const KeyArgType& k, const ValueArgType& v) {
+  typename MapType::iterator lb =  // find where k is or should
+      m.lower_bound(k);            // be; see page 7B for why
+                                   // "typename" is needed
+                                   // here
 
-  if (lb != m.end() &&                          // if lb points to a pair
-     !(m.key_comp()(k, lb->first))) {           // whose key is equiv to k...
+  if (lb != m.end() &&                  // if lb points to a pair
+      !(m.key_comp()(k, lb->first))) {  // whose key is equiv to k...
 
-    lb->second = v;                             // update the pair's value
-    return lb;                                  // and return an iterator
-  }                                             // to that pair
+    lb->second = v;  // update the pair's value
+    return lb;       // and return an iterator
+  }  // to that pair
 
   else {
     typedef typename MapType::value_type MVT;
-    return m.insert(lb, MVT(k, v));             // add pair(k, v) to m and
-  }                                             // return an iterator to the
-}                                               // new map element
+    return m.insert(lb, MVT(k, v));  // add pair(k, v) to m and
+  }  // return an iterator to the
+}  // new map element
 ```
 
 To perform an efficient add or update, we need to be able to find out if `k`’s value is in the map; if so, where it is; and if not, where it should be inserted. That job is tailor-made for `lower_bound` (see [Item 45](./item-45.md)), so that’s the function we call. To determine whether `lower_bound` found an element with the key we were looking for, we perform the second half of an equivalence test (see [Item 19](./item-19.md)), being sure to use the correct comparison function for the map; that comparison function is available via `map::key_comp`. The result of the equivalence test tells us whether we’re performing an add or an update.
@@ -155,13 +152,13 @@ If it’s an update, the code is straightforward. The insert branch is more inte
 An interesting aspect of this implementation is that `KeyArgType` and `ValueArgType` need not be the types stored in the map. They need only be <em>convertible</em> to the types stored in the map. The alternative would be to eliminate the type parameters `KeyArgType` and `ValueArgType`, using instead `MapType::key_type` and `MapType::mapped_type`. However, if we did that, we might force unnecessary type conversions to occur at the point of call. For instance, look again at the definition of the map we’ve been using in this Item’s examples:
 
 ```cpp
-map<int, Widget> m;                         // as before
+map<int, Widget> m;  // as before
 ```
 
 And recall that `Widget` accepts assignment from a `double`:
 
 ```cpp
-class Widget {                               // also as before
+class Widget {  // also as before
 public:
   ...
   Widget& operator=(double weight);
