@@ -52,7 +52,7 @@ Employee selectedID;  // 存储有特定ID号的Employee变量
 ...
 EmpIDSet::iterator i = se.find(selectedID);
 if (i != se.end()) {
-  i->setTitle("Corporate Deity");  // 给雇员赋以新的头衔
+  i->setTitle("Corporate Deity");  // 更改雇员头衔。此行可能无法通过编译，原因见下文
 }
 ```
 

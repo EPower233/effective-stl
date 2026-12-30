@@ -17,7 +17,7 @@ double sum = accumulate(ld.begin(), ld.end(), 0.0);  // 计算它们的和，初
 
 ```cpp{1}
 double sum = accumulate(ld.begin(), ld.end(), 0);  // 计算它们的和，
-                                                   // 初始值为0
+                                                   // 初始值为整数 0，求和结果会出错！
 ```
 
 那么因为这里的初始值为`int` 0，所以accumulate的内部将使用一个`int`变量来保存它所计算的总和。而且这个`int`值最终将成为accumulate的返回值，然后再被用来初始化变量sum。这段代码既能够通过编译，也可以正常运行，但是sum的值不正确。它的结果不是这些`double`值的真正总和，而是把每次加法的结果都转换成整数之后得到的总和。

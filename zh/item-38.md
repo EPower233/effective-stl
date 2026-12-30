@@ -53,8 +53,8 @@ for_each<DequeIntIter,                        // 用类型参数DequeIntIter
 
 ```cpp
 template <typename T>
-class BPFC :                             // BPFC = “Big Polymorphic
-              public                     // Functor Class”
+class BPFC :                             // BPFC 表示尺寸很大的
+              public                     // 多态函数对象类
               unary_function<T, void> {  // 关于该基类，请参阅第40条
 private:
   Widget w;  // 该类包含大量数据，所以

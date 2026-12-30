@@ -83,4 +83,4 @@
 
 <span id="ref-29"></span> ［29］The More Effective C++ `auto_ptr` Update page,
 
-`http://www.aristeia.com/Book` Errata/`auto_ptr`-updata.html.
+`http://www.aristeia.com/BookErrata/auto_ptr-update.html`。

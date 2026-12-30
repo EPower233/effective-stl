@@ -70,7 +70,7 @@ class DataCompare {              // 比较函数的类
 public:
   bool operator()(const Data& lhs,  // 用于排序的比较函数
                   const Data& rhs) const {
-    return keyLess(lhs.first, rhs.first);  // keyLess是小于
+    return keyLess(lhs.first, rhs.first);  // keyLess 的定义见下文
   }
   bool operator()(const Data&             lhs,        // 用于查找的比较函数
                   const Data::first_type& k) const {  // （第1种形式）
@@ -96,9 +96,9 @@ private:
 ```cpp
 vector<Data> vd;                                 // 取代map<string, int>
 ...                                              // 设置阶段：大量的插入，查找却很少
-sort(vd.begin(), vd.end(), DataCompare());       // 设置阶段结束。（当模拟multiset时，
-                                                 // 你可能应选用stable_sort；
-                                                 // 见第31条。）
+sort(vd.begin(), vd.end(), DataCompare());       // 设置阶段结束。模拟 map 时须避免重复键，
+                                                 // 模拟 multimap 时可以考虑使用 stable_sort，
+                                                 // 见第 31 条。
 string s;                                        // 用于存放待查找值的对象
 ...                                              // 开始查找阶段
 if (binary_search(vd.begin(), vd.end(), s,

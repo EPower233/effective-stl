@@ -55,7 +55,7 @@ for_each(vw.begin(), vw.end(), &Widget::test);  // 调用#2（不能通过编译
 实际上，如果真的很理想的话，那么对于一个存放`Widget*`指针的容器，应该也可以通过`for_each`来调用`Widget::test`：
 
 ```cpp
-list<Widget*> lpw;
+list<Widget*> lpw;  // lpw 存放的是指向 Widget 的指针
 for_each(lpw.begin(), lpw.end(), &Widget::test);  // 调用#3（也不能通过编译）
 ```
 
@@ -114,7 +114,7 @@ for_each(lpw.begin(), lpw.end(), &Widget::test);  // 同上，调用#3；
 第一个调用（调用#1)传入了一个真正的函数，所以没有必要为`for_each`调整语法形式。`for_each`算法只要用正常的语法形式进行调用即可。而且`for_each`也不需要`ptr_fun`所引入的那些类型定义，所以当我们将test传给`for_each`的时候，并不需要使用`ptr_fun`。不过，如果我们加上了类型定义也无妨，所以下面的代码其实与上面的调用#1是一样的：
 
 ```cpp{1}
-for_each(vw.begin(), vw.end(), ptr_fun(test));  // 与调用#1的行为一样
+for_each(vw.begin(), vw.end(), ptr_fun(test));  // 能够通过编译，行为与调用 #1 相同
 ```
 
 如果你对什么时候该使用`ptr_fun`，什么时候不该使用`ptr_fun`感到困惑，那么你可以在每次将一个函数传递给一个STL组件的时候总是使用它。STL不会在意的，而且这样做也不会带来运行时的性能损失。最糟糕的顶多是，在其他人阅读你的代码时，如果看到了不必要的`ptr_fun`可能会皱起眉头。所以，我可以这样认为，你是否选择这种做法完全取决于你对于皱眉现象的承受能力。

@@ -205,7 +205,7 @@ void NiftyEmailProgram::showEmailAddress(const string& nickname) const
 
 再仔细看一下。nicknames确实被声明为一个非`const`的`map`，但showEmailAddress却是一个`const`成员函数；在一个被声明为`const`的成员函数内部，该类的所有非静态数据成员都自动被转变为相应的`const`类型！所以，在showEmailAddress函数内部，nicknames是一个`const`的`map`！于是，上面的诊断信息就变得再清晰不过了：我们企图产生一个指向`map`的`iterator`，同时又承诺不会修改`map`的任何状态。为了修正这个问题，我们或者将i声明为`const_iterator`，或者将showEmailAddress函数声明为一个非`const`的成员函数。这两种解决方案都要比读懂那段冗长晦涩的错误消息容易多了。
 
-在本条款中，我已经介绍了通过文本替换来降低错误消息复杂度的办法，但是，一旦你有了一些实践经验之后，大多数情况下你只需在脑子里执行这种替换即可。我不是一个音乐家（甚至我都不会熟练地调节收音机），但是有人告诉我，好的音乐家通常能够一目十行地阅读五线谱，他们根本不需要盯着单独的音符。与此类似，经验丰富的STL程序员也具备这样的技能。他们能够下意识地将`std::basic_string`&lt;`char`,sturct `std::char_traits<char>`,`class` `std::allocator<char>` &gt;翻译成`string`而不需要特别的思考。你也将会具备这种技能，但在此之前，你要记住，通过将冗长的模板类型名替换成短的名字，你总是可以简化编译器的诊断信息。而且在大多数情况下，只需简单地将类型定义的展开形式替换成你正在使用的类型定义名称就可以了，正如在上面的例子中将`std::map`&lt;`class` `string`, `class` `string`, struct `std::less< class string>`,`class` `std::allocator<class string>` &gt;替换成NicknameMap一样。
+在本条款中，我已经介绍了通过文本替换来降低错误消息复杂度的办法，但是，一旦你有了一些实践经验之后，大多数情况下你只需在脑子里执行这种替换即可。我不是一个音乐家（甚至我都不会熟练地调节收音机），但是有人告诉我，好的音乐家通常能够一目十行地阅读五线谱，他们根本不需要盯着单独的音符。与此类似，经验丰富的STL程序员也具备这样的技能。他们能够下意识地将`std::basic_string`&lt;`char`,struct `std::char_traits<char>`,`class` `std::allocator<char>` &gt;翻译成`string`而不需要特别的思考。你也将会具备这种技能，但在此之前，你要记住，通过将冗长的模板类型名替换成短的名字，你总是可以简化编译器的诊断信息。而且在大多数情况下，只需简单地将类型定义的展开形式替换成你正在使用的类型定义名称就可以了，正如在上面的例子中将`std::map`&lt;`class` `string`, `class` `string`, struct `std::less< class string>`,`class` `std::allocator<class string>` &gt;替换成NicknameMap一样。
 
 这里还有一些其他的技巧，也许对你分析与STL相关的诊断信息会有所帮助：
 

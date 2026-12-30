@@ -41,8 +41,8 @@ vector<int> v;
 ...
 getMutexFor(v);
 vector<int>::iterator first5(find(v.begin(), v.end(), 5));
-if (first5 != v.end()) {
-    *first5 = 0;
+if (first5 != v.end()) {  // 持有互斥体，现在可以安全地检查迭代器
+    *first5 = 0;  // 此处写入也是安全的
 }
 releaseMutexFor(v);
 ```

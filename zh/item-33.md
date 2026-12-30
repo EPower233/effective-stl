@@ -85,9 +85,9 @@ v.erase(remove(v.begin(),
 如果容器中存放的不是普通指针，而是具有引用计数功能的智能指针，那么与`remove`相关的困难就不再存在了。你可以直接使用`erase`-`remove`习惯用法：
 
 ```cpp{1,2,3,4,6}
-template<typename T>                        // RCSP = “Reference Counting
-class RCSP { ... };                         // Smart Pointer”
-typedef RCSP<Widget> RCSPW;                 // RCSPW = “RCSP to Widget”
+template<typename T>                        // RCSP 表示采用引用计数的
+class RCSP { ... };                         // 智能指针
+typedef RCSP<Widget> RCSPW;                 // RCSPW 表示指向 Widget 的 RCSP
 vector<RCSPW> v;                            // 创建一个vector，并将一些智能指针
 ...                                         // 加入到vector中；这些智能指针指向
 v.push_back(RCSPW(new Widget));             // 动态分配的Widget

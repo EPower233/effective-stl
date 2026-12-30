@@ -40,8 +40,8 @@ int ciStringCompare(const string& s1, const string& s2) {
 ```cpp{6}
 int ciStringCompareImpl(const string& s1, const string& s2)
 {
-    typedef pair<string::const_iterator,    // PSCI=“pair of
-                 string::const_iterator> PSCI; // string::const_iterator”
+    typedef pair<string::const_iterator,    // PSCI 表示由两个
+                 string::const_iterator> PSCI; // string::const_iterator 组成的 pair
 
     PSCI p = mismatch(                      // 关于为什么用not2 的
         s1.begin(), s1.end(),               // 解释请看下文，关于

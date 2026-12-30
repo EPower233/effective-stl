@@ -3,7 +3,7 @@
 假定你有一个包含`string*`指针的`set`，你把一些动物的名字插入到该集合中：
 
 ```cpp
-set<string*> ssp;  // ssp=“set of string ptrs”
+set<string*> ssp;  // ssp 表示存放 string 指针的 set
 ssp.insert(new string("Anteater"));
 ssp.insert(new string("Wombat"));
 ssp.insert(new string("Lemur"));
@@ -128,7 +128,7 @@ set<string*, stringPtrLess> ssp;  // 试图使用stringPtrLess作为ssp的
 每当创建包含指针的关联容器时，请记住，你可能同时也要指定容器的比较类型。大多数情况下，这个比较类型只是解除指针的引用，并对所指向的对象进行比较（就像上面的StringPtrLess那样）。考虑到这种情况，你最好手头上为这样的比较函数子准备一个模板。就像这样：
 
 ```cpp
-struct DereferenceLess {
+struct DereferenceLess {  // 为何采用带有成员函数模板 operator() 的类，见第 7 条
   template <typename PtrType>
   bool operator()(PtrType pT1,        // 参数是按值传入的，因为我们期望
                   PtrType pT2) const  // 它们是（或表现得像）指针
